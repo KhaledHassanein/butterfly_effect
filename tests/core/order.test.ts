@@ -16,7 +16,7 @@ describe("topological order", () => {
   it("benchmark A order is exactly [capacity, demand, load, served, backlog]", () => {
     const result = topologicalOrder(benchmarkA.variables);
     expect(result.ok).toBe(true);
-    if (!result.ok) return;
+    if (!result.ok) throw new Error("expected ok, got " + JSON.stringify(result.error));
     expect(result.value).toEqual(["capacity", "demand", "load", "served", "backlog"]);
   });
 
@@ -49,7 +49,7 @@ describe("topological order", () => {
     ];
     const result = topologicalOrder(vars);
     expect(result.ok).toBe(true);
-    if (!result.ok) return;
+    if (!result.ok) throw new Error("expected ok, got " + JSON.stringify(result.error));
     // Order: a before b, b before c
     const order = result.value;
     expect(order.indexOf("a")).toBeLessThan(order.indexOf("b"));
@@ -85,7 +85,7 @@ describe("topological order", () => {
     ];
     const result = topologicalOrder(vars);
     expect(result.ok).toBe(false);
-    if (result.ok) return;
+    if (result.ok) throw new Error("expected an error, got ok");
     expect(result.error.code).toBe("E_CYCLE");
     // Cycle should be ["a", "c", "b", "a"] (edges a → c → b → a, starting at smallest id "a")
     // Or equivalent rotation, but starting at "a"
@@ -105,7 +105,7 @@ describe("topological order", () => {
     ];
     const result = topologicalOrder(vars);
     expect(result.ok).toBe(false);
-    if (result.ok) return;
+    if (result.ok) throw new Error("expected an error, got ok");
     expect(result.error.code).toBe("E_CYCLE");
     expect(result.error.details.cycle).toEqual(["x", "x"]);
   });
@@ -124,7 +124,7 @@ describe("topological order", () => {
     ];
     const result = topologicalOrder(vars);
     expect(result.ok).toBe(true);
-    if (!result.ok) return;
+    if (!result.ok) throw new Error("expected ok, got " + JSON.stringify(result.error));
     // No cycle because prev doesn't create a current edge
     expect(result.value).toEqual(["x"]);
   });
@@ -134,7 +134,7 @@ describe("topological order", () => {
     const reversed = [...benchmarkA.variables].reverse();
     const result = topologicalOrder(reversed);
     expect(result.ok).toBe(true);
-    if (!result.ok) return;
+    if (!result.ok) throw new Error("expected ok, got " + JSON.stringify(result.error));
     // Same order as before
     expect(result.value).toEqual(["capacity", "demand", "load", "served", "backlog"]);
   });

@@ -122,7 +122,7 @@ function evalNode(expr: Expr, ctx: EvalContext, path: string): number {
       const v = ctx.current[expr.id];
       if (v === undefined) {
         throw new CoreFailure({
-          code: "E_UNKNOWN_REF" as never, // should not reach here after validation
+          code: "E_UNKNOWN_REF", // unreachable after validation; raised, never defaulted
           details: { variable: ctx.variableId, ref: expr.id, path },
         });
       }
@@ -134,7 +134,7 @@ function evalNode(expr: Expr, ctx: EvalContext, path: string): number {
       const v = ctx.previous[expr.id];
       if (v === undefined) {
         throw new CoreFailure({
-          code: "E_UNKNOWN_REF" as never,
+          code: "E_UNKNOWN_REF",
           details: { variable: ctx.variableId, ref: expr.id, path },
         });
       }

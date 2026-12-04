@@ -33,7 +33,28 @@ All roles are AI-simulated.
 
 The requirements, design and task documents now in `.kiro/specs/computational-core/` are a joint
 product. Their structure and several requirements come from Kiro's K1 session. The scientific
-content was rewritten by Claude Code against the audited research foundation. Kiro has not yet
-implemented any code (`src/core` is empty). The differences between Kiro's original and the
+content was rewritten by Claude Code against the audited research foundation. At the time of S1 Kiro had not yet
+implemented any code. The differences between Kiro's original and the
 reconciled text are listed in `docs/research/SPEC_RECONCILIATION.md`; Kiro's original text is in
 commit `df40a98`.
+
+## Core completion after Kiro's usage limit (4 Dec 2026)
+
+Kiro reached its monthly usage limit during K2. The project director instructed Claude Code to
+recover Kiro's uncommitted work and finish the core (authorisation: the takeover brief of 4 Dec
+2026, which permits edits to `src/core/`, `tests/core/`, `.kiro/` specification and task-status
+files and this file). Details and evidence: `docs/ENGINE_HANDOVER.md`.
+
+**What is Kiro's:** everything in commit `8a2dc24` (deterministic engine, tasks 1 to 7), and the
+uncommitted work preserved unchanged in commit `bf24b08` on branch `kiro/k2a-recovery-snapshot`
+(`src/core/selection.ts`, `tests/core/selection.test.ts`, and edits to `src/core/simulate.ts`).
+Kiro's credit figure for K2A is still not known to this session (the row above says TBD); it must
+be read from the Kiro interface by the director.
+
+**What is Claude Code's** (model Claude Fable 5.2 unless a row says otherwise; roles AI-simulated):
+
+| Date | Path | Who | Reason | Commit |
+|---|---|---|---|---|
+| 4 Dec 2026 | `src/core/input-scan.ts`, `structure.ts`, `semantic.ts`, `semantic-expr.ts`, `semantic-interventions.ts`, `text.ts`, `interventions.ts` (new); `schema.ts`, `simulate.ts` (rewritten on Kiro's base); `metrics.ts`, `compare.ts`, `order.ts`, `canonical-json.ts`, `expr.ts`, `limits.ts`, `index.ts`, `selection.ts` (edited) | Claude Code | Audit defects D1 to D13, D-01, F2, F3, F4, F6; `checkSelection`, `computeMetric` | checkpoint 1 on `claude/core-completion` |
+| 4 Dec 2026 | `tests/core/hardening.test.ts`, `metrics.test.ts`, `helpers.ts` (new); Kiro's test files edited to remove silent early returns and to expect the MS section 5.2 codes | Claude Code | Regression tests; false-positive tests | checkpoint 1 |
+| 4 Dec 2026 | `src/core/rng.ts`, `distributions.ts`, `stats.ts` and their three test files (new) | Claude Code, statistician role (Claude Sonnet subagent), reviewed by the lead session | Tasks 8 and 9 | checkpoint 2 |

@@ -25,7 +25,7 @@ describe("dependency graph: Benchmark A", () => {
     //   backlog = ref(load) - ref(served)          → current edges: load→backlog, served→backlog
     const vm = loadModel("benchmark-a");
     expect(vm.ok).toBe(true);
-    if (!vm.ok) return;
+    if (!vm.ok) throw new Error("expected ok, got " + JSON.stringify(vm.error));
 
     const graph = deriveGraph(vm.value);
 
@@ -46,7 +46,7 @@ describe("dependency graph: Benchmark A", () => {
 
   it("produces no extra edges (zero false positives)", () => {
     const vm = loadModel("benchmark-a");
-    if (!vm.ok) return;
+    if (!vm.ok) throw new Error("expected ok, got " + JSON.stringify(vm.error));
     const graph = deriveGraph(vm.value);
 
     // Exact expected set
@@ -68,7 +68,7 @@ describe("dependency graph: Benchmark A", () => {
 
   it("nodes include all five variables", () => {
     const vm = loadModel("benchmark-a");
-    if (!vm.ok) return;
+    if (!vm.ok) throw new Error("expected ok, got " + JSON.stringify(vm.error));
     const graph = deriveGraph(vm.value);
     const ids = graph.nodes.map((n) => n.id).sort();
     expect(ids).toContain("demand");
@@ -80,7 +80,7 @@ describe("dependency graph: Benchmark A", () => {
 
   it("node types are correctly assigned", () => {
     const vm = loadModel("benchmark-a");
-    if (!vm.ok) return;
+    if (!vm.ok) throw new Error("expected ok, got " + JSON.stringify(vm.error));
     const graph = deriveGraph(vm.value);
     const byId = Object.fromEntries(graph.nodes.map((n) => [n.id, n.type]));
     expect(byId["demand"]).toBe("parameter");
@@ -99,7 +99,7 @@ describe("dependency graph: Benchmark B (delay chain)", () => {
     // order    = max(0, (demand-capacity)/per_replica)→ current: demand→order, capacity→order, per_replica→order
     const vm = loadModel("benchmark-b");
     expect(vm.ok).toBe(true);
-    if (!vm.ok) return;
+    if (!vm.ok) throw new Error("expected ok, got " + JSON.stringify(vm.error));
 
     const graph = deriveGraph(vm.value);
 

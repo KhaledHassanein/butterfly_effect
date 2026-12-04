@@ -29,43 +29,43 @@ describe("selectionCost", () => {
     if (!vm.ok) throw new Error("fixture must validate");
     const result = selectionCost(vm.value, []);
     expect(result.ok).toBe(true);
-    if (!result.ok) return;
+    if (!result.ok) throw new Error("expected ok, got " + JSON.stringify(result.error));
     expect(result.value).toBe(0);
   });
 
   it("single intervention: scale_to_10 costs 5000", () => {
     const vm = loadA();
-    if (!vm.ok) return;
+    if (!vm.ok) throw new Error("expected ok, got " + JSON.stringify(vm.error));
     const result = selectionCost(vm.value, ["scale_to_10"]);
     expect(result.ok).toBe(true);
-    if (!result.ok) return;
+    if (!result.ok) throw new Error("expected ok, got " + JSON.stringify(result.error));
     expect(result.value).toBe(5000);
   });
 
   it("duplicate ids are deduplicated: [scale_to_10, scale_to_10] costs 5000, not 10000", () => {
     const vm = loadA();
-    if (!vm.ok) return;
+    if (!vm.ok) throw new Error("expected ok, got " + JSON.stringify(vm.error));
     const result = selectionCost(vm.value, ["scale_to_10", "scale_to_10"]);
     expect(result.ok).toBe(true);
-    if (!result.ok) return;
+    if (!result.ok) throw new Error("expected ok, got " + JSON.stringify(result.error));
     expect(result.value).toBe(5000);
   });
 
   it("unknown intervention id returns E_UNKNOWN_INTERVENTION", () => {
     const vm = loadA();
-    if (!vm.ok) return;
+    if (!vm.ok) throw new Error("expected ok, got " + JSON.stringify(vm.error));
     const result = selectionCost(vm.value, ["not_a_real_intervention"]);
     expect(result.ok).toBe(false);
-    if (result.ok) return;
+    if (result.ok) throw new Error("expected an error, got ok");
     expect(result.error.code).toBe("E_UNKNOWN_INTERVENTION");
   });
 
   it("mixed known and unknown: error on unknown", () => {
     const vm = loadA();
-    if (!vm.ok) return;
+    if (!vm.ok) throw new Error("expected ok, got " + JSON.stringify(vm.error));
     const result = selectionCost(vm.value, ["bogus_id", "scale_to_10"]);
     expect(result.ok).toBe(false);
-    if (result.ok) return;
+    if (result.ok) throw new Error("expected an error, got ok");
     expect(result.error.code).toBe("E_UNKNOWN_INTERVENTION");
   });
 });
@@ -100,13 +100,13 @@ describe("metricRelativePct", () => {
   it("positive baseline: [10] final → [15] final: +50%", () => {
     const baseline = [10];
     const scenario = [15];
-    expect(metricRelativePct(baseline, scenario, "final")).toBeCloseTo(50, 9);
+    expect(metricRelativePct(baseline, scenario, "final")).toBe(50);
   });
 
   it("negative baseline: [-10] final → [-15] final: -50%", () => {
     const baseline = [-10];
     const scenario = [-15];
-    expect(metricRelativePct(baseline, scenario, "final")).toBeCloseTo(-50, 9);
+    expect(metricRelativePct(baseline, scenario, "final")).toBe(-50);
   });
 
   it("zero baseline returns null, not Infinity or NaN", () => {
@@ -124,7 +124,7 @@ describe("metricRelativePct", () => {
   it("reduction: [100] → [80]: -20%", () => {
     const baseline = [100];
     const scenario = [80];
-    expect(metricRelativePct(baseline, scenario, "final")).toBeCloseTo(-20, 9);
+    expect(metricRelativePct(baseline, scenario, "final")).toBe(-20);
   });
 });
 
@@ -168,7 +168,7 @@ describe("compareMetric", () => {
     expect(result.baselineValue).toBe(60);
     expect(result.scenarioValue).toBe(40);
     expect(result.absoluteDiff).toBe(-20);
-    expect(result.relativePct).toBeCloseTo(-33.333333333, 6);
+    expect(result.relativePct).toBe((100 * -20) / 60);
     expect(result.interpretation).toBe("improvement");
   });
 
@@ -179,7 +179,7 @@ describe("compareMetric", () => {
     expect(result.baselineValue).toBe(10);
     expect(result.scenarioValue).toBe(15);
     expect(result.absoluteDiff).toBe(5);
-    expect(result.relativePct).toBeCloseTo(50, 9);
+    expect(result.relativePct).toBe(50);
     expect(result.interpretation).toBe("improvement");
   });
 
@@ -203,7 +203,7 @@ describe("compareMetric", () => {
     expect(result.scenarioValue).toBe(-15);
     expect(result.absoluteDiff).toBe(-5);
     // |baseline| = 10; relativePct = 100 * (-5) / 10 = -50%
-    expect(result.relativePct).toBeCloseTo(-50, 9);
+    expect(result.relativePct).toBe(-50);
     // minimize, diff < 0 → improvement
     expect(result.interpretation).toBe("improvement");
   });

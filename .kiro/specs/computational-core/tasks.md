@@ -13,6 +13,13 @@ edit the expected value.
 > removed (Mulberry32, a 10,000-candidate cap with greedy fallback, float costs, thrown error
 > classes, non-empty-subset enumeration, load-time conflict rejection).
 
+> Completion note (4 Dec 2026): Kiro reached its usage limit after CP1. Claude Code finished the
+> remaining work on branch `claude/core-completion`, as the contingency at the end of this file
+> allows. Who wrote what is in `docs/KIRO_USAGE.md`; evidence is in `docs/ENGINE_HANDOVER.md`.
+> Task 5.1 was ticked at CP1 although `interventions.ts` and `checkSelection` did not exist; they
+> were added in the completion milestone, together with `metrics.test.ts`. Validation is now split
+> across `input-scan.ts`, `structure.ts`, `semantic*.ts` and `schema.ts` (file-size rule).
+
 Conventions for every task: files open with a header comment; every export has a docstring
 (purpose, inputs, outputs, failure codes); files stay under about 300 lines; tests mirror modules
 under `tests/core/`; integer benchmarks use exact equality and float identities use

@@ -21,10 +21,10 @@ function loadA(): ReturnType<typeof validateModel> {
 describe("interventions: MS §8.2 table", () => {
   it("baseline: backlog [4, 8, 12]", () => {
     const vm = loadA();
-    if (!vm.ok) return;
+    if (!vm.ok) throw new Error("expected ok, got " + JSON.stringify(vm.error));
     const r = simulate(vm.value);
     expect(r.ok).toBe(true);
-    if (!r.ok) return;
+    if (!r.ok) throw new Error("expected ok, got " + JSON.stringify(r.error));
     expect(r.value.series["backlog"]).toEqual([4, 8, 12]);
   });
 
@@ -45,19 +45,19 @@ describe("interventions: MS §8.2 table", () => {
     const model: Model = { ...raw, interventions: [...raw.interventions, capAt2] };
     const vm = validateModel(model);
     expect(vm.ok).toBe(true);
-    if (!vm.ok) return;
+    if (!vm.ok) throw new Error("expected ok, got " + JSON.stringify(vm.error));
     const r = simulate(vm.value, { selection: ["cap_at_2"] });
     expect(r.ok).toBe(true);
-    if (!r.ok) return;
+    if (!r.ok) throw new Error("expected ok, got " + JSON.stringify(r.error));
     expect(r.value.series["backlog"]).toEqual([4, 4, 8]);
   });
 
   it("scale_to_10 (whole horizon): backlog [0, 0, 0]", () => {
     const vm = loadA();
-    if (!vm.ok) return;
+    if (!vm.ok) throw new Error("expected ok, got " + JSON.stringify(vm.error));
     const r = simulate(vm.value, { selection: ["scale_to_10"] });
     expect(r.ok).toBe(true);
-    if (!r.ok) return;
+    if (!r.ok) throw new Error("expected ok, got " + JSON.stringify(r.error));
     expect(r.value.series["backlog"]).toEqual([0, 0, 0]);
   });
 
@@ -73,10 +73,10 @@ describe("interventions: MS §8.2 table", () => {
     };
     const model: Model = { ...raw, interventions: [...raw.interventions, noOp] };
     const vm = validateModel(model);
-    if (!vm.ok) return;
+    if (!vm.ok) throw new Error("expected ok, got " + JSON.stringify(vm.error));
     const baseline = simulate(vm.value);
     const withIntervention = simulate(vm.value, { selection: ["cap_6_identity"] });
-    if (!baseline.ok || !withIntervention.ok) return;
+    if (!baseline.ok || !withIntervention.ok) throw new Error("expected both results to be ok");
     expect(withIntervention.value.series["backlog"]).toEqual(baseline.value.series["backlog"]);
     expect(withIntervention.value.series["served"]).toEqual(baseline.value.series["served"]);
   });
@@ -90,7 +90,7 @@ describe("interventions: window validation", () => {
     const model: Model = { ...raw, interventions: [iv1, iv2] };
     const vm = validateModel(model);
     expect(vm.ok).toBe(true);
-    if (!vm.ok) return;
+    if (!vm.ok) throw new Error("expected ok, got " + JSON.stringify(vm.error));
 
     // Disjoint windows: both selected, no conflict
     const r = simulate(vm.value, { selection: ["cap_t1", "cap_t3"] });
@@ -104,11 +104,11 @@ describe("interventions: window validation", () => {
     const model: Model = { ...raw, interventions: [iv1, iv2] };
     const vm = validateModel(model);
     expect(vm.ok).toBe(true); // accepted at load (F13)
-    if (!vm.ok) return;
+    if (!vm.ok) throw new Error("expected ok, got " + JSON.stringify(vm.error));
 
     const r = simulate(vm.value, { selection: ["cap_full", "cap_t2"] });
     expect(r.ok).toBe(false);
-    if (r.ok) return;
+    if (r.ok) throw new Error("expected an error, got ok");
     expect(r.error.code).toBe("E_INTERVENTION_CONFLICT");
   });
 
@@ -125,7 +125,7 @@ describe("interventions: window validation", () => {
     };
     const model: Model = { ...raw, interventions: [...raw.interventions, bigDuration] };
     const vm = validateModel(model);
-    if (!vm.ok) return;
+    if (!vm.ok) throw new Error("expected ok, got " + JSON.stringify(vm.error));
     const r = simulate(vm.value, { selection: ["cap_long"] });
     expect(r.ok).toBe(true);
   });
@@ -134,10 +134,10 @@ describe("interventions: window validation", () => {
 describe("compareScenarios: delta", () => {
   it("baseline selection returns zero delta everywhere", () => {
     const vm = loadA();
-    if (!vm.ok) return;
+    if (!vm.ok) throw new Error("expected ok, got " + JSON.stringify(vm.error));
     const r = compareScenarios(vm.value, []);
     expect(r.ok).toBe(true);
-    if (!r.ok) return;
+    if (!r.ok) throw new Error("expected ok, got " + JSON.stringify(r.error));
     for (const id of Object.keys(r.value.delta)) {
       for (const d of r.value.delta[id]) {
         expect(d).toBe(0);
@@ -147,10 +147,10 @@ describe("compareScenarios: delta", () => {
 
   it("scale_to_10 reduces backlog and reports objectives", () => {
     const vm = loadA();
-    if (!vm.ok) return;
+    if (!vm.ok) throw new Error("expected ok, got " + JSON.stringify(vm.error));
     const r = compareScenarios(vm.value, ["scale_to_10"]);
     expect(r.ok).toBe(true);
-    if (!r.ok) return;
+    if (!r.ok) throw new Error("expected ok, got " + JSON.stringify(r.error));
     // Scenario backlog [0,0,0] vs baseline [4,8,12]: delta [-4,-8,-12]
     expect(r.value.delta["backlog"]).toEqual([-4, -8, -12]);
     const obj = r.value.objectives[0];
