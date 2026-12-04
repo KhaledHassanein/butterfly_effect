@@ -4,13 +4,14 @@ Single resume file and master task list. Update it in every change. Nothing here
 a command was actually run; anything not checked is written as `not verified`.
 
 **Deadline:** Sat 5 Dec 2026 00:00 Cairo (Fri 4 Dec 22:00 UTC). Internal stop 23:00 Cairo.
-**Last updated:** 4 Dec 2026, ~07:00 Cairo, end of Phase C0.
+**Last updated:** 4 Dec 2026, ~07:15 Cairo, after the GitHub synchronization checkpoint.
 
 ## Milestones
 
 | # | Milestone | Owner | Status |
 |---|---|---|---|
 | C0 | Scaffold, dependencies, folders, asset check, first commit | Claude Code | **Done** |
+| C0b | Publish to GitHub, sync and branch policy, cloud session setup | Claude Code | **Done** |
 | K1 | Requirements-first spec + steering in `.kiro/` | Kiro | **Next** |
 | K2 | Core engine + tests in `src/core`, `tests/core` | Kiro | Not started |
 | C1 | Full P0 studio UI on top of the Kiro core | Claude Code | Not started |
@@ -24,6 +25,29 @@ a command was actually run; anything not checked is written as `not verified`.
 |---|---|
 | `src/core/**`, `tests/core/**`, `.kiro/**` | Kiro |
 | everything else | Claude Code |
+
+## GitHub synchronization
+
+- Repository: https://github.com/KhaledHassanein/butterfly_effect (public). `origin/main` is the
+  single source of truth.
+- C0 commit `01e6a95` pushed 4 Dec 2026 with a normal (non-force) push to an empty remote; local
+  and remote hashes matched (`git ls-remote origin`).
+- Before publishing, tracked files were scanned for keys, tokens, passwords, private keys, local
+  user paths and email addresses: none found. Commit metadata carries the author name and the
+  email set in the local git config.
+
+| Branch | Who writes | Rule |
+|---|---|---|
+| `main` | Local sessions on the operator's PC (Kiro, Claude Code), one at a time | Must pass `npm run check` |
+| `kiro/<milestone>` | Kiro | Optional isolation before merge |
+| `claude/<topic>` | Claude Code cloud sessions | Merged to `main` by pull request only |
+
+Every session starts with `git pull --ff-only origin main` and ends with a checked commit and a
+push. No force pushes, no history rewrites. Full policy: `CLAUDE.md`.
+
+Cloud readiness: `.claude/settings.json` runs `scripts/cloud-setup.sh` (`npm ci`) at session
+start. Whether a cloud session actually starts cleanly is `not verified` until the operator opens
+one at claude.ai/code and connects the GitHub repository.
 
 ## Completed in C0 (verified 4 Dec 2026)
 
@@ -59,7 +83,8 @@ a command was actually run; anything not checked is written as `not verified`.
 - [ ] C2: hardening, negative-result example, `docs/METHODOLOGY.md`, full README.
 - [ ] K3: Kiro hook with recorded evidence, `docs/KIRO_USAGE.md` filled from real records.
 - [ ] C3: MIT `LICENSE` (operator supplies author name), Devpost draft, video outline, deploy.
-- [ ] Operator: check Kiro credit balance, Devpost registration, public GitHub repo, hosting choice.
+- [ ] Operator: check Kiro credit balance, Devpost registration, hosting choice.
+- [ ] Operator: connect the GitHub repo to Claude Code cloud (claude.ai/code) if cloud sessions are wanted.
 - [ ] P1 (only after all P0 gates pass): sensitivity ranking, CLI, second example model.
 
 ## Acceptance gates (BUILD_HANDOFF section 5)

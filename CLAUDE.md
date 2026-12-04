@@ -33,6 +33,27 @@ architectural decision.** This file holds the permanent working rules. `AGENTS.m
 - If Kiro credits run out, Claude may finish core work, but must record that honestly in
   `docs/KIRO_USAGE.md` and the commit message.
 
+## GitHub synchronization and branches
+Repository: https://github.com/KhaledHassanein/butterfly_effect (public). `main` on GitHub is the
+single source of truth; every workspace (this PC, Kiro, Claude Code cloud) syncs through it.
+
+| Branch | Who writes | Purpose |
+|---|---|---|
+| `main` | Operator's local sessions (Kiro, Claude Code on this PC), one at a time | Always passes `npm run check` |
+| `kiro/<milestone>` | Kiro | Optional, when Kiro work must be isolated before merge |
+| `claude/<topic>` | Claude Code cloud sessions | Cloud work; merged to `main` by pull request |
+
+1. **Start of every session:** `git status` must be clean, then `git pull --ff-only origin main`.
+2. **End of every milestone or handover:** run `npm run check`, commit, `git push`. Unpushed work
+   does not exist for the other agents.
+3. **Never force push. Never rewrite pushed history.** If a push is rejected, pull (fast-forward
+   or rebase your unpushed commits), re-run the checks, push again.
+4. Cloud sessions never commit to `main` directly and never touch Kiro-owned paths. They work on a
+   `claude/<topic>` branch and open a pull request.
+5. Path ownership (table above) applies on every branch. Two agents never have the same paths in
+   flight at once, even on different branches.
+6. The repository is public: nothing private goes in a commit, a branch name or a PR description.
+
 ## Hard rules
 1. **Computed, never canned.** Every number, graph edge and chart on screen comes from the engine in
    `src/core` at run time. No fabricated results, no placeholder controls, no fake AI.
@@ -45,7 +66,8 @@ architectural decision.** This file holds the permanent working rules. `AGENTS.m
 5. **Synthetic data only.** No real patient data, no real infrastructure probing, no paid services,
    no login required for P0.
 6. **Secrets stay out of git.** Stage files by name, never `git add -A`. `.kiro/` IS committed.
-7. **Do not push, deploy or submit** without the operator's explicit go-ahead.
+7. Pushing commits to GitHub follows the synchronization policy above. **Do not deploy, publish a
+   video or submit to Devpost** without the operator's explicit go-ahead.
 
 ## Code standards
 - TypeScript strict; `npm run check` must pass before every commit. Small Conventional Commits,
@@ -65,5 +87,8 @@ architectural decision.** This file holds the permanent working rules. `AGENTS.m
 ## Environment notes (Windows 11)
 - Node 26, npm 11, TypeScript 7, Vite 8, Vitest 5, React 19.
 - For long file edits write a script file rather than a bash heredoc.
+- Claude Code cloud sessions: `.claude/settings.json` runs `scripts/cloud-setup.sh` at session
+  start, which installs dependencies with `npm ci` (cloud only; it does nothing on this PC).
+  Node 22.12 or newer is required (`engines` in `package.json`).
 - Playwright browsers are not downloaded yet; C1 runs `npx playwright install chromium` when the
   smoke test is added.

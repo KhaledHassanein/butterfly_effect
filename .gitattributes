@@ -1,0 +1,5 @@
+# Consistent line endings across Windows (local) and Linux (cloud) checkouts.
+* text=auto
+# Shell scripts must keep LF or they fail on Linux.
+*.sh text eol=lf
+*.wav binary
