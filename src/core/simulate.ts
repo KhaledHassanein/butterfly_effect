@@ -152,7 +152,9 @@ export function simulate(model: ValidatedModel, options?: SimulateOptions): Resu
   const variableById = new Map(m.variables.map((v) => [v.id, v]));
   const computed = model.order
     .map((id) => variableById.get(id)!)
-    .filter((v): v is Exclude<Variable, { type: "parameter" }> => v.type !== "parameter");
+    .filter((v): v is Exclude<Variable, { type: "parameter" }> => v.type !== "parameter")
+    // The error path of each expression is built once, not on every tick (hot loop).
+    .map((v) => ({ v, path: `/variables/${v.id}/expr`, series: [] as number[] }));
 
   const initial: Record<string, number> = {};
   let previous = emptyTable<number>();
@@ -163,7 +165,8 @@ export function simulate(model: ValidatedModel, options?: SimulateOptions): Resu
     }
   }
 
-  const seriesById = new Map<string, number[]>(m.variables.map((v) => [v.id, []]));
+  const seriesById = new Map<string, number[]>(parameters.map((p) => [p.id, []]));
+  for (const entry of computed) seriesById.set(entry.v.id, entry.series);
   const diagnostics: Diagnostic[] = [];
   const largeMagnitudeWarned = emptyTable<boolean>();
   const boundRecords = new Map<string, { count: number }>();
@@ -190,16 +193,21 @@ export function simulate(model: ValidatedModel, options?: SimulateOptions): Resu
 
     // (2) State and derived variables in Kahn order.
     const next = emptyTable<number>();
-    for (const v of computed) {
-      const ctx: EvalContext = {
-        current,
-        previous,
-        tick: t,
-        variableId: v.id,
-        path: `/variables/${v.id}/expr`,
-        largeMagnitudeWarned,
-        warnings: diagnostics,
-      };
+    // One context per tick, re-pointed at each variable: allocating one per variable per tick
+    // was a measurable share of a Monte Carlo study's time.
+    const ctx: EvalContext = {
+      current,
+      previous,
+      tick: t,
+      variableId: "",
+      path: "",
+      largeMagnitudeWarned,
+      warnings: diagnostics,
+    };
+    for (const entry of computed) {
+      const v = entry.v;
+      ctx.variableId = v.id;
+      ctx.path = entry.path;
 
       let value: number;
       try {
@@ -226,7 +234,7 @@ export function simulate(model: ValidatedModel, options?: SimulateOptions): Resu
       }
 
       current[v.id] = value;
-      seriesById.get(v.id)!.push(value);
+      entry.series.push(value);
       if (v.type === "state") next[v.id] = value;
     }
 
