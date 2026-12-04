@@ -90,7 +90,7 @@ features we did not use are left out, not dressed up.
 **Draft text for the form (about 300 words):**
 
 > We used Kiro for the part of the project where a wrong step would spoil everything after it:
-> the calculation engine.
+> the first, deterministic half of the calculation engine.
 >
 > **Spec-driven development.** A Kiro session wrote a requirements-first specification, a task
 > list and three steering files (commit `df40a98`). Kiro ran before our research documents were
@@ -98,13 +98,13 @@ features we did not use are left out, not dressed up.
 > Claude Code and kept every difference on record (`docs/research/SPEC_RECONCILIATION.md`), so the
 > files in `.kiro/` today are joint work and Kiro's original is in the history.
 >
-> **Implementation from the spec.** Kiro then implemented tasks 1 to 7 of that specification, the
+> **Implementation from the spec.** Kiro then worked through tasks 1 to 7 of that specification, the
 > deterministic engine: model checking, a safe expression evaluator, evaluation order with cycle
-> detection, the simulation loop, interventions, the dependency graph and the model fingerprint,
+> detection, the simulation loop, the dependency graph and the model fingerprint,
 > with its tests (commit `8a2dc24`; 109 core tests, 117 in the whole suite at that commit). Each
 > task named the benchmark it had to reproduce, which made the work checkable. (Parts of task 5,
 > the shared selection check and the metric function, were missing and were written later with
-> Claude Code.)
+> Claude Code, which also tightened 84 test checks that could let a failure pass.)
 >
 > **Steering.** Three steering files held the rules that mattered most: no `eval`, one engine with
 > no formula copied into the interface, and honest reporting of failed runs.
@@ -177,6 +177,8 @@ Playwright, Kiro. (Declared in `package.json`; Playwright and fast-check are for
 - A dependency graph shows which quantities appear in which equations. It is not causal inference.
 - Monte Carlo ranges are simulated under the model's assumptions, not real-world probabilities.
 - The optimiser covers only the enumerated candidates ("best among the enumerated candidates").
+- Intervention cost is outside the objective. It counts against the budget only, so a reported
+  gain is not net of the intervention's price unless the model charges it itself.
 - Sensitivity analysis is not done. The work cap (5x10^7) is unmeasured in a browser; one laptop
   measurement in Node was 6.4 to 10.5 s per 5x10^7 work units. Cross-browser identical results are
   expected but not tested.

@@ -46,6 +46,7 @@ are **engine outputs for a synthetic model, obtained in Node, not seen in the ap
 |---|---|---|
 | Baseline, nominal inputs | 626,964 | 626,964 |
 | Doubled advertising for all 14 days (`iv_ads_always`) | 487,953.76 | 487,954 |
+| Peak backlog (orders, rounded): baseline / doubled advertising for 14 days | 31 / 86 | 31.2 baseline in the studio report |
 | Peak-days advertising alone (`iv_ads_peak`) | 630,734.76 (+3,770.76) | +3,771 |
 | Temporary pickers alone (`iv_temps`) | 584,724 (−42,240) | −42,240 |
 | Exhaustive search, budget 300,000: candidates / within budget / over budget | 128 / 76 / 52 | 76 feasible |

@@ -6,7 +6,7 @@ written for a technical judge who is not a mathematician.
 `docs/METHODOLOGY.md` in milestone C2, after each section is checked against the implemented engine.
 **Read this first:** the method text follows the design in `docs/research/SCIENTIFIC_FOUNDATION.md`
 (the binding contract), aligned with the as-built engine where `docs/ENGINE_HANDOVER.md` differs.
-Engine status: every method below is **implemented and tested at engine level (branch
+Engine status: every method in sections 2 to 8 (sensitivity analysis excepted) is **implemented and tested at engine level (branch
 `claude/core-completion` at `65e88af`, 380 tests in 22 files, re-run independently by the release
 lead); not yet on `main`** (`main` is still `8a2dc24`, deterministic engine only). Studio status:
 only the deterministic path is integrated, on an unmerged studio branch, by that branch's own
@@ -143,7 +143,8 @@ It is worded "share of simulated runs", never "probability of failure".
 
 **Mandatory wording.** The spread of outputs is called "simulated 5th to 95th percentile range under
 the model's assumptions". It is never called a confidence interval, prediction interval, prediction
-or forecast. Monte Carlo error (which shrinks with more runs) is reported; assumption uncertainty is not
+or forecast. Monte Carlo error (which shrinks with more runs) is reported for the mean, the breach share
+and the runner-up difference, not for percentiles; assumption uncertainty is not
 measured by anything in the app, and more runs do not reduce it.
 
 ## 6. Optimiser
@@ -178,8 +179,8 @@ raising both does), which rules out additive shortcuts such as greedy or knapsac
   least as good on cost and objective, strictly better on one). Candidates with identical cost and
   objective are shown as one point.
 - **Caps:** at most 4096 candidates, and candidates x runs x horizon x AST nodes <= 5x10^7. Above a
-  cap it refuses with a diagnostic; it never samples or falls back silently. The 5x10^7 cap is an
-  unmeasured assumption, to be timed on the real engine.
+  cap it refuses with a diagnostic; it never samples or falls back silently. The 5x10^7 cap is
+  unmeasured in a browser; one Node measurement gave 6.4 to 10.5 s at the cap.
 - **Wording:** "Best result among N enumerated candidates for this seed and run count. Global
   optimality is not guaranteed beyond this set." (In deterministic mode, drop the seed clause.)
 

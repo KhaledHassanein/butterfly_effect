@@ -74,3 +74,30 @@ The "it is not" table and mandatory percentile wording in the methodology; the "
 verification" status on every row; the ban on quoting private-generator Monte Carlo figures; the
 video notes "do not write the research numbers here" and "do not force the negative result"; the
 honest Kiro note and fill-in slots in the Devpost draft; "not run, never pass" in the test plan.
+
+## Second pass, 4 Dec 2026 (after the full engine was published)
+
+Scope: the rewritten video script, the Devpost draft, methodology header and sections 5, 6, 10,
+11, and claims register section 0. Same AI-simulated reviewer role, read-only; it re-ran no
+figures. Verdicts as written: video script **fail** until RT2-01 to RT2-04 were fixed; Devpost and
+methodology **pass with fixes**; register section 0 **pass**.
+
+| ID | Severity | Finding | Action taken by the lead |
+|---|---|---|---|
+| RT2-01 | Critical | Video: "Kiro built the deterministic engine with its tests" overstates Kiro (parts of task 5 missing; tests and recovered code corrected by Claude Code) | Replaced with the reviewer's wording |
+| RT2-02, RT2-13 | Major, minor | Devpost: same overclaim; "the calculation engine" implies all of it | "worked through tasks 1 to 7", interventions removed from the list, the missing parts and the 84 tightened test checks stated; "first, deterministic half" |
+| RT2-03 | Major | Video: "Not more advertising. Better-timed advertising" is false; the peak action doubles spend on four days | Replaced |
+| RT2-04, RT2-14 | Major, minor | The search's score leaves out listed action costs; some fees are not charged inside the model's profit at all | Sentence added to scene 5 and a note listing which costs are inside profit; limitation added to the Devpost text |
+| RT2-05, RT2-06 | Major, minor | Scene 3 implied the backlog alone explains the profit drop; "whole system" reads as the real world | Reworded as proposed |
+| RT2-07 to RT2-11 | Minor | "guesses"; "every time"; "everything you saw"; test run shown after the Kiro sentence; "in the repository" while unmerged | All reworded as proposed |
+| RT2-12 | Minor | Backlog 31 and 86 not traceable | Recorded in `CORE_CHECKPOINT_REVIEW_CP3.md` section 3 |
+| RT2-15 to RT2-17 | Minor | Methodology: cap "unmeasured" against one Node timing; "Monte Carlo error is reported" too broad; "every method below" includes sensitivity | Corrected |
+| RT2-18 | Minor | Time stamps inconsistent | Already corrected to one time before the report arrived |
+
+The reviewer has **not re-read** the corrected text. New questions for the director:
+
+1. Should the example model charge the pickers' fee, the faster-restock fee and the larger order
+   inside `profit` before the search is shown? Under uncertainty (seed 42) the first-ranked set
+   adds exactly the two actions that cost nothing inside the score. This is a model decision for
+   the studio's owner, not a release-branch change.
+2. Is the Kiro sentence of RT2-01 acceptable for the video?
