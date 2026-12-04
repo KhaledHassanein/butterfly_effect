@@ -515,3 +515,29 @@ Work cap calibration (F §7.1); cross-browser bit identity (F §7.2, expected, n
 fingerprint vector (published by task 7); the failed-run share that marks a study unreliable
 (F §7.4; P0 reports counts only and adds no warning code); sensitivity on random parameters
 (F §7.5, P1).
+
+## 13. As built: differences from this design (4 Dec 2026, completion milestone)
+
+Recorded by Claude Code after finishing the core. Where this section differs from an earlier
+section, this section describes the code.
+
+| Topic | As built | Why |
+|---|---|---|
+| Validation modules | `input-scan.ts`, `structure.ts`, `semantic.ts`, `semantic-expr.ts`, `semantic-interventions.ts`, `schema.ts` instead of one `schema.ts` | File-size rule; one responsibility each |
+| Extra modules | `text.ts` (safe tables, UTF-8 length, code-unit compare), `sampling.ts` (per-run parameter draws shared by study and optimiser), `montecarlo-config.ts`, `optimize-eval.ts` | Same; one sampler means common random numbers cannot drift between features |
+| `SimulationResult` | adds `boundsViolated` and `totalBoundViolations`; `W_BOUND_VIOLATION` appears once per variable with `details {value, bound, count}` | MS section 5.2 asks for first occurrence plus a count |
+| `series` key order | declaration order, not sorted by id | The interface uses the first key as its default variable |
+| Error details | `E_SCHEMA` carries `{path, reason}`; paths use ids, e.g. `/variables/<id>/expr/args/0` | Stable, structured, no prose |
+| Unknown properties | rejected (`E_SCHEMA`, `reason: "unrecognized_keys"`) | A misspelt field must not be silently ignored |
+| Public exports | adds `compareObjective`, `nominalParameterValues`, `canonicalJson`, `computeFingerprint`, `RunnerUp`; `ok`, `err`, `CoreFailure`, `topologicalOrder`, `extractEdges` are internal | Smallest surface the interface needs |
+| `MonteCarloConfig` | `scenarios` and `metrics` optional (baseline only; the model's objectives) | Sensible defaults; the baseline is always scenario 0 with id `baseline` |
+| Metric overflow | a run whose metric is not finite counts as a failed run (`E_NON_FINITE`) | Never report NaN statistics |
+| Optimiser budget | `budgetCents` wins; else the smallest `budget` constraint; with none the budget is unlimited and reported as `Number.MAX_SAFE_INTEGER` | Documents were silent; open for the director |
+| Optimiser runner-up | winner and runner-up are re-simulated at the end (two extra candidates of work, not counted in the cap); interval uses 1.96 as OPT section 6.4 writes it | Avoids holding every candidate's runs in memory |
+| Rejected `bound_violated` rows | keep `objective` and `boundValues`; only feasible rows have `scoreKey` | BM-D shows J for those rows |
+| Session before completion | `result()` returns `E_CANCELLED` with `reason: "notFinished"` | One code for "no result yet" |
+
+**Timing (section 11), measured once, not a benchmark suite:** development laptop (i7-10750H,
+Node 26), synthetic fixtures stretched to horizon 1000, 1000 runs, baseline only: 6.4 to 10.5 s
+per 5x10^7 work units. The targets in section 11 assumed 1 to 3 s. The cap is unchanged; lowering
+it, or keeping it because studies run in a worker with progress and cancel, is a director decision.

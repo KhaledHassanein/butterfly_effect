@@ -57,7 +57,7 @@ and is not part of the suite, because the example belongs to the frontend branch
 | D-01 wrong cycle | `findCycle` walks predecessors as MS §2.2 says | D-01 |
 | F2 id-keyed tables | Working tables have no prototype; lookups on caller data use `Object.hasOwn`/`Map` | F2 (`constructor`, `prototype`, …) |
 | F6 free text | Length limits (200 single-line, 2,000 notes) and no control characters | F6 |
-| Silent fallbacks | No `?? 0` or `?? []` left in simulate, compare or metrics; a metric that cannot be computed is NaN | `metrics.test.ts` |
+| Silent fallbacks | No value-defaulting fallback left in simulate, compare or metrics (three `??` remain in `simulate.ts`, none of which invents a model value: sort key, list initialiser); a metric that cannot be computed is NaN | `metrics.test.ts` |
 | False-positive tests | 84 `if (!x.ok) return;` in Kiro's tests replaced by a throw; `toBeCloseTo` removed | whole suite |
 
 ### Changes the frontend should know about (public API)
@@ -91,7 +91,7 @@ Evidence: `npm run check` on the checkpoint 2 tree: 17 test files, 319 tests.
 
 | Item | Where | Evidence (synthetic fixtures) |
 |---|---|---|
-| `fmix32-chain-v1` streams, seed validation | `rng.ts` | S1 to S6 and all 34 known-answer vectors of ST §1.5 as literals; 37 tests |
+| `fmix32-chain-v1` streams, seed validation | `rng.ts` | S1 to S6 and the known-answer vectors of ST §1.5 as literals (the auditor counts 28 uint32 values and 15 `u` values; the task list calls them 34); 37 tests |
 | Fixed, uniform, triangular (inverse CDF, one `u`) | `distributions.ts` | S11 worked examples incl. degenerate modes, MS AC1.5; 16 tests |
 | Mean, two-pass sd, SE, type 7 quantiles, Wilson | `stats.ts` | S7 (1.035, 5.1, 9.125), S8 ([0.0700, 0.1981]), S9 for n = 1, 10, 100, 1000; 17 tests |
 | Common random numbers | `sampling.ts` | ST §4.4 table (10 runs, seed 42) reproduced run by run through the sampler and `simulate` |
@@ -108,4 +108,87 @@ Notes for the frontend:
 - The baseline is always scenario 0 with id `baseline`; a configured scenario may not use that id.
 - `session.result()` before the last unit returns `E_CANCELLED` with `reason: "notFinished"`.
 - A run whose metric overflows to a non-finite number counts as a failed run (`E_NON_FINITE`).
-- Not verified: speed. The 5×10^7 cap is still the unmeasured assumption of F29.
+- Speed: measured once after checkpoint 2, see checkpoint 3.
+
+## Checkpoint 3: optimiser, speed, final review (task 11)
+
+Written by Claude Code. `enumerate.ts`, `rank.ts`, `optimize.ts`, `optimize-eval.ts`, their three
+test files and fixtures `bm-a..d.json` were written by an operations-research-role subagent
+(Claude Opus) and reviewed line by line by the lead session (Claude Fable 5.2), which also wrote
+`optimize-montecarlo.test.ts`, the evaluator speed-up and the exports. None of this is Kiro's work.
+
+Evidence: `npm run check` on the checkpoint 3 tree: 22 test files, 380 tests, build green.
+
+| Item | Where | Evidence (synthetic fixtures) |
+|---|---|---|
+| Exhaustive enumeration, integer-cent costs, budget and conflict pre-pass | `enumerate.ts` | Kiro's budget case kept: costs 5, 10, 15, budget 12 gives 8 candidates, 3 simulated |
+| Benchmarks BM-A to BM-D | `optimize.test.ts` | Every row, ranking and frontier of OPT section 8 as literals; simulated counts 13, 7, 6, 10; BM-C deep-equal with declaration order reversed |
+| Total order and tie-breaking | `rank.ts` | 0.1 + 0.2 ties with 0.3; strict-total-order property; `E_OBJECTIVE_SCALE` |
+| Pareto frontier | `rank.ts` | Non-dominated, covers every feasible candidate, last point is the winner (property, 200 cases) |
+| Equals brute force; budget monotonic | `optimize.test.ts` | fast-check properties VB 5.8, 5.9 (200 cases each) |
+| Uncertainty mode | `optimize-eval.ts` | Same seed gives the same result; one failing run rejects; runner-up paired difference; "do nothing" and single interventions give bit-identical mean and percentiles to `runMonteCarlo` on the same seed |
+| Workload safeguards | `enumerate.ts` | 13 interventions refused (8192 > 4096); work above 5x10^7 refused before any simulation, with every factor |
+| Chunking and cancellation | `optimize.ts` | advance(1), advance(7) and `optimize` deep-equal; cancel gives `E_CANCELLED {completedCandidates}` |
+
+Speed, measured once on the development laptop (i7-10750H, Node 26; synthetic fixtures stretched to
+horizon 1000, 1000 runs): 6.4 to 10.5 s per 5x10^7 work units after the evaluator change in commit
+`6af8f32` (9.3 s before, on a comparable probe). The specification guessed 1 to 3 s. The cap was
+not changed.
+
+Notes for the frontend:
+- `createOptimization`, `optimize` and the types `OptimizationConfig`, `OptimizationResult`,
+  `CandidateRecord`, `RejectionReason`, `ParetoPoint`, `CapDiagnostics`, `RunnerUp` are exported
+  with the field names of design section 3.6.
+- Session units are candidates (all 2^n, in index order); progress key `completedCandidates`.
+- With no budget constraint and no `budgetCents`, `budgetCents` in the result is
+  `Number.MAX_SAFE_INTEGER` (unlimited): show it as "no budget", not as a number.
+- `runnerUp` exists only under uncertainty with at least two feasible candidates. `distinguishable`
+  refers to Monte Carlo sampling error for this seed and run count only.
+
+## Open items
+
+- Director decisions: (1) keep or lower the 5x10^7 work cap given the measured speed; (2) whether
+  an optimisation with no budget anywhere should run unlimited (now) or be refused.
+- Not done: sensitivity analysis (task 12, P1) and the extra property suite of task 13.
+- Not verified: bit-identical results across browsers (expected, never tested); behaviour inside
+  the frontend worker (owned by the frontend session).
+- `series` keys stay in declaration order (audit item D12), because the interface relies on it.
+- Kiro's K2A credit figure must be read from the Kiro interface by the director.
+## Independent audit of the optimiser (`docs/ENGINE_OPTIMISER_AUDIT.md`)
+
+Done by a separate auditor-role subagent (Claude Opus, AI-simulated role) that did not write the
+code. It rebuilt BM-A to BM-D with its own brute force, without engine code: every row, ranking and
+frontier matched. No critical finding.
+
+| Finding | Severity | Outcome |
+|---|---|---|
+| OA-1 `distinguishable` could be true when cost, not score, decided the ranking, or on floating-point noise | major | **Fixed.** True only when the score keys differ and the whole interval is on the winner's side; regression test added |
+| OA-2 maximising J and minimising -J can differ at exact half-resolution points | minor | Not changed: the code follows OPT section 3.1 literally. Director or spec decision |
+| OA-3 runner-up re-simulation (2 x runs) is outside the work cap and progress | minor | Not changed; documented in design section 13 |
+| OA-4 unlimited budget reported as `Number.MAX_SAFE_INTEGER` | minor | Not changed (the result type is shared with the frontend); the frontend must show "no budget" |
+| OA-5 test gaps | minor | `non_finite_metric` and `distinguishable: false` now tested; a call-count spy and per-row brute-force reasons not added |
+| OA-6 cancel returns no partial table (design section 4) although R10.15 asks for marked rows | note | Not changed; documents disagree, director decision |
+| OA-7 to OA-12 | notes | Recorded in the audit file; no change |
+
+## Independent audit of checkpoints 1 and 2 (`docs/ENGINE_COMPLETION_AUDIT.md`)
+
+Same arrangement (separate Claude Opus auditor role, own interpreter, random-number generator and
+statistics code). Verdict: pass with notes; no critical or major finding. Benchmarks A to D, the
+ST section 1.5 vectors, quantiles, Wilson and the ST section 4.4 / 5.2 example at N = 10 and 1000
+were recomputed independently and match; 8,000 random models give bit-identical results before
+and after the `simulate.ts` rewrite; earlier defects D1 to D13, D-01 and F2 are closed.
+
+| Finding | Outcome |
+|---|---|
+| A1 study could return ok with an infinite mean | **Fixed:** `E_NON_FINITE {reason: "statisticOverflow"}`; test added |
+| A3 `simulate` ignored `selection: null`, a Map of parameter values, and accepted 1e300 | **Fixed:** all three are errors; tests added |
+| A2 comparison of empty series reads "deterioration" | Not changed: the engine never produces an empty series (horizon is at least 1) |
+| A4 `canonicalJson` / `computeFingerprint` can throw on hand-built input (never on parsed JSON) | Not changed; documented |
+| A5 no reason when no run is valid in both scenarios; ST 5.4 "share of runs better" missing | Not done; director to say whether it is P0 |
+| A6 number of metrics and thresholds is not capped | Not done |
+| A7 design not updated | Done in design section 13 |
+| A8 payload shapes differ between a few codes | Not changed (the frontend already reads them) |
+| A9 label length counts UTF-16 units; U+202E and U+009B accepted | Not changed; the interface must render labels as plain text. Director decision |
+| A10 some loose test tolerances | Not changed |
+
+Final test count: 22 test files, 380 tests (`npm run check` green, synthetic fixtures).

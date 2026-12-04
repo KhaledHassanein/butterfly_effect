@@ -72,6 +72,13 @@ export type {
 } from "./montecarlo.ts";
 export type { MonteCarloConfig, BreachThreshold } from "./montecarlo-config.ts";
 
+// ── Budget-constrained exhaustive optimiser ─────────────────────────────────
+export { createOptimization, optimize } from "./optimize.ts";
+export type { OptimizationConfig, OptimizationResult } from "./optimize.ts";
+export type { RejectionReason, CandidateRecord, CapDiagnostics } from "./enumerate.ts";
+export type { ParetoPoint } from "./rank.ts";
+export type { RunnerUp } from "./optimize-eval.ts";
+
 // ── Dependency graph ──────────────────────────────────────────────────────────
 export { deriveGraph } from "./graph.ts";
 export type { GraphNode, GraphEdge, DependencyGraph } from "./graph.ts";

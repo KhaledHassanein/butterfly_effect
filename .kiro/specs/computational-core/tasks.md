@@ -20,6 +20,10 @@ edit the expected value.
 > were added in the completion milestone, together with `metrics.test.ts`. Validation is now split
 > across `input-scan.ts`, `structure.ts`, `semantic*.ts` and `schema.ts` (file-size rule).
 
+> Phase 2 note (4 Dec 2026): tasks 8 to 11 and CP2 were done by Claude Code, not Kiro (tasks 8, 9
+> by a Sonnet subagent, task 11 by an Opus subagent, task 10 and all review by the lead session).
+> Task 12 (sensitivity, P1) and task 13 (extra hardening suite) were not started.
+
 Conventions for every task: files open with a header comment; every export has a docstring
 (purpose, inputs, outputs, failure codes); files stay under about 300 lines; tests mirror modules
 under `tests/core/`; integer benchmarks use exact equality and float identities use
@@ -130,35 +134,35 @@ under `tests/core/`; integer benchmarks use exact equality and float identities 
 
 ## Phase 2: Uncertainty and optimisation (separate checkpoint)
 
-- [ ] 8. Random streams
-  - [ ] 8.1 Create `src/core/rng.ts`: `fmix32`, `fnv1a32`, `drawU32`, `toUnit` exactly as ST §1.3;
+- [x] 8. Random streams
+  - [x] 8.1 Create `src/core/rng.ts`: `fmix32`, `fnv1a32`, `drawU32`, `toUnit` exactly as ST §1.3;
     `RNG_VERSION = "fmix32-chain-v1"`; seed validation (`E_INVALID_SEED`); no module state.
-  - [ ] 8.2 Tests `tests/core/rng.test.ts`: **S1** `fmix32`, **S2** `fnv1a32`, **S3**, **S4**,
+  - [x] 8.2 Tests `tests/core/rng.test.ts`: **S1** `fmix32`, **S2** `fnv1a32`, **S3**, **S4**,
     **S5** (seeds 0, 42, 123456789, runs 0..4), **S6** (ticks 1..3), and all 34
     known-answer vectors of ST §1.5, including the `u` values and the "capacity" stream draws, as literals; purity in any call order; 0 ≤ u < 1 over 1e5 keys;
     statistical smoke per ST §1.6.6.
   - _Requirements: R8_ · Benchmarks: S1, S2, S3, S4, S5, S6
 
-- [ ] 9. Distributions and statistics
-  - [ ] 9.1 Create `src/core/distributions.ts` (nominal values per F18; inverse-CDF uniform and
+- [x] 9. Distributions and statistics
+  - [x] 9.1 Create `src/core/distributions.ts` (nominal values per F18; inverse-CDF uniform and
     triangular from one `u`, ST §3) and `src/core/stats.ts` (left-to-right mean, two-pass variance,
     SE, type 7 quantiles with integer percents, Wilson 95% with explicit k = 0 and k = n cases).
-  - [ ] 9.2 Tests `tests/core/distributions.test.ts`, `tests/core/stats.test.ts`: **S11** worked
+  - [x] 9.2 Tests `tests/core/distributions.test.ts`, `tests/core/stats.test.ts`: **S11** worked
     inverse-CDF examples incl. degenerate modes and MS AC1.5 (`triangular(4, 6, 10)`); **S7**
     p05 1.035, p50 5.1, p95 9.125; **S8** [0.0700, 0.1981]; **S9** lower exactly 0 at k = 0,
     upper exactly 1 at k = n. Properties: sampler support and zero spread for `fixed` (VB §5.5,
     MS P14), quantile order (VB §5.7, MS P15). S10 is verified in task 12 (sensitivity is P1).
   - _Requirements: R8, R9_ · Benchmarks: S7, S8, S9, S11
 
-- [ ] 10. Monte Carlo study
-  - [ ] 10.1 Create `src/core/session.ts` (generic chunked `StudySession`) and
+- [x] 10. Monte Carlo study
+  - [x] 10.1 Create `src/core/session.ts` (generic chunked `StudySession`) and
     `src/core/montecarlo.ts`: one draw per random parameter per run with key tick 0 (F16), always
     drawn even when overridden (F19), same keys across scenarios (F20); runs 100..1000
     (`E_INVALID_RUNS`); work cap scenarios × runs × horizon × AST nodes ≤ 5e7
     (`E_LIMIT_EXCEEDED {limit: "monteCarloWork"}`, unmeasured assumption); failed runs excluded and counted by code (F22), bound-only runs
     kept and flagged; breach probability k / N_valid with Wilson (F23); paired difference vs
     baseline; `rngVersion` and `seed` recorded; aggregation after the loop in run order.
-  - [ ] 10.2 Tests `tests/core/montecarlo.test.ts`: deterministic model, seed 42, 100 runs →
+  - [x] 10.2 Tests `tests/core/montecarlo.test.ts`: deterministic model, seed 42, 100 runs →
     identical metric values, sd 0 (Kiro G4 test, kept); 99 runs → `E_INVALID_RUNS`; ST 4.4 / 5.2
     N = 10 examples are tested by calling `stats.ts` directly (S1-e); uniform(8, 12) demand, seed 100,
     1000 runs → p05 ≤ p50 ≤ p95 and mean within 4 SE of 10 (R8.9); a model that always divides by zero →
@@ -169,8 +173,8 @@ under `tests/core/`; integer benchmarks use exact equality and float identities 
     common random numbers (MS AC8.5).
   - _Requirements: R9, R8, R11_ · Benchmarks: S3 to S6 (via streams), S7, S8, S9
 
-- [ ] 11. Budget-constrained optimiser
-  - [ ] 11.1 Create `src/core/enumerate.ts` (interventions sorted by id, bitmask order, empty set =
+- [x] 11. Budget-constrained optimiser
+  - [x] 11.1 Create `src/core/enumerate.ts` (interventions sorted by id, bitmask order, empty set =
     candidate 0, integer cost and conflict pre-pass, both caps checked before any simulation,
     refusal as `E_LIMIT_EXCEEDED` with `CapDiagnostics`; never sample, never greedy),
     `src/core/rank.ts` (`round(J / 1e-6)` key, `E_OBJECTIVE_SCALE`, total order F28, Pareto sweep
@@ -180,7 +184,7 @@ under `tests/core/`; integer benchmarks use exact equality and float identities 
     `runs` 100..1000, else `E_INVALID_RUNS` (S1-e); deterministic calls use nominal values and one run; rejection order and single reason per OPT §5.1 as amended by F26;
     uncertainty mode scores the mean with CRN, one failed run rejects, runner-up paired
     difference and SE, F27, F30).
-  - [ ] 11.2 Fixtures and tests `tests/core/enumerate.test.ts`, `tests/core/rank.test.ts`,
+  - [x] 11.2 Fixtures and tests `tests/core/enumerate.test.ts`, `tests/core/rank.test.ts`,
     `tests/core/optimize.test.ts`: **BM-A** {faster_instance, shed_load}, objective 0, cost
     50,000, frontier of three points, `enable_retries` alone worse than doing nothing; **BM-B**
     {downstream, upstream}, 30 completions, cost 80,000, and the budget 40,000 case where the empty
@@ -195,7 +199,7 @@ under `tests/core/`; integer benchmarks use exact equality and float identities 
     non-dominated (VB §5.10), chunk-size and declaration-order independence.
   - _Requirements: R10, R11_ · Benchmarks: BM-A, BM-B, BM-C, BM-D
 
-- [ ] CP2. Checkpoint: uncertainty and optimisation
+- [x] CP2. Checkpoint: uncertainty and optimisation
   - Export the Phase 2 API from `src/core/index.ts`; run `npm run check`; record the real test
     count. **Stop for review.**
   - _Requirements: R8, R9, R10_

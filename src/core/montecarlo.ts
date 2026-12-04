@@ -167,6 +167,7 @@ function assemble(model: ValidatedModel, plan: StudyPlan, stores: readonly Scena
   }
 
   const baseline = stores[0];
+  let overflow: { scenarioId: string; metric: MetricSpec } | undefined;
   const scenarios = plan.scenarios.map((scenario, s): ScenarioStudy => {
     const store = stores[s];
     const validRuns: number[] = [];
@@ -179,6 +180,11 @@ function assemble(model: ValidatedModel, plan: StudyPlan, stores: readonly Scena
 
     const metrics = plan.metrics.map((metric, k): MetricSummary => {
       const summary = summarise(metric, validRuns.map((r) => store.values[k][r]));
+      // Every run can be finite and their sum still overflow; such a summary is not a number
+      // anyone should read, so the whole study fails instead (audit A1).
+      if (!Number.isFinite(summary.mean) || (summary.sd !== null && !Number.isFinite(summary.sd))) {
+        overflow ??= { scenarioId: scenario.id, metric };
+      }
       if (s === 0) return summary;
       // Paired difference against the baseline over runs valid in both (CRN, ST §5).
       const differences = validRuns
@@ -221,6 +227,10 @@ function assemble(model: ValidatedModel, plan: StudyPlan, stores: readonly Scena
     };
   });
 
+  if (overflow !== undefined) {
+    return err("E_NON_FINITE", { reason: "statisticOverflow", scenario: overflow.scenarioId, ...overflow.metric });
+  }
+
   return ok({
     modelFingerprint: model.fingerprint,
     rngVersion: RNG_VERSION,
@@ -240,7 +250,9 @@ function assemble(model: ValidatedModel, plan: StudyPlan, stores: readonly Scena
  *   `E_INVALID_RUNS`, `E_DUPLICATE_ID`, `E_UNKNOWN_INTERVENTION`, `E_INTERVENTION_CONFLICT`,
  *   `E_UNKNOWN_REF`, `E_NON_FINITE_INPUT`, `E_LIMIT_EXCEEDED` (`monteCarloWork`). The session's
  *   `result()` returns `E_CANCELLED` (`completedRuns`) after `cancel()` or before the last run,
- *   and `E_NO_VALID_RUNS` (per-scenario failure counts by code) when a scenario has no valid run.
+ *   `E_NO_VALID_RUNS` (per-scenario failure counts by code) when a scenario has no valid run, and
+ *   `E_NON_FINITE` (`reason: "statisticOverflow"`) when a mean or sd overflows although every run
+ *   was finite.
  */
 export function createMonteCarloStudy(
   model: ValidatedModel,

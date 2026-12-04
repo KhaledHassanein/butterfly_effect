@@ -28,6 +28,7 @@ import { evaluate } from "./expr.ts";
 import { checkSelection, resolveWindow } from "./interventions.ts";
 import { nominalValue } from "./distributions.ts";
 import { codeUnitCompare, emptyTable } from "./text.ts";
+import { LIMITS } from "./limits.ts";
 
 /** An active override of one parameter over a tick window. */
 interface Override {
@@ -88,6 +89,12 @@ function resolveBaseValues(
   if (given === null || typeof given !== "object" || Array.isArray(given)) {
     return err("E_SCHEMA", { path: "/parameterValues", reason: "notAnObject" });
   }
+  // Only a plain record is accepted: a Map or a class instance has no own keys to read, and
+  // treating it as "nothing given" would silently run the nominal values (audit A3).
+  const prototype: unknown = Object.getPrototypeOf(given);
+  if (prototype !== Object.prototype && prototype !== null) {
+    return err("E_SCHEMA", { path: "/parameterValues", reason: "notAPlainObject" });
+  }
   const byId = new Map(parameters.map((p) => [p.id, p]));
   for (const id of Object.keys(given).sort(codeUnitCompare)) {
     const path = `/parameterValues/${id}`;
@@ -96,6 +103,15 @@ function resolveBaseValues(
     const value: unknown = (given as Record<string, unknown>)[id];
     if (typeof value !== "number" || !Number.isFinite(value)) {
       return err("E_NON_FINITE_INPUT", { variable: id, path });
+    }
+    // The same magnitude limit as a literal in the model file (MS §9).
+    if (Math.abs(value) > LIMITS.LITERAL_MAX_MAGNITUDE) {
+      return err("E_LIMIT_EXCEEDED", {
+        limit: "literalMagnitude",
+        value,
+        max: LIMITS.LITERAL_MAX_MAGNITUDE,
+        path,
+      });
     }
     const { min, max } = parameter.bounds ?? {};
     if (min !== undefined && value < min) return err("E_PARAM_OUT_OF_BOUNDS", { variable: id, value, bound: "min" });
@@ -121,14 +137,16 @@ function sortDiagnostics(diagnostics: Diagnostic[]): void {
  * @returns The series and diagnostics, or an error: any `checkSelection` failure
  *   (`E_UNKNOWN_INTERVENTION`, `E_INTERVENTION_CONFLICT`, `E_SCHEMA`, `E_LIMIT_EXCEEDED`); for
  *   `parameterValues`: `E_SCHEMA` (not an object), `E_UNKNOWN_REF` (key is not a parameter),
- *   `E_NON_FINITE_INPUT`, `E_PARAM_OUT_OF_BOUNDS`; at run time `E_DIV_ZERO`, `E_CLAMP_RANGE`,
+ *   `E_NON_FINITE_INPUT`, `E_LIMIT_EXCEEDED` (`literalMagnitude`), `E_PARAM_OUT_OF_BOUNDS`; at run time `E_DIV_ZERO`, `E_CLAMP_RANGE`,
  *   `E_NON_FINITE`. Never throws for any model or input.
  */
 export function simulate(model: ValidatedModel, options?: SimulateOptions): Result<SimulationResult> {
   const m = model.model;
   const H = m.horizon;
 
-  const checked = checkSelection(model, options?.selection ?? []);
+  // Only an absent selection means "baseline"; null or any other non-array is an error (audit A3).
+  const given = options?.selection;
+  const checked = checkSelection(model, given === undefined ? [] : given);
   if (!checked.ok) return checked;
   const selection = checked.value;
 

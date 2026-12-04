@@ -1,0 +1,278 @@
+{
+  "schemaVersion": "1.0",
+  "id": "bm_a",
+  "name": "BM-A single-stage portfolio",
+  "timeStep": {
+    "value": 1,
+    "unit": "tick"
+  },
+  "horizon": 3,
+  "variables": [
+    {
+      "id": "demand",
+      "type": "parameter",
+      "label": "Incoming demand",
+      "unit": "requests/tick",
+      "source": {
+        "kind": "assumption",
+        "note": "Synthetic fixture"
+      },
+      "bounds": {
+        "min": 0
+      },
+      "distribution": {
+        "kind": "fixed",
+        "value": 10
+      }
+    },
+    {
+      "id": "replicas",
+      "type": "parameter",
+      "label": "Replicas",
+      "unit": "instances",
+      "source": {
+        "kind": "assumption",
+        "note": "Synthetic fixture"
+      },
+      "bounds": {
+        "min": 0
+      },
+      "distribution": {
+        "kind": "fixed",
+        "value": 2
+      }
+    },
+    {
+      "id": "per_instance",
+      "type": "parameter",
+      "label": "Capacity per instance",
+      "unit": "requests/tick",
+      "source": {
+        "kind": "assumption",
+        "note": "Synthetic fixture"
+      },
+      "bounds": {
+        "min": 0
+      },
+      "distribution": {
+        "kind": "fixed",
+        "value": 3
+      }
+    },
+    {
+      "id": "shed",
+      "type": "parameter",
+      "label": "Shed demand",
+      "unit": "requests/tick",
+      "source": {
+        "kind": "assumption",
+        "note": "Synthetic fixture"
+      },
+      "bounds": {
+        "min": 0
+      },
+      "distribution": {
+        "kind": "fixed",
+        "value": 0
+      }
+    },
+    {
+      "id": "retry_rate",
+      "type": "parameter",
+      "label": "Retry rate",
+      "unit": "ratio",
+      "source": {
+        "kind": "assumption",
+        "note": "Synthetic fixture"
+      },
+      "bounds": {
+        "min": 0
+      },
+      "distribution": {
+        "kind": "fixed",
+        "value": 0
+      }
+    },
+    {
+      "id": "capacity",
+      "type": "derived",
+      "label": "Service capacity",
+      "unit": "requests/tick",
+      "source": {
+        "kind": "assumption",
+        "note": "replicas x per instance"
+      },
+      "expr": {
+        "op": "mul",
+        "args": [
+          {
+            "op": "ref",
+            "id": "replicas"
+          },
+          {
+            "op": "ref",
+            "id": "per_instance"
+          }
+        ]
+      }
+    },
+    {
+      "id": "retries",
+      "type": "derived",
+      "label": "Retried requests",
+      "unit": "requests/tick",
+      "source": {
+        "kind": "assumption",
+        "note": "retry amplification"
+      },
+      "expr": {
+        "op": "mul",
+        "args": [
+          {
+            "op": "ref",
+            "id": "retry_rate"
+          },
+          {
+            "op": "prev",
+            "id": "backlog"
+          }
+        ]
+      }
+    },
+    {
+      "id": "load",
+      "type": "derived",
+      "label": "Available load",
+      "unit": "requests",
+      "source": {
+        "kind": "assumption",
+        "note": "carry-over plus arrivals plus retries"
+      },
+      "expr": {
+        "op": "add",
+        "args": [
+          {
+            "op": "add",
+            "args": [
+              {
+                "op": "prev",
+                "id": "backlog"
+              },
+              {
+                "op": "sub",
+                "args": [
+                  {
+                    "op": "ref",
+                    "id": "demand"
+                  },
+                  {
+                    "op": "ref",
+                    "id": "shed"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "op": "ref",
+            "id": "retries"
+          }
+        ]
+      }
+    },
+    {
+      "id": "served",
+      "type": "derived",
+      "label": "Served requests",
+      "unit": "requests/tick",
+      "source": {
+        "kind": "assumption",
+        "note": "capacity-limited service"
+      },
+      "expr": {
+        "op": "min",
+        "args": [
+          {
+            "op": "ref",
+            "id": "load"
+          },
+          {
+            "op": "ref",
+            "id": "capacity"
+          }
+        ]
+      }
+    },
+    {
+      "id": "backlog",
+      "type": "state",
+      "label": "End-of-tick backlog",
+      "unit": "requests",
+      "source": {
+        "kind": "assumption",
+        "note": "unserved requests wait"
+      },
+      "bounds": {
+        "min": 0
+      },
+      "initial": 0,
+      "expr": {
+        "op": "sub",
+        "args": [
+          {
+            "op": "ref",
+            "id": "load"
+          },
+          {
+            "op": "ref",
+            "id": "served"
+          }
+        ]
+      }
+    }
+  ],
+  "interventions": [
+    {
+      "id": "add_replica",
+      "label": "Add a replica",
+      "target": "replicas",
+      "value": 3,
+      "costCents": 50000
+    },
+    {
+      "id": "enable_retries",
+      "label": "Enable retries",
+      "target": "retry_rate",
+      "value": 0.5,
+      "costCents": 5000
+    },
+    {
+      "id": "faster_instance",
+      "label": "Faster instance",
+      "target": "per_instance",
+      "value": 4,
+      "costCents": 30000
+    },
+    {
+      "id": "shed_load",
+      "label": "Shed load",
+      "target": "shed",
+      "value": 2,
+      "costCents": 20000
+    }
+  ],
+  "objectives": [
+    {
+      "id": "request_ticks",
+      "variable": "backlog",
+      "aggregate": "sum",
+      "direction": "minimize"
+    }
+  ],
+  "constraints": [
+    {
+      "kind": "budget",
+      "maxCents": 80000
+    }
+  ]
+}

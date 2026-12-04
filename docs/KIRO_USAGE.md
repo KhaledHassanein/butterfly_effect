@@ -58,3 +58,10 @@ be read from the Kiro interface by the director.
 | 4 Dec 2026 | `src/core/input-scan.ts`, `structure.ts`, `semantic.ts`, `semantic-expr.ts`, `semantic-interventions.ts`, `text.ts`, `interventions.ts` (new); `schema.ts`, `simulate.ts` (rewritten on Kiro's base); `metrics.ts`, `compare.ts`, `order.ts`, `canonical-json.ts`, `expr.ts`, `limits.ts`, `index.ts`, `selection.ts` (edited) | Claude Code | Audit defects D1 to D13, D-01, F2, F3, F4, F6; `checkSelection`, `computeMetric` | checkpoint 1 on `claude/core-completion` |
 | 4 Dec 2026 | `tests/core/hardening.test.ts`, `metrics.test.ts`, `helpers.ts` (new); Kiro's test files edited to remove silent early returns and to expect the MS section 5.2 codes | Claude Code | Regression tests; false-positive tests | checkpoint 1 |
 | 4 Dec 2026 | `src/core/rng.ts`, `distributions.ts`, `stats.ts` and their three test files (new) | Claude Code, statistician role (Claude Sonnet subagent), reviewed by the lead session | Tasks 8 and 9 | checkpoint 2 |
+| 4 Dec 2026 | `src/core/session.ts`, `sampling.ts`, `montecarlo-config.ts`, `montecarlo.ts`, `tests/core/montecarlo.test.ts` (new) | Claude Code | Task 10 | `da5d4c2` |
+| 4 Dec 2026 | `src/core/expr.ts`, `simulate.ts` (speed: error paths built only on failure) | Claude Code | Measured study time at the work cap | `6af8f32` |
+| 4 Dec 2026 | `src/core/enumerate.ts`, `rank.ts`, `optimize.ts`, `optimize-eval.ts`, tests `enumerate`, `rank`, `optimize`, fixtures `bm-a..d.json` (new) | Claude Code, operations research role (Claude Opus subagent), reviewed by the lead session | Task 11 | checkpoint 3 |
+| 4 Dec 2026 | `tests/core/optimize-montecarlo.test.ts` (new); `src/core/index.ts` (optimiser exports); `.kiro/specs/computational-core/design.md` section 13 and `tasks.md` status | Claude Code | Cross-check R10.9; as-built record | checkpoint 3 |
+
+Checkpoint commits on `claude/core-completion`: 1 = `13c44ff`, 2 = `da5d4c2`, 3 = the commit that
+adds this line. Kiro wrote none of tasks 8 to 11.
