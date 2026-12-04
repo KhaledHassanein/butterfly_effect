@@ -4,20 +4,24 @@ Single resume file and master task list. Update it in every change. Nothing here
 a command was actually run; anything not checked is written as `not verified`.
 
 **Deadline:** Sat 5 Dec 2026 00:00 Cairo (Fri 4 Dec 22:00 UTC). Internal stop 23:00 Cairo.
-**Last updated:** 4 Dec 2026, ~07:15 Cairo, after the GitHub synchronization checkpoint.
+**Last updated:** 4 Dec 2026, end of R1 (scientific foundation), on branch `claude/r1-scientific-foundation`, awaiting review.
+**Sequence:** C0 → G0 → R1 → K1 → K2 → C1 → C2 → K3 → C3 → QA → RELEASE.
 
 ## Milestones
 
 | # | Milestone | Owner | Status |
 |---|---|---|---|
 | C0 | Scaffold, dependencies, folders, asset check, first commit | Claude Code | **Done** |
-| C0b | Publish to GitHub, sync and branch policy, cloud session setup | Claude Code | **Done** |
-| K1 | Requirements-first spec + steering in `.kiro/` | Kiro | **Next** |
+| G0 | Publish to GitHub, sync and branch policy, cloud session setup | Claude Code | **Done** |
+| R1 | Scientific foundation: specialist agents, research documents, independent audit, revised Kiro prompt | Claude Code (research agents) | **Done, in review** (pull request open; not merged) |
+| K1 | Requirements-first spec + steering in `.kiro/` | Kiro | **Next, after the R1 review** (prompt: `docs/research/KIRO_K1_PROMPT.md`) |
 | K2 | Core engine + tests in `src/core`, `tests/core` | Kiro | Not started |
 | C1 | Full P0 studio UI on top of the Kiro core | Claude Code | Not started |
 | C2 | End-to-end hardening, METHODOLOGY, README | Claude Code | Not started |
 | K3 | Spec review, extra property test, real Kiro hook, optional CLI | Kiro | Not started |
 | C3 | Release candidate, license, Devpost draft, deploy instructions | Claude Code | Not started |
+| QA | Independent gate-by-gate verification (QA engineer, red team, security roles) | Claude Code | Not started |
+| RELEASE | Deploy, video, Devpost submission | Operator | Not started |
 
 ## Ownership (no concurrent edits on the same paths)
 
@@ -49,6 +53,28 @@ Cloud readiness: `.claude/settings.json` runs `scripts/cloud-setup.sh` (`npm ci`
 start. Whether a cloud session actually starts cleanly is `not verified` until the operator opens
 one at claude.ai/code and connects the GitHub repository.
 
+## R1 scientific foundation (4 Dec 2026)
+
+Ran locally on the operator's PC, not in a cloud session (`CLAUDE_CODE_REMOTE` unset). Cloud
+start-up is still `not verified`.
+
+- **Specialist definitions:** 23 roles in `.claude/agents/` (7 Opus, 16 Sonnet). AI-simulated roles.
+- **Activated in R1 (6):** applied mathematician (Opus), operations research expert (Opus),
+  statistician (Sonnet), ecommerce operations (Sonnet), healthcare operations (Sonnet), then the
+  independent mathematical auditor (Opus) after the others finished. Each wrote one file.
+- **Deliverables:** nine documents in `docs/research/` plus `KIRO_K1_PROMPT.md`.
+  `SCIENTIFIC_FOUNDATION.md` is the binding contract and overrides the others.
+- **Audit result:** every deterministic benchmark, all 34 random-stream vectors and all four
+  optimiser benchmarks were recomputed independently and matched. The audit raised 5 critical and
+  13 major findings, all about contradictions between documents or wrong claims, none about a wrong
+  benchmark number in the engine fixtures. All are resolved in `SCIENTIFIC_FOUNDATION.md` section 3;
+  the specialist documents themselves were not edited (errata in its section 6).
+- **Primary scenario:** fictional Halloween flash-sale shop (ecommerce). ADR-008.
+- **Verification of this branch:** `npm run check` passes (8 tests, asset checks only). No engine
+  code exists; nothing in `src/core`, `tests/core` or `.kiro` was created.
+- **CI:** `.github/workflows/ci.yml` runs `npm ci` and `npm run check` on pull requests and on
+  pushes to `main`.
+
 ## Completed in C0 (verified 4 Dec 2026)
 
 - Vite 8 + React 19 + TypeScript 7 scaffold, built in a temp folder and copied in without
@@ -77,7 +103,15 @@ one at claude.ai/code and connects the GitHub repository.
 
 ## Outstanding work
 
-- [ ] K1: Kiro spec and steering (operator pastes prompt K1 in Kiro).
+- [ ] Director: review and merge the R1 pull request; confirm ecommerce as primary scenario (ADR-008).
+- [ ] K1: Kiro spec and steering (operator pastes the prompt in `docs/research/KIRO_K1_PROMPT.md`).
+- [ ] C1: convert the ecommerce model JSON to the normative schema, fix `receipts` for sampled lead
+      times, regenerate its Monte Carlo figures with the engine, then re-audit.
+- [ ] C1 or P1: same conversion for the clinic model; use the audit's corrected optimum (6.20).
+- [ ] C2: time the optimiser on the real engine and set the work cap from measurement.
+- [ ] C2: publish a fingerprint test vector; check results are identical in two browsers.
+- [ ] C3: open the "not verified" references that the README or methodology relies on, or reword.
+- [ ] Not run in R1: the property-test catalogues (they become Kiro's tests in K2).
 - [ ] K2: Kiro core and tests.
 - [ ] C1: studio UI, persistence, smoke test (`npx playwright install chromium` first).
 - [ ] C2: hardening, negative-result example, `docs/METHODOLOGY.md`, full README.
