@@ -137,4 +137,4 @@ lines; a session snapshot may keep the previous model's search settings (`not ve
 
 | Checkpoint | Commit | Note |
 |---|---|---|
-| C1 studio, engine-ready | see the branch history | First pushed checkpoint; draft pull request opened against `main` |
+| C1 studio, engine-ready | `3fa7a8f` | First pushed checkpoint; draft pull request #3 against `main` |
