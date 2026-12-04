@@ -1,0 +1,249 @@
+# Methodology (DRAFT)
+
+**What this file is:** a plain-English description of the methods Butterfly Effect is specified to use,
+written for a technical judge who is not a mathematician.
+**Status:** DRAFT, 4 Dec 2026. To become `docs/METHODOLOGY.md` in milestone C2, after each section
+is checked against the implemented engine.
+**Read this first:** on the branch this draft was written on, no engine code exists. Everything
+below is the *specified* design from `docs/research/SCIENTIFIC_FOUNDATION.md` (the binding contract)
+and the documents it names. Every method is "Specified, implementation pending verification". No
+test result, speed figure or validation is claimed. Where a number is quoted it is marked with its
+origin.
+
+Butterfly Effect is a scenario explorer. Results are conditional on the model's stated assumptions.
+Nothing here is a real-world prediction.
+
+## 1. What it is and is not
+
+It is a deterministic (same input, same output), discrete-time (time moves in whole steps called
+ticks), equation-based simulator. On top of it sit three analyses: seeded Monte Carlo over uncertain
+parameters (repeat the run many times with sampled inputs), one-at-a-time sensitivity (P1, not P0)
+and an exhaustive search over a small set of interventions.
+
+| It is not | Meaning |
+|---|---|
+| A predictor | Every output follows from the equations and numbers written in the model. No example model is calibrated against real data. |
+| Causal inference | A graph edge means "this equation refers to that variable". An intervention is a what-if override inside the model. Neither is evidence about the real world. |
+| Chaos theory | The name is a metaphor. No claim about sensitive dependence on initial conditions is made. The one oscillating example (a circuit breaker) is a simple period-2 threshold cycle. |
+| Queueing theory | Queues are fluid approximations (fractional items allowed). No M/M/c or Erlang results are computed or claimed. |
+| A global optimiser | It reports the best candidate among those it enumerated, for the stated seed and run count. |
+
+## 2. Model language
+
+A model is a JSON file (schema in `MATHEMATICAL_SPECIFICATION.md` section 11, version "1.0").
+
+- **Variables** come in three types: *parameter* (an input, with a distribution), *state* (a level
+  with an initial value that carries over from tick to tick, for example a backlog) and *derived*
+  (computed from others in the same tick).
+- **Expressions** are a structured tree (an AST, abstract syntax tree), not text. The allowed
+  operators are a fixed whitelist: `lit`, `ref`, `prev`, `time`, `add`, `sub`, `mul`, `div`, `min`,
+  `max`, `clamp(lo, x, hi)`, `lt le gt ge eq ne`, `if`. There is no `eval`, no `Function`
+  constructor and no code execution. Unknown operators are rejected at load.
+- `ref(x)` reads the current tick. `prev(x)` reads the previous tick's end value, is allowed on
+  state variables only, and returns `initial` at tick 1. `time` is the current tick number.
+- **Time:** ticks run t = 1..H. A state's value at tick t is its end-of-tick level. `timeStep` is a
+  label only; the engine never multiplies by it.
+- `if` evaluates only the branch taken. Comparisons are exact and give 1 or 0.
+- Division by zero raises `E_DIV_ZERO`; any non-finite value raises `E_NON_FINITE`. The engine does
+  not clamp silently.
+- Money is integer cents for costs and budgets only. Other quantities are ordinary floating-point
+  numbers.
+
+## 3. Tick semantics and evaluation order
+
+Within one tick, variables are evaluated in an order found by **Kahn's topological sort** (a standard
+way to order items so that every item comes after the things it depends on; Kahn 1962, see
+section 12). Only current-tick `ref` links count for the order. Ties are broken by smallest id using
+plain character-code comparison, so results do not depend on the order variables are declared in.
+If the current-tick links form a cycle, the model is rejected with `E_CYCLE` and the error names the
+cycle. A loop is allowed only through `prev` of a state, which is how feedback is expressed.
+
+### Worked example: the backlog fixture (hand-computed)
+
+Equations: `load = prev(backlog) + demand`, `served = min(load, capacity)`,
+`backlog = load - served`, initial backlog 0, demand 10 per tick, 3 ticks.
+
+| Capacity | Tick | load | served | backlog (end of tick) |
+|---|---|---|---|---|
+| 6 | 1 | 10 | 6 | 4 |
+| 6 | 2 | 14 | 6 | 8 |
+| 6 | 3 | 18 | 6 | 12 |
+| 10 | 1, 2, 3 | 10 | 10 | 0, 0, 0 |
+
+Check by conservation (arrivals = served + final backlog - initial backlog): capacity 6 gives
+30 = 18 + 12 - 0; capacity 10 gives 30 = 30 + 0 - 0. Backlog-time (sum of backlog over ticks, in
+request-ticks) is 24 for capacity 6 and 0 for capacity 10.
+Evaluation order for this model: `capacity, demand, load, served, backlog`.
+
+How it was checked: the table was recomputed on 4 Dec 2026 with a throwaway scratch script (not the
+shipped engine) and matches the source document. The engine reproducing it is acceptance gate G2,
+pending.
+
+Backlog is waiting work, not lost work. Unserved requests wait unless a model explicitly removes
+them. Backlog must never be summed as a count of distinct lost transactions.
+
+## 4. Interventions
+
+An intervention overrides **one parameter** for ticks `start <= t <= min(H, start + duration - 1)`
+(defaults: start 1, duration to the horizon), before anything that depends on it is evaluated.
+
+- `costCents` is a non-negative integer counted once, against the budget only. It never enters model
+  variables; running costs are modelled through the parameters themselves.
+- A model may declare several interventions on one parameter. A *selection* containing two with
+  overlapping windows on the same parameter is rejected as a conflict.
+- Interventions are on/off in P0. Side effects must be written as further equations.
+- A random parameter is still drawn when an intervention overrides it; the override replaces the draw
+  only inside its window (needed so that common random numbers stay valid, section 5).
+
+## 5. Uncertainty
+
+**Random streams.** Each random draw is a pure function of four integers: (seed, run, variable,
+tick). The scheme is called `fmix32-chain-v1`: the integers are mixed one after another with the
+murmur3 finalizer `fmix32` (a reversible 32-bit scrambling function), and the result divided by
+2^32 gives a number in [0, 1). Nothing is carried between draws, so evaluation order, chunking or
+adding another variable cannot change a draw. `Math.random` is not used. The generator is not
+cryptographically secure. Every result records `rngVersion`.
+
+**Distributions.** `fixed`, `uniform(min, max)` and `triangular(min, mode, max)`, mapped from the
+unit number by inverse CDF (the standard way to turn a uniform number into a draw from a shape). A
+distribution with `min >= max` is rejected. Each parameter is sampled **once per run** (per-tick
+resampling is P1). A single deterministic run uses the "nominal" value: the fixed value, the
+uniform midpoint or the triangular mode.
+
+**Common random numbers.** The baseline and every scenario or candidate use the same keys, so they
+see identical draws and their differences are less noisy (Resing course notes, section 12).
+
+**Monte Carlo.** The public entry point accepts N from 100 to 1000 runs. Failed runs (any `E_*` error)
+are excluded from the statistics and counted by error code. Runs with only `W_BOUND_VIOLATION` are
+kept and flagged. If no run is valid the study fails with `E_NO_VALID_RUNS`; it never returns NaN.
+
+**Quantiles.** Hyndman and Fan type 7 (linear interpolation between sorted values; the NumPy page
+states its default `linear` method matches type 7). Integer percents, so the position is exact:
+`num = (n-1)*q`, `j = floor(num/100)`, `g = (num mod 100)/100`. Reported p05 <= p50 <= p95.
+Worked example from the specification: sample 3.1, 4.7, 1.2, 9.8, 5.5, 2.6, 7.4, 6.0, 8.3, 0.9 gives
+p05 = 1.035, p50 = 5.1, p95 = 9.125 (recomputed 4 Dec 2026 with a scratch script, not the engine).
+
+**Breach probability.** The share of valid runs in which a metric crosses a threshold: k of
+N_valid. The threshold states its operator (`gt`, `ge`, `lt`, `le`), variable and aggregate, and
+belongs to the study configuration. The accompanying **Wilson interval** (a standard interval for a
+proportion, reference pending verification) covers Monte Carlo sampling error only, not model
+error. At k = 0 the lower bound is exactly 0 and at k = n the upper bound is exactly 1, by explicit
+special case. Example: 12 breaches in 100 gives [0.0700, 0.1981] (recomputed with a scratch script).
+It is worded "share of simulated runs", never "probability of failure".
+
+**Mandatory wording.** The spread of outputs is called "simulated 5th to 95th percentile range under
+the model's assumptions". It is never called a confidence interval, prediction interval, prediction
+or forecast. Two uncertainties are shown apart: Monte Carlo error (shrinks with more runs) and
+assumption uncertainty (does not).
+
+## 6. Optimiser
+
+The optimiser does **exhaustive subset enumeration**: it tries every subset of up to 12 on/off
+interventions (at most 4096 candidates), in a fixed order over ids sorted alphabetically. The empty
+set ("do nothing") is always candidate 0 and always reported. Exhaustive search is used because
+interventions interact through `min` (two bottlenecks in series: raising either alone adds nothing,
+raising both does), which rules out additive shortcuts such as greedy or knapsack methods.
+
+- One objective id per call. Under uncertainty a candidate is scored by the mean over valid runs.
+- **Feasibility:** over-budget and conflicting candidates are rejected before simulation. A
+  candidate is also rejected on any `E_*` error, on `W_BOUND_VIOLATION`, or on a violated metric
+  bound. Other warnings never reject. Every rejected candidate is returned with one reason code.
+- **Tie-break:** objective rounded to an integer key `round(J / 1e-6)`, then lower cost, then fewer
+  interventions, then the sorted id list by character code.
+- **Pareto frontier:** the cost-versus-objective points that no other candidate beats on both.
+- **Caps:** at most 4096 candidates, and candidates x runs x horizon x AST nodes <= 5x10^7. Above a
+  cap it refuses with a diagnostic; it never samples or falls back silently. The 5x10^7 cap is an
+  unmeasured assumption, to be timed on the real engine.
+- **Wording:** "Best result among N enumerated candidates for this seed and run count. Global
+  optimality is not guaranteed beyond this set." (In deterministic mode, drop the seed clause.)
+
+## 7. Dependency graph
+
+Edges come from the expression trees: an edge `a -> b` exists when b's expression contains `ref(a)`
+(current tick) or `prev(a)` (previous tick, drawn as a different edge style). No edge is hand-written.
+The graph shows what an equation uses, not what causes what in the world. Wording: "depends on",
+"uses", "computed from"; not "causes" or "drives". Graph derivation is acceptance gate G6, pending.
+
+## 8. Reproducibility
+
+A result records the model fingerprint, `seed`, `rngVersion`, N requested, valid and excluded. The
+fingerprint is the SHA-256 of the model's canonical JSON (RFC 8785), after sorting `variables` and
+`interventions` by id, so key order does not change it. A label-only edit does change it. The seed is
+an integer in [0, 2^32 - 1]; other values are rejected, not coerced. No fingerprint test vector
+exists yet; the first implementation must publish one. Identical results across browsers are
+expected (integer streams, basic arithmetic only) but `not verified`.
+
+## 9. Assumptions
+
+| # | Assumption | Consequence if wrong |
+|---|---|---|
+| A1 | Time is discrete; everything in a tick happens at once in dependency order | Sub-tick behaviour is invisible; results depend on the tick size chosen |
+| A2 | Queues are fluid (fractional items, order irrelevant) | Small-count behaviour and waiting-time distributions are not represented |
+| A3 | Unserved work waits unless the model removes it | Backlog is not lost work; lost work needs its own variable |
+| A4 | Uncertain parameters are independent and drawn once per run | Correlated or time-varying uncertainty is not represented |
+| A5 | Uniform and triangular shapes are the modeller's choice, not fitted | Percentile ranges describe the assumption, not the world |
+| A6 | An intervention changes one parameter and nothing else | Side effects must be modelled as further equations |
+| A7 | All model numbers are illustrative | No result transfers to a real business or clinic |
+| A8 | One-at-a-time sensitivity is local and ignores interactions | Must not be called global sensitivity analysis |
+
+The two example models (a fictional Halloween shop and a fictional walk-in clinic) use invented
+parameter values only; see `SCIENTIFIC_CLAIMS_REGISTER.md`.
+
+## 10. Limitations and unresolved questions
+
+Open at the time of writing (foundation section 7):
+
+1. The 5x10^7 work cap is a guess; it needs a browser timing run (C2).
+2. Cross-browser bit-identity is `not verified`.
+3. No fingerprint test vector exists yet.
+4. The failed-run share above which a study is flagged unreliable is not decided (proposal: warn
+   at any, flag above 5%).
+5. Sensitivity on a random parameter (constant override or distribution shift) is a P1 decision.
+6. Most textbook references were not opened (section 12).
+7. The primary scenario (ecommerce rather than software dependency resilience) awaits the project
+   director's confirmation (ADR-008).
+
+Also: the example models' Monte Carlo tables came from a private generator, not the engine, and are
+not quoted anywhere. They must be regenerated with the engine first.
+
+## 11. Verification status
+
+"Implemented" and "Tested" are both pending for every row: no engine code exists on this branch.
+
+| Method | Specified | Implemented | Tested | Gate |
+|---|---|---|---|---|
+| Expression evaluation, tick semantics, `if`, errors | Yes | pending | pending verification | G2, G3 |
+| Backlog fixture (4, 8, 12 and 0, 0, 0) | Yes | pending | pending verification | G2 |
+| Kahn ordering, cycle rejection `E_CYCLE` | Yes | pending | pending verification | G3 |
+| Model validation (malformed, non-finite) | Yes | pending | pending verification | G3 |
+| Interventions and selection conflicts | Yes | pending | pending verification | G3, G5 |
+| `fmix32-chain-v1` streams (34 known-answer vectors) | Yes | pending | pending verification | G4 |
+| Uniform and triangular sampling | Yes | pending | pending verification | G4 |
+| Monte Carlo, failed-run accounting | Yes | pending | pending verification | G4 |
+| Type 7 quantiles, ordered | Yes | pending | pending verification | G4 |
+| Breach share and Wilson interval | Yes | pending | pending verification | G4 |
+| Common random numbers | Yes | pending | pending verification | G4, G5 |
+| Optimiser: enumeration, feasibility, tie-break, frontier, caps | Yes | pending | pending verification | G5 |
+| Dependency graph from AST | Yes | pending | pending verification | G6 |
+| SHA-256 fingerprint of canonical JSON | Yes (no vector yet) | pending | pending verification | G3, G4 |
+| One-at-a-time sensitivity | Specified for P1 | not in P0 | not applicable yet | none yet |
+
+## 12. References
+
+Only sources whose status in `docs/research/REFERENCE_LIBRARY.md` is "Opened" are cited, and no more
+strongly than was read.
+
+- Kahn, A. B. (1962). "Topological sorting of large networks." *Communications of the ACM* 5(11).
+  Abstract page only was read; cited for topological ordering.
+- NumPy documentation, `numpy.quantile`. The documentation page was read; cited only for the
+  statement that the default `linear` method corresponds to Hyndman and Fan type 7.
+- RFC 8785, "JSON Canonicalization Scheme (JCS)" (2020). The RFC page was read; cited for canonical
+  JSON used in the fingerprint.
+- Resing, J. (TU Eindhoven), course 2S540 notes, "Variance Reduction Techniques". The PDF was read;
+  lecture notes, cited for common random numbers.
+- Hyndman and Fan (1996), sample quantiles (reference pending verification, see
+  `docs/release/REFERENCE_VERIFICATION.md`).
+- Wilson (1927), score interval (reference pending verification, see
+  `docs/release/REFERENCE_VERIFICATION.md`).
+- Little's law, queueing and system-dynamics textbooks (reference pending verification, see
+  `docs/release/REFERENCE_VERIFICATION.md`). They are not relied on for any computed result.
