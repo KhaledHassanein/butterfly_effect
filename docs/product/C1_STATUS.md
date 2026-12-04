@@ -1,140 +1,158 @@
-# C1 status: parallel studio build
+# C1 status: studio with the deterministic engine integrated
 
-Branch `claude/c1-parallel-studio`. Last updated 4 Dec 2026. This is the branch's own progress
-file; `docs/BUILD_STATUS.md` is left alone while Kiro works on `main`. Nothing is claimed here
-unless a command was run; anything unchecked is written `not verified`.
+Branch `claude/c1-parallel-studio`, draft pull request #3. Last updated 4 Dec 2026. This is the
+branch's own progress file; `docs/BUILD_STATUS.md` is left alone while Kiro works on `main`.
+Nothing is claimed here unless a command was run; anything unchecked is written `not verified`.
 
-**One-line state:** the whole studio is built and runs in a browser, but the calculation engine is
-not in this branch, so every analysis screen shows an honest "not available yet" state. No number
-on screen is a result. The studio binds to the engine by itself the day `src/core/index.ts` exists.
+**One-line state:** the studio now runs on the real deterministic engine (`main` at `8a2dc24`,
+engine tasks 1 to 7). Model validation, the dependency graph and baseline-versus-intervention
+comparison show engine results. Monte Carlo and optimisation stay honestly unavailable because
+the engine has not published them. Every figure on screen is computed at run time from a
+**synthetic** model; nothing is stored or hard-coded.
 
 ## 1. Specialists used (AI-simulated roles, not human credentials)
 
 | Role | Model | Deliverable | State |
 |---|---|---|---|
-| Principal software architect | Opus | Review filed as `ARCHITECTURE.md` | Done |
-| UX and accessibility specialist | Sonnet | Design system, app shell, landing, shared copy, `UX_WORKFLOW.md` | Done |
-| Ecommerce operations specialist | Sonnet | Converted model, study file, `ECOMMERCE_CONVERSION.md`; then the audit fixes | Done |
-| Data visualization specialist | Sonnet | Chart and dependency-graph components | Done |
-| TypeScript engineer A | Sonnet | Shell, routing, Oracle, Web of Fate, Ledger | Done |
-| TypeScript engineer B | Sonnet | Parallel Realities, Thousand Futures, Fate Weaver, shared notices | Done |
-| QA engineer | Sonnet | 13 test files, `QA_C1_REPORT.md` | Done |
-| Independent mathematical auditor | Opus | `ECOMMERCE_MODEL_AUDIT.md` | Done |
-| Lead (Claude Code) | Fable | Engine boundary, state layer, integration, defect fixes, browser checks | Done for this checkpoint |
+| Principal software architect | Opus | `ARCHITECTURE.md` (section 6 is the integration checklist) | Done |
+| UX and accessibility specialist | Sonnet | Design system, shell, landing, `UX_WORKFLOW.md` | Done |
+| Ecommerce operations specialist | Sonnet | Converted model, `ECOMMERCE_CONVERSION.md` | Done |
+| Data visualization specialist | Sonnet | Chart and graph components | Done |
+| TypeScript engineers A and B | Sonnet | Stage screens | Done |
+| QA engineer (pre-integration) | Sonnet | 13 unit-test files, `QA_C1_REPORT.md` | Done |
+| Independent mathematical auditor, model | Opus | `ECOMMERCE_MODEL_AUDIT.md` | Done |
+| **Independent mathematical auditor, engine** | Opus | `ENGINE_INTEGRATION_AUDIT.md` | **Done (this phase)** |
+| **QA engineer, browser** | Sonnet | Playwright tests in `tests/smoke/`, `QA_BROWSER_REPORT.md` | **Done (this phase)** |
+| Lead (Claude Code) | Fable | Merge, engine binding, defect fixes, bundle splitting, browser checks | Active |
 
-None is active now. Each owned separate files; the auditor and QA reported and did not fix.
+The auditor and QA report and do not fix what they review.
 
-## 2. Built
+## 2. What works on the real engine
 
-| Feature | Where | Works today (no engine) | Needs the engine |
+| Feature | Engine call | State |
+|---|---|---|
+| Model validation with fingerprint and warnings | `parseModel` | Working. Pumpkin & Co. is valid; one expected warning (unused `lost_stock`) |
+| Dependency graph (canvas plus keyboard text list) | `deriveGraph` | Working: 49 nodes, 64 edges (59 same-tick, 5 last-tick) |
+| Baseline versus intervention, objective cards | `compareScenarios` | Working |
+| Time-series charts, difference view, table view | `compareScenarios` | Working |
+| Intervention conflict | `compareScenarios` error | Working: shows `E_INTERVENTION_CONFLICT` and no numbers |
+| Parameter and intervention editing with re-validation | `parseModel` | Working (browser tested): fingerprint and baseline change; a bad edit is refused |
+| Import (file, paste), malformed input | `parseModel` | Working (browser tested): every malformed file gives a readable message, no crash, no numbers |
+| Local persistence (inputs only) and exports (CSV, JSON) | - | Working (browser tested): reload restores model and selection and recomputes; storage holds no result |
+| Uncertainty study (Monte Carlo) | not published | **Unavailable, stated on screen** |
+| Budget search (optimisation) | not published | **Unavailable, stated on screen** |
+| Selection total cost, percent change | not published | **Left out.** Assigned to the core; the UI does not calculate them |
+
+The engine badge reads "Engine partly ready". A test fails the build if Monte Carlo or
+optimisation ever appear available without the core publishing them.
+
+## 3. Integration checkpoints (each can be checked out and tested on its own)
+
+| # | Commit | What | How to test |
 |---|---|---|---|
-| Cinematic landing, one click to the studio | `components/landing` | Yes | - |
-| Scenario selection (Pumpkin & Co.) | `components/oracle` | Yes | - |
-| Model import: file, drag and drop, paste; 1 MB guard | `components/oracle` | Yes; malformed files never crash | Validation verdict |
-| Validation report | `components/oracle` | Shows "as written, not validated" counts | Valid or invalid with error code, fingerprint, warnings |
-| Model explorer, search and type filter | `components/explorer` | Yes, as an unvalidated outline | - |
-| Variable and assumption inspector, parameter editing | `components/explorer` | Yes (edits rewrite the document) | Re-validation of an edit; "reads / is read by" |
-| Dependency graph (canvas plus keyboard list) | `components/graph` | Unavailable state | `deriveGraph` |
-| Intervention selection and configuration | `components/realities` | Yes | Conflict check |
-| Baseline versus intervention, time-series charts | `components/realities`, `charts` | Unavailable state | `compareScenarios` |
-| Uncertainty workspace (seed, runs, breach questions) | `components/futures` | Settings work | `createMonteCarloStudy` |
-| Optimisation workspace (objective, budget, candidates) | `components/weaver` | Settings work | `createOptimization` |
-| Methodology and assumptions (A1 to A8) | `components/method` | Yes | - |
-| Local persistence (saved models, last session) | `app/state/persistence.ts` | Yes; inputs only, never results | - |
-| Export: model JSON; results as JSON and CSV with provenance | `app/state/exporters.ts` | Model export works | Result exports |
-| Responsive layout | `styles/` | Checked at 1366 and 390 px wide | - |
+| 0 | `fa36e6a` | Merge of `main` (`8a2dc24`), no conflicts | `npm test` |
+| 1 | `8b30a19` | Types re-exported from the core; benchmark tests on the real engine | `npx vitest run tests/domain` |
+| 2 | `116ffeb` | Real graph and chart rendering fixes, on-demand chart libraries, engine audit | `npm run build`, open the example |
+| 3 | `8e4c33b` | Studio shows an error instead of blanking when the engine throws | `npx vitest run tests/ui/engineGuard.test.ts` |
+| 4 | the commit that adds `tests/smoke/` | Playwright browser tests, three defects they found fixed, this status update | `npm run smoke` |
 
-## 3. Pending engine integration
+## 4. Scientific validation on the real engine
 
-Ordered checklist: `ARCHITECTURE.md` section 6. In short: merge `main` after the director approves
-the handover, add the type guard file, turn the type mirror into re-exports, run every example
-through `parseModel`, test the runner against the real sessions, regenerate every ecommerce figure
-with the engine, time a 1000-run study in a browser.
+Source of each number: **engine** = `src/core` at `8a2dc24`; **auditor** = an interpreter written
+from the specification, sharing no code with the engine. Model data is synthetic.
 
-Charts and the graph have never drawn real data in a browser. They are covered only by pure-helper
-tests and by server-rendered tests with hand-written values.
-
-## 4. Scientific validation
-
-All numbers below come from **throwaway interpreters written by the specialist and, separately, by
-the auditor. They are not engine results.** The real engine has not run this model. No Monte Carlo
-figure exists; the old table from a private generator is not used anywhere.
-
-| Check | Expected (audited research) | Converter's script | Auditor's own interpreter |
+| Benchmark (cumulative profit, cents) | Research text | Engine | Auditor |
 |---|---|---|---|
-| Baseline cumulative profit, cents | 626,964 | 626,964 | 626,964 exactly |
-| Doubled advertising for 14 days | 487,954 | 487,953.76 | 487,953.76 |
-| Peak advertising alone, difference | +3,771 | +3,771 | +3,770.76 |
-| Temporary pickers alone, difference | −42,240 | −42,240 | −42,240 |
-| Both together, difference | +59,626 | +59,626 | +59,625.6 |
-| Feasible subsets under the 300,000-cent budget | 76 | not run | 76 (52 over budget) |
-| Best subset | peak ads + pickers, 686,589.6 | not run | same; runner-up 560 cents behind |
-| Restock arrives exactly once for sampled lead times | required (audit M2) | pass | pass on 400,001 lead values, one floating-point note |
-| Conservation identities | hold | not run | largest residual 1.1e-13 |
+| Baseline | 626,964 | 626,964 | 626,964 |
+| Doubled advertising for 14 days | 487,954 | 487,953.763 | same |
+| Peak advertising alone, change | +3,771 | +3,770.76 | same |
+| Temporary pickers alone, change | −42,240 | −42,240 | same |
+| Both together, change | +59,626 | +59,625.6 | same |
+| Discount alone | 577,267 | 577,266.62 | same |
+| Discount, peak backlog (orders) | 98.0 | 97.955 | same |
+| Best of 76 subsets within the 300,000-cent budget | 686,589.6 | 686,589.6 | same |
 
-Model: 49 variables (24 parameters, 4 states, 21 derived), 7 interventions, 2 objectives, one
-budget constraint. Normative schema, with the restocking-delay correction.
-
-Audit verdict: **pass with required fixes**, both applied and re-checked by the converter's script:
-- F-1: `clamp` argument order corrected to (lo, x, hi).
-- F-2: the budget search under uncertainty gets its own run count (300), because 500 runs would
-  exceed the engine's work cap for this model. The cap itself is an unmeasured assumption.
-
-Open scientific items (documented, not changed): the nominal run's restock day differs from most
-sampled days; overriding the restock lead for part of the run gives 0 or 2 deliveries; orders are
-priced on the day they ship, not the day they are accepted; the unused variable `lost_stock` will
-raise a load-time warning.
+- All 128 intervention subsets were run. 96 are valid: 65,856 series values, 65,856 difference
+  values and 192 objective records agree with the auditor **bit for bit** (largest difference 0).
+  32 are rejected as conflicts, exactly the 32 predicted.
+- The only gaps from the research text are its own rounding. No expected value was changed.
+- The best-subset row is the auditor's arithmetic over engine comparisons, not a product feature.
+- Semantics probes (tick loop, lazy `if`, clamp order, division by zero, cycles, bounds,
+  intervention windows, nominal values, the mandatory queue benchmarks, fingerprint stability):
+  all pass. Details: `ENGINE_INTEGRATION_AUDIT.md`.
+- `not verified`: Monte Carlo, the optimiser, bit identity across browsers, speed against the
+  work cap.
 
 ## 5. Tests and checks run
 
 | Check | Command | Result |
 |---|---|---|
 | All gates | `npm run check` | Pass |
-| Typecheck | `npx tsc -b` | 0 errors |
-| Lint | `npx oxlint` | 0 warnings |
-| Unit, property and server-render tests | `npx vitest run` | 15 files, 350 tests, all pass |
-| Production build | `npm run build` | Pass; one 1.48 MB script (466 kB gzip), over Vite's 500 kB advisory |
-| Browser, desktop 1366 px | manual, dev server | Landing, one-click example, all six stages render; no console errors on a fresh load |
-| Browser, mobile 390 px | manual | No sideways overflow on any stage (one overflow found and fixed) |
-| Playwright smoke | - | `not verified` (not written yet; browsers not installed) |
-| Contrast | script over token values | 68 pairs pass AA; not measured on rendered pixels |
-| Keyboard path, screen reader, right-to-left, reduced motion | - | `not verified` |
+| Typecheck, lint | `npx tsc -b`, `npx oxlint` | 0 errors, 0 warnings |
+| Unit, property, engine-integration tests | `npx vitest run` | 26 files, 486 tests, all pass (engine's own tests included) |
+| Production build | `npm run build` | Pass. First-load script 551 kB (157 kB gzip), was 1,590 kB; charts (591 kB) and graph (448 kB) load on demand |
+| Browser, manual, production build, 1366 px | lead | Example loads Valid; comparison chart and graph draw engine output; conflict error shown; Monte Carlo and optimisation unavailable; no console errors |
+| Playwright browser tests (Chromium, production build) | `npm run smoke` | 115 pass: 113 plain passes and 2 expected failures kept for engine defects D-01 and D-02 below |
+| Keyboard-only journey, visible focus on every stop, one heading per screen, named controls | `npm run smoke` | Pass. The graph canvas is not keyboard-operable; its text list is the substitute |
+| Responsive at 390, 768 and 1366 px | `npm run smoke` | Pass: no sideways overflow on any stage; chart and graph fit |
+| Screen reader, right-to-left, other browsers, real devices | - | `not verified` |
 
-Defects QA found and the lead fixed (each now has a passing test): placeholder text substitution
-could mangle or double-expand a value; saved-document ids could collide; a damaged saved session
-was accepted; the expression printer crashed on malformed trees, rounded long numbers, and printed
-the time leaf like a variable named `tick`; two workspaces crashed on an imported file with
-missing fields (the outline reader now refuses such files, and a boundary catches any other
-screen failure).
+Defects found on first contact with real engine output and fixed by the lead:
+- The dependency graph was drawn as a thin unreadable strip (13 layers); layout tightened.
+- The graph's text list said a variable "reads no other variable" when it read hidden inputs.
+- Two Cytoscape console warnings (wheel sensitivity, font name quoting).
+- A deeply nested file made the engine throw, which would have blanked the screen; the studio
+  now shows an error notice (`X_ENGINE_FAILURE`) and no result.
 
-Known and not fixed: saved list refreshes only on re-entering the Oracle; locked stages are
-reachable by link but not by click until a model is loaded; CSV exports begin with `#` comment
-lines; a session snapshot may keep the previous model's search settings (`not verified`).
+Defects the browser tests found (`QA_BROWSER_REPORT.md`) and the lead then fixed; the report
+itself is left as QA wrote it:
+- D-03: interventions chosen after loading were lost on reload. The session's inputs are now
+  saved on every change.
+- D-04: the graph was cropped on a phone-width screen. It now fits.
+- D-05: the Ledger said "Simulation: not available" while comparisons ran. The capability no
+  longer requires `computeMetric`, which the studio never calls. "Selection checking" still
+  reads not available, which is true: the engine has not published `checkSelection`.
 
-## 6. Assets
+## 6. Engine findings reported to Kiro (the studio did not edit `src/core`)
 
-- In use: `observatory-moonlight.webp` (landing, 146 kB) and `packing-workshop.webp` (scenario
-  card, 233 kB), converted from the 2 MB PNGs; flat in `assets/visuals/`, mirrored to
-  `public/assets/visuals/`, registered in `assetManifest.ts`, covered by `tests/assets.test.ts`
-  (format, 400 kB budget, flat lowercase names).
-- Not accepted: six images that show charts, figures, percentages or "causal model" labels (they
-  would read as results the engine never produced) and one style board. The source PNGs were left
-  where the director put them and are not committed.
-- Wanted next: a wide scene with no text or figures for the empty states; a social cover as PNG;
-  real screenshots only after the engine is integrated.
+Full evidence and suggested actions: `ENGINE_INTEGRATION_AUDIT.md` section 6. None changes a
+Pumpkin & Co. figure.
 
-## 7. Blockers and decisions for the director
-
-1. **Engine handover.** Nothing analytical can be shown or regenerated until `src/core/index.ts`
-   is on `main` and the handover is approved.
-2. Should the engine expose a selection's total cost and a percent-change figure? The UI leaves
-   both out rather than compute them itself.
-3. Confirm the seven rejected images stay out, or supply versions without figures.
-4. Shared files not touched in this branch and still to update at merge: `docs/BUILD_STATUS.md`,
-   `docs/DECISIONS.md` (no new dependency was added), `README.md`.
-
-## 8. GitHub checkpoints
-
-| Checkpoint | Commit | Note |
+| Id | Severity | Finding |
 |---|---|---|
-| C1 studio, engine-ready | `3fa7a8f` | First pushed checkpoint; draft pull request #3 against `main` |
+| D1 | major | `parseModel` throws (stack overflow) on a file nested about 1,000 levels deep instead of returning an error |
+| D2 | major | Certain invalid characters (lone surrogates) make loading throw; one form is silently accepted |
+| D3 | major | `simulate` does not check `parameterValues`: out-of-bounds values run and NaN can reach results. Monte Carlo will depend on this |
+| D4 | major | An objective naming an unknown variable loads and reports 0 / 0 / 0, a number not computed from the model |
+| D5 | major | Unknown keys are silently dropped, so a misspelt field (for example `duraton`) changes results with no warning |
+| D6 | minor | The bound-violation warning always reports a count of 1 |
+| D7 | minor | Several specific error codes come out as the generic `E_SCHEMA` |
+| D8 | minor | Error details carry English prose (the design says the core holds no prose) |
+| D9 | minor | The 1 MB limit counts characters, not bytes |
+| D10 | minor | `checkSelection` and `computeMetric` are not exported; `SimulationResult.boundsViolated` is not in the design |
+| D11 | minor | A non-array selection makes `simulate` throw |
+| D12, D13 | note | Output key order follows declaration order; error paths use two formats |
+| QA D-01 | medium | `E_CYCLE` names the wrong variables: a loop between `season_factor` and `paid_visits` was reported as `["accepted","accepted"]` (suspected `src/core/order.ts`) |
+| QA D-02 | low | A 5,000-level expression makes the engine throw (same root as D1); the user sees the studio's error notice |
+
+What the studio needs from the core next: `checkSelection` (conflict check without a run),
+`computeMetric`, the selection's total cost and a percent-change figure, then
+`createMonteCarloStudy` and `createOptimization`. Each is bound automatically when exported.
+
+## 7. Assets
+
+- In use: `observatory-moonlight.webp` (landing) and `packing-workshop.webp` (scenario card).
+- The seven rejected images (six showing invented charts or figures, one style board) stay out
+  of production, as the director confirmed. Their source PNGs are not committed.
+- Wanted: real screenshots can now be taken from the running studio for the submission.
+
+## 8. Open items and decisions for the director
+
+1. Merge of pull request #3: waiting for the director. Not merged, not deployed.
+2. `playwright.config.ts` is a new shared configuration file added for the browser tests the
+   director asked for; no existing configuration was changed.
+3. At merge, still to update outside this branch's paths: `docs/BUILD_STATUS.md`,
+   `docs/DECISIONS.md` (no new dependency was added), `README.md`.
+4. Known and not fixed: objective cards round a large value to six digits (686,590) while the
+   difference shows one decimal (+59,625.6); intervention cost is shown in currency units
+   (200.00) while objectives are in cents.

@@ -17,7 +17,9 @@ import {
 const EXPECTED_REQUIREMENTS: Record<EngineCapability, string[]> = {
   validate: ['parseModel', 'validateModel'],
   selection: ['checkSelection'],
-  simulate: ['simulate', 'computeMetric', 'nominalParameterValues'],
+  // computeMetric was dropped from this capability on 4 Dec 2026 (browser QA D-05): the studio never calls it,
+  // and requiring it made the Ledger say "Simulation: not available" while comparisons were running.
+  simulate: ['simulate', 'nominalParameterValues'],
   compare: ['compareScenarios'],
   graph: ['deriveGraph'],
   monteCarlo: ['createMonteCarloStudy'],
@@ -86,7 +88,7 @@ describe('createEnginePort', () => {
 
   it('all functions: available; a missing half of one capability: partial, that capability off', () => {
     expect(createEnginePort(apiWith(ALL_NAMES)).status).toBe('available')
-    const withoutMetric = ALL_NAMES.filter((name) => name !== 'computeMetric')
+    const withoutMetric = ALL_NAMES.filter((name) => name !== 'nominalParameterValues')
     const port = createEnginePort(apiWith(withoutMetric))
     expect(port.status).toBe('partial')
     expect(port.capabilities.simulate).toBe(false)

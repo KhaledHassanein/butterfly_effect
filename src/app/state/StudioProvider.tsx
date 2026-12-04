@@ -9,7 +9,7 @@
  * result. When a capability is missing the action does nothing and the view
  * shows the unavailable state.
  */
-import { useCallback, useLayoutEffect, useMemo, useReducer, useRef, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useReducer, useRef, type ReactNode } from 'react'
 import type { CoreError, Id, Result, StudySession } from '../engine/contract.ts'
 import { guardResult, guardValue } from '../engine/guard.ts'
 import { engineFor, type EnginePort } from '../engine/port.ts'
@@ -141,18 +141,26 @@ export function StudioProvider({ engine, store, initialState, children }: Studio
       const selection = options.keepWork ? stateRef.current.selection : []
       const next: StudioState = { ...stateRef.current, document, validation, graph }
       evaluateSelection(next, selection)
-      saveSession(store, {
-        text,
-        sourceLabel: sourceLabel(source),
-        exampleId: source.kind === 'example' ? source.exampleId : null,
-        selection,
-        study: options.study ?? stateRef.current.study,
-        optimizer: options.optimizer ?? stateRef.current.optimizer,
-        stage: stateRef.current.stage,
-      })
     },
-    [cancelStudies, engine, evaluateSelection, store],
+    [cancelStudies, engine, evaluateSelection],
   )
+
+  // Remember the session's INPUTS whenever any of them changes (model text, chosen
+  // interventions, study settings, stage), so a reload restores the work. Results are
+  // never stored: they are recomputed by the engine after a restore.
+  const { document: loadedDocument, selection, study, optimizer, stage } = state
+  useEffect(() => {
+    if (!loadedDocument) return
+    saveSession(store, {
+      text: loadedDocument.text,
+      sourceLabel: sourceLabel(loadedDocument.source),
+      exampleId: loadedDocument.source.kind === 'example' ? loadedDocument.source.exampleId : null,
+      selection,
+      study,
+      optimizer,
+      stage,
+    })
+  }, [store, loadedDocument, selection, study, optimizer, stage])
 
   /** Shared driver for the two chunked studies. */
   const startStudy = useCallback(

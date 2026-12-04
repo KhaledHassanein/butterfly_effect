@@ -35,7 +35,8 @@ export interface DependencyGraphViewProps {
 
 const FIT_PADDING_PX = 36
 const ZOOM_STEP = 1.25
-const MIN_ZOOM = 0.2
+// Low enough that the widest example graph still fits a phone-width canvas.
+const MIN_ZOOM = 0.08
 const MAX_ZOOM = 3
 
 function hiddenKey(type: VariableType, count: number): StringKey {

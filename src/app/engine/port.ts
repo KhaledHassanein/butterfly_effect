@@ -27,7 +27,7 @@ export type EngineCapability =
 export const CAPABILITY_REQUIREMENTS: Readonly<Record<EngineCapability, readonly (keyof EngineApi)[]>> = {
   validate: ['parseModel', 'validateModel'],
   selection: ['checkSelection'],
-  simulate: ['simulate', 'computeMetric', 'nominalParameterValues'],
+  simulate: ['simulate', 'nominalParameterValues'],
   compare: ['compareScenarios'],
   graph: ['deriveGraph'],
   monteCarlo: ['createMonteCarloStudy'],
