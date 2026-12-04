@@ -2,7 +2,14 @@
 
 **What this is:** what the Kiroween 2026 submission needs, checked against the official rules,
 with the evidence required and today's status.
-**Status:** DRAFT, 4 Dec 2026. First written by the technical documentation specialist role
+**Status:** DRAFT, updated 4 Dec 2026 (deadline day). `main` is still `8a2dc24` (deterministic engine
+only). The full engine (including seeded Monte Carlo and the budget-constrained optimiser) is
+published on branch `claude/core-completion` (`65e88af`; 380 tests in 22 files, re-run independently
+by the release lead) but is **not merged to `main`**. The studio is on the unmerged branch
+`claude/c1-parallel-studio` and is bound to the deterministic path only; Monte Carlo and the optimiser
+are **not integrated in the studio**. Nothing below counts as "in the app" until it is merged, deployed
+and seen in a browser. Merges are the project director's decision only.
+First written by the technical documentation specialist role
 (AI-simulated) without access to the rules; rewritten by the lead after the rules page was opened.
 This is a reading aid, **not legal advice**. The operator reads the rules before submitting.
 
@@ -46,10 +53,10 @@ Status: Done / Not done / Pending verification / Operator action.
 | 2 | Eligibility (§3): age of majority; not resident in an excluded place. The named exclusions are Quebec, Argentina, Brazil, Italy, Philippines, Russia, Cuba, Iran, North Korea, Syria, Belarus, Crimea, the DNR and LNR regions, the United Arab Emirates and countries under comprehensive US sanctions. **Egypt is not in the named list.** The clause also excludes anywhere "local law prohibits participating or receiving a prize" | Operator's own confirmation; prize and tax terms (§8 onward, not read) | Operator action | Operator |
 | 3 | Entrant type (§3): individual, team of at most 3, or organisation with one Representative | Chosen on the form | Operator action | Operator |
 | 4 | New project (§4): "newly created by the Entrant after the start of the Hackathon Submission Period" (30 Oct 2026); standard frameworks, libraries and starter templates allowed; "must disclose any other pre-existing code or work" | First commit `01e6a95` is dated 4 Dec 2026. Disclosure line in the Devpost text: Vite scaffold, npm packages, and the starter asset kit and handoff brief (state when and how those were made) | Pending verification (operator confirms the origin and date of the asset kit and `BUILD_HANDOFF.md`) | Operator |
-| 5 | Built with Kiro, enough to avoid disqualification (§4) | `KIRO_CONTRIBUTION_REGISTER.md`. On record: K1 specification and steering (`df40a98`); deterministic engine with 109 tests (`8a2dc24`, independently re-run). Kiro then reached its usage limit; Monte Carlo, optimiser and studio are Claude Code's. No hook | **Partly done.** Whether it is "sufficient" is the judges' decision | Operator |
-| 6 | Write-up on how Kiro was used (§4). The rules list, as examples: IDE/CLI/Web/Crew, custom agents, agent hooks, spec-driven development (and how it compared with vibe coding), steering docs, MCP, property-based testing, Kiro powers | Draft text in `DEVPOST_DRAFT.md`, taken from the register. Only spec-driven development, steering and the engine implementation are claimed. Operator fills the credit figure and the Kiro surface used | Draft ready; operator slots open | Operator |
+| 5 | Built with Kiro, enough to avoid disqualification (§4) | `KIRO_CONTRIBUTION_REGISTER.md`. On record: K1 specification and steering (`df40a98`); Kiro wrote deterministic engine tasks 1 to 7 (`8a2dc24`, on `main`, independently re-run) and unfinished work later recovered unchanged in `bf24b08` (branch `kiro/k2a-recovery-snapshot`, not merged alone). Kiro then reached its usage limit. Claude Code wrote tasks 8 to 11 (random streams, statistics, Monte Carlo, optimiser), the corrections to the recovered work, and the studio. Kiro wrote none of tasks 8 to 11. No hook | **Partly done.** Whether it is "sufficient" is the judges' decision. Text must not credit Kiro with tasks 8 to 11 or the studio | Operator |
+| 6 | Write-up on how Kiro was used (§4). The rules list, as examples: IDE/CLI/Web/Crew, custom agents, agent hooks, spec-driven development (and how it compared with vibe coding), steering docs, MCP, property-based testing, Kiro powers | Draft text in `DEVPOST_DRAFT.md`, taken from the register. Only spec-driven development, steering and Kiro's engine tasks 1 to 7 plus recovered work (`bf24b08`) are claimed for Kiro; tasks 8 to 11 and the corrections are credited to Claude Code. Operator fills the credit figure and the Kiro surface used | Draft ready; operator slots open | Operator |
 | 7 | `/.kiro` at the repository root, not in `.gitignore` (§4: "this could disqualify your submission") | `git ls-files .kiro` lists 6 files today; `git check-ignore .kiro` returns nothing. Re-run on `main` at release | Done today; re-check at release | Claude Code |
-| 8 | Public GitHub repository (not GitLab or Bitbucket) with "all necessary source code, assets, and instructions" (§4) | Repo opened while logged out; final work merged to `main`; README has install and run steps | Pending verification (README is a placeholder) | Operator, Claude Code |
+| 8 | Public GitHub repository (not GitLab or Bitbucket) with "all necessary source code, assets, and instructions" (§4: "must contain all necessary source code, assets, and instructions required for the project to be functional") | Repo opened while logged out; final work merged to `main` (today `main` lacks the full engine and the studio, see section 3a); README has install and run steps | Pending verification (README is a placeholder; engine and studio are on unmerged branches) | Operator, Claude Code |
 | 9 | Open-source licence file, "detectable and visible at the top of the repository page (in the About section)" (§4) | `LICENSE` at the repository root. **Missing today.** Draft and steps: `LICENSE_DRAFT.txt`, `LICENSE_NOTES.md`. Operator supplies the copyright holder; after the push, check that About shows "MIT license" | **Not done** (draft ready) | Operator, Claude Code |
 | 10 | URL to the functional application; free and unrestricted until 29 Jan 2027 (§4) | Public URL, opened logged out; checks D1 to D10 in `DEPLOYMENT_STRATEGY.md`. No login is needed, so no credentials field | Not done | Operator |
 | 11 | Text description of features and functionality, in English (§4) | Final Devpost text with every `[FILL]` and `[PENDING VERIFICATION]` tag resolved or its sentence deleted | Not done | Operator |
@@ -57,7 +64,7 @@ Status: Done / Not done / Pending verification / Operator action.
 | 13 | Category and any bonus category identified (§4) | "Frankenstein" selected | Operator action | Operator |
 | 14 | Third-party integrations authorised; open-source licences complied with (§4) | Direct dependency licences read from their `package.json`: cytoscape MIT, echarts Apache-2.0, zod MIT, lucide-react ISC, react MIT. Indirect dependencies `not verified`. No third-party API or data is used | Pending verification | Claude Code (C3) |
 | 15 | Original work, solely owned by the entrant (§4) | Operator's confirmation, including for the asset kit | Operator action | Operator |
-| 16 | Acceptance gates G1 to G9 (project rule, `BUILD_HANDOFF.md` §5) | `ACCEPTANCE_TEST_PLAN.md` results. Today on `main`: G1 pass; G2 met for the core at `8a2dc24`; G3 and G6 met at engine level with three open faults (`CORE_CHECKPOINT_REVIEW_CP1.md`); G4, G5, G7, G8, G9 not started on `main` | Not done | Claude Code |
+| 16 | Acceptance gates G1 to G9 (project rule, `BUILD_HANDOFF.md` §5) | `ACCEPTANCE_TEST_PLAN.md` results (none recorded yet). Engine level, `claude/core-completion` `65e88af`: typecheck, lint, 380 tests in 22 files re-run by the release lead; independent audit roles passed the engine with notes. Studio, `claude/c1-parallel-studio`: its own report claims 486 unit and 115 Playwright tests, **not re-run by the release lead**. G4 (Monte Carlo) and G5 (optimiser) have no browser evidence because the studio does not expose them. G3, G6 and G7 deterministic path: branch evidence only. G8, G9: not started | Not done | Claude Code |
 | 17 | No secrets or personal data in the public repository (project rule) | `RELEASE_SECURITY_PRIVACY_CHECKLIST.md` section 3.1 on the release commit | Pending verification (clean today) | Claude Code |
 
 ### Optional bonus prizes (only if the core submission is complete)
@@ -69,6 +76,39 @@ Status: Done / Not done / Pending verification / Operator action.
 | Best Startup Project | Founder confirmation, LinkedIn profile and startup website |
 | Best Demo | No extra entry: highest Presentation score among the top 10% |
 | Ghost of Kiroween Past, Student, Kiro Crew App | Apply only if true (2025 registration; all members students; a Kiro Crew app) |
+
+## 3a. Merge order before release
+
+Nothing here is merged by this document or by the reviewer. Each merge is the director's decision, and
+CI (`npm run check`) must be green on the result.
+
+| Order | What must reach `main` | Blocker today |
+|---|---|---|
+| 1 | `claude/core-completion` (full engine, `65e88af`) | Director's review and merge. Open director decisions in `docs/ENGINE_HANDOVER.md`: keep or lower the 5x10^7 work cap (measured 6.4 to 10.5 s per 5x10^7 units in Node on one laptop, never in a browser); whether an optimisation with no budget runs unlimited |
+| 2 | `claude/c1-parallel-studio` (studio, deterministic path) | Should follow step 1 and be re-checked on top of it (not verified that the two merge cleanly). Its browser tests have not been re-run by the release lead. Its report lists 4 expected failures with defect ids (D-01, wrong variables named in a cycle error, is an engine fault that the handover says is fixed on `claude/core-completion`) |
+| 3 | Integration of Monte Carlo and the optimiser into the studio (inside the web worker) | Not started. Needs steps 1 and 2, a UI, and real-browser evidence (acceptance cases G4-6, G4-9, G5-6 to G5-8). Bit-identical results across browsers are expected, never tested |
+| 4 | `LICENSE` (checklist row 9) | Operator supplies the copyright holder |
+| 5 | README with install and run steps (row 8) | Must describe only what the merged app does |
+| 6 | Deploy workflow and public URL (row 10) | Needs steps 1 and 2 on `main`; deploy only on the operator's go-ahead |
+
+If step 3 does not finish, use the fallback below. Do not hold steps 4 to 6 for it.
+
+## 3b. What can be claimed if integration does not finish
+
+The rules (§4, Functionality) require the project to "function as depicted in the video and/or
+expressed in the text description". So:
+
+- The text, images and video describe **only what the deployed app does**: today at best the
+  deterministic path (load the example, simulate, graph, interventions, compare), and only once the
+  studio is merged, deployed and re-observed.
+- Seeded Monte Carlo and the budget-constrained optimiser may be described only as **tested library
+  code in the repository** (engine level, 380 tests, synthetic fixtures), and the text must say they
+  are **not in the app's interface**. The video must not show or imply them. Do not write that the app
+  "runs Monte Carlo" or "finds the best plan" without browser evidence.
+- Claims stay conditional on the model's assumptions; the numbers come from synthetic fixtures; no
+  validation against real data. The audits were done by AI-simulated auditor roles, not human auditors.
+- The demo order the director set (guided experiment, actual intervention consequences, uncertainty
+  exploration, constrained decision search) must be cut to the steps the deployed app really has.
 
 ## 4. Final-hour run-sheet
 

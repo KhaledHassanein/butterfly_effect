@@ -2,9 +2,10 @@
 
 **What this is:** the security and privacy checks to pass before the public release, plus the
 findings from a review of the repository as it stands today.
-**Status:** DRAFT, 4 Dec 2026. Reviewed on `origin/main` at commit `38df34d`, before any engine,
-storage, export or studio code existed; row F2a was added after the engine checkpoint `8a2dc24`
-was reviewed. The runtime checks in section 3 are still `not run`: the studio is not on `main`.
+**Status:** DRAFT, 4 Dec 2026. Section 2 was written on `origin/main` at `38df34d`, before any
+code existed. Section 2a (added about 13:00 UTC) is a second review of the real code: the completed
+engine (`claude/core-completion` at `65e88af`) and the studio (`claude/c1-parallel-studio` at
+`966f9e1`), by reading only. The runtime checks in section 3 are still `not run`.
 **Review by:** security reviewer role (Sonnet, AI-simulated, read-only). Written up by the lead,
 who also ran the `git` scans the reviewer could not run. This is not a professional penetration
 test.
@@ -47,6 +48,40 @@ items for `src/core` are **requests to Kiro through the director**, not changes 
 | F10 | Info | `package.json` | Version ranges use `^`; the lockfile pins exact versions | Release with `npm ci` only; no `npm update` on release day | Claude Code |
 
 No critical or high finding in what exists today.
+
+## 2a. Second review, on the real code (reading only, nothing run)
+
+Security reviewer role (AI-simulated, read-only), 4 Dec 2026. Both branches are unmerged; the
+studio is still bound to the older engine, so **this review must be repeated after the merge**.
+
+Earlier findings:
+
+| ID | Now | Evidence |
+|---|---|---|
+| F2, F2a id-keyed tables | **Mostly fixed** | Working tables have no prototype (`text.ts`, used in `simulate.ts`); ids cannot be `__proto__`. Plain `{}` tables remain in `compare.ts`, `semantic.ts`, `sampling.ts`, `optimize-eval.ts`, written with own keys only; no exploit found. The release lead's test with the id `constructor` passes (`CORE_CHECKPOINT_REVIEW_CP3.md`) |
+| F3 size in bytes | **Fixed** | `schema.ts` counts UTF-8 bytes before parsing; the import panel checks `file.size` before reading. The panel allows 1 MiB, the engine 1,000,000 bytes: a file in between is refused by the engine (harmless) |
+| F4 deep nesting | **Fixed** | `input-scan.ts` walks the input without recursion (nesting limit 100); a parser overflow is turned into a limit error |
+| F5 work cap | **Partly** | Enforced in the engine before any run, for Monte Carlo and the optimiser. Open: N1, N2; still unmeasured in a browser |
+| F6 free text | **Partly** | Length limits 200 and 2,000 and no basic control characters. Open: N3 |
+
+New findings:
+
+| ID | Severity | Where | Finding | Recommended fix | Owner |
+|---|---|---|---|---|---|
+| N1 | Medium | `montecarlo-config.ts` | The lists of metrics, thresholds and scenarios in a study have no maximum length, and metrics and thresholds are not in the work estimate. A hostile saved study could make memory use grow | Add limits (for example 64 each) and count them in the estimate | Core owner |
+| N2 | Low | `optimize.ts`, `optimize-eval.ts` | The runner-up comparison re-simulates two candidates outside the work cap (a small fixed overshoot; the handover records it as OA-3) | Count it, or keep it documented | Core owner |
+| N3 | Medium | `text.ts` | Labels may contain text-direction override characters (for example U+202E), zero-width characters and the C1 control range. A model file could show misleading text in the interface or in an exported file | Reject or strip those characters; the studio should not rely on the engine alone | Core owner, studio owner |
+| N4 | Medium | studio `exporters.ts` | The CSV export does not guard against spreadsheet formulas (a cell starting with `=`, `+`, `-` or `@`). Safe today only because every exported text cell is an id limited to `a-z0-9_` | Prefix a single quote to such cells and add a test, before any label reaches a CSV | Studio owner |
+| N5 | Low | studio `persistence.ts` | Saved session: some fields are loaded without a type check and with no size limit. The model text itself is checked again by the engine, so no injection path was found | Validate or default each field | Studio owner |
+| N6 | Info | studio components | Model text is rendered safely where read: no `innerHTML` or `dangerouslySetInnerHTML`; every chart tooltip built as a string escapes model text; graph labels are plain canvas text; the only link is the skip link | Keep it so; re-check after the Monte Carlo and optimiser screens are connected | Studio owner |
+| N7 | Info | studio `DocumentBar.tsx` | Export file name comes from the model id (safe pattern) | Sanitise if it ever comes from a label or a file name | Studio owner |
+| N8 | Info | both branches | No `fetch`, XHR, beacon or WebSocket in the studio sources; no external URL or inline script in `index.html`; no `eval`, `new Function`, `Math.random` or `Date.now` in `src/core`; no secrets found in either tree. `src/workers` is empty: no worker exists yet | Re-run after the merge | Director |
+
+No critical or high finding. **Not checked:** the dependency tree and its licences, the built
+`dist`, the internals of the chart and graph libraries (so the proposed policy in section 5 is
+still untested), files the reviewer did not open (`expr.ts`, `structure.ts`, parts of
+`montecarlo.ts` and `enumerate.ts`, `modelDocument.ts`, `studioState.ts`), and any behaviour at run
+time.
 
 ## 3. Release checklist
 
@@ -153,6 +188,7 @@ added (also untested).
 
 ## 6. Questions for the director
 
-1. May Kiro take F2 and F6 (and F3, F4) into `src/core` now?
+1. Who takes N1 and N3 (core) and N4, N5 (studio), and before or after the submission? None
+   blocks a release of a no-login, synthetic-data app, in the reviewer's judgement.
 2. Is the commit author information as intended (F7)?
 3. Will the submission make a privacy statement? If yes, section 4 must be run on the live URL.

@@ -2,14 +2,17 @@
 
 **What this file is:** a plain-English description of the methods Butterfly Effect is specified to use,
 written for a technical judge who is not a mathematician.
-**Status:** DRAFT, 4 Dec 2026. To become `docs/METHODOLOGY.md` in milestone C2, after each section
-is checked against the implemented engine.
-**Read this first:** this draft was written before any engine code existed; the deterministic
-engine was published later the same day (see section 11 for what that changes). Everything
-below is the *specified* design from `docs/research/SCIENTIFIC_FOUNDATION.md` (the binding contract)
-and the documents it names. Every method is "Specified, implementation pending verification". No
-test result, speed figure or validation is claimed. Where a number is quoted it is marked with its
-origin.
+**Status:** DRAFT, 4 Dec 2026 (updated after the engine was completed). To become
+`docs/METHODOLOGY.md` in milestone C2, after each section is checked against the implemented engine.
+**Read this first:** the method text follows the design in `docs/research/SCIENTIFIC_FOUNDATION.md`
+(the binding contract), aligned with the as-built engine where `docs/ENGINE_HANDOVER.md` differs.
+Engine status: every method below is **implemented and tested at engine level (branch
+`claude/core-completion` at `65e88af`, 380 tests in 22 files, re-run independently by the release
+lead); not yet on `main`** (`main` is still `8a2dc24`, deterministic engine only). Studio status:
+only the deterministic path is integrated, on an unmerged studio branch, by that branch's own
+browser-test report (not re-run by the release lead). Monte Carlo and the optimiser are not
+integrated in the studio and have no browser evidence. All numbers come from synthetic fixtures.
+No validation against real data is claimed. Where a number is quoted it is marked with its origin.
 
 Butterfly Effect is a scenario explorer. Results are conditional on the model's stated assumptions.
 Nothing here is a real-world prediction.
@@ -77,8 +80,7 @@ request-ticks) is 24 for capacity 6 and 0 for capacity 10.
 Evaluation order for this model: `capacity, demand, load, served, backlog`.
 
 How it was checked: the table was recomputed on 4 Dec 2026 with a throwaway scratch script (not the
-shipped engine) and matches the source document. The engine reproducing it is acceptance gate G2,
-pending.
+shipped engine) and matches the source document. The engine reproduces it in its tests (section 11).
 
 Backlog is waiting work, not lost work. Unserved requests wait unless a model explicitly removes
 them. Backlog must never be summed as a count of distinct lost transactions.
@@ -118,8 +120,11 @@ Var(X−Y) = Var X + Var Y − 2Cov(X,Y)). It is not guaranteed. Uncertain param
 independent of each other.
 
 **Monte Carlo.** The public entry point accepts N from 100 to 1000 runs. Failed runs (any `E_*` error)
-are excluded from the statistics and counted by error code. Runs with only `W_BOUND_VIOLATION` are
-kept and flagged. If no run is valid the study fails with `E_NO_VALID_RUNS`; it never returns NaN.
+are excluded from the statistics and counted by error code. A run whose metric overflows to a
+non-finite number counts as a failed run (`E_NON_FINITE`). Runs with only `W_BOUND_VIOLATION` are
+kept and flagged; the warning appears once per variable (at its first violating tick) with `count`
+= number of violating ticks. If no run is valid the study fails with `E_NO_VALID_RUNS` and returns
+no statistics; a statistic that would overflow is an error (`E_NON_FINITE`), never an infinite mean.
 
 **Quantiles.** Hyndman and Fan type 7 (linear interpolation between sorted values; the NumPy page
 states its default `linear` method matches type 7). Integer percents, so the position is exact:
@@ -152,8 +157,18 @@ raising both does), which rules out additive shortcuts such as greedy or knapsac
 
 - One objective id per call. Under uncertainty a candidate is scored by the mean of the objective
   over its runs, and a metric bound is judged on that same mean. One failed run rejects the
-  candidate. The result reports the paired difference between the winner and the runner-up and its
-  Monte Carlo standard error. A deterministic call uses nominal values and one run.
+  candidate (a run whose metric is non-finite also counts as failed). The result reports, for the
+  runner-up, the paired difference from the winner (same random draws), its Monte Carlo standard
+  error and an approximate 95% range for the Monte Carlo sampling error of that paired difference,
+  for this seed and run count (field `interval95`; not a confidence interval for outcomes). The flag
+  `distinguishable` is true only when the two scores differ (cost or tie-breaks did not decide the
+  ranking) and that whole range lies on the winner's side of zero. It speaks to Monte Carlo
+  sampling error only, not to model error or any real-world effect. The runner-up exists only under
+  uncertainty with at least two feasible candidates. A deterministic call uses nominal values and
+  one run.
+- **Budget:** a budget given in the call overrides the model's; with several model budget
+  constraints the smallest applies. With no budget anywhere, the search is unlimited and the result reports `budgetCents` as `Number.MAX_SAFE_INTEGER`; an interface must
+  show "no budget", not that number.
 - **Feasibility:** over-budget and conflicting candidates are rejected before simulation. A
   candidate is also rejected on any `E_*` error, on `W_BOUND_VIOLATION`, or on a violated metric
   bound. Other warnings never reject. Every rejected candidate is returned with one reason code.
@@ -173,7 +188,7 @@ raising both does), which rules out additive shortcuts such as greedy or knapsac
 Edges come from the expression trees: an edge `a -> b` exists when b's expression contains `ref(a)`
 (current tick) or `prev(a)` (previous tick, drawn as a different edge style). No edge is hand-written.
 The graph shows what an equation uses, not what causes what in the world. Wording: "depends on",
-"uses", "computed from"; not "causes" or "drives". Graph derivation is acceptance gate G6, pending.
+"uses", "computed from"; not "causes" or "drives". Graph derivation is tested at engine level (section 11).
 
 ## 8. Reproducibility
 
@@ -181,7 +196,7 @@ A result records the model fingerprint, `seed`, `rngVersion`, N requested, valid
 fingerprint is the SHA-256 of the model's canonical JSON (RFC 8785), after sorting `variables` and
 `interventions` by id, so key order does not change it. A label-only edit does change it. The seed is
 an integer in [0, 2^32 - 1]; other values are rejected, not coerced. No fingerprint test vector
-exists yet; the first implementation must publish one. Identical results across browsers are
+is quoted in this draft (whether the engine's tests pin one: `not verified`). Identical results across browsers are
 expected (integer streams, basic arithmetic only) but `not verified`.
 
 ## 9. Assumptions
@@ -204,9 +219,12 @@ parameter values only; see `SCIENTIFIC_CLAIMS_REGISTER.md`.
 
 Open at the time of writing (foundation section 7):
 
-1. The 5x10^7 work cap is a guess; it needs a browser timing run (C2).
-2. Cross-browser bit-identity is `not verified`.
-3. No fingerprint test vector exists yet.
+1. The 5x10^7 work cap is a guess; it has not been measured in a browser. One laptop measurement
+   in Node gave 6.4 to 10.5 s per 5x10^7 work units (the specification guessed 1 to 3 s); the cap
+   was not changed (director decision open).
+2. Cross-browser bit-identity is expected but never tested, and behaviour inside the web worker is
+   not verified.
+3. Whether a fixed fingerprint test vector is pinned in the tests: `not verified`.
 4. The failed-run share above which a study is flagged unreliable is not decided (proposal: warn
    at any, flag above 5%).
 5. Sensitivity on a random parameter (constant override or distribution shift) is a P1 decision.
@@ -237,37 +255,52 @@ Limits of the method itself (they hold even when the engine is correct):
 16. **Intervention cost is outside the objective.** It counts against the budget only, so a
     reported gain is not net of the intervention's price unless the model charges it itself.
 
+Recorded in the engine handover (as built):
+
+17. Sensitivity analysis (task 12) and the extra property-test suite (task 13) are not done.
+18. Optimiser: the runner-up re-simulation (2 x runs) sits outside the work cap; cancelling returns
+    no partial table; maximising J and minimising -J can differ at exact half-resolution ties
+    (audit item OA-2).
+19. "Share of runs better" between two scenarios is not implemented. The number of metrics and
+    thresholds is not capped. Labels may contain bidirectional control characters, so an interface
+    must show them as plain text.
+20. Audits of the engine were done by separate AI-simulated auditor roles that did not write the
+    code, not by human auditors.
+
 Also: the example models' Monte Carlo tables came from a private generator, not the engine, and are
 not quoted anywhere. They must be regenerated with the engine first.
 
 ## 11. Verification status
 
-Update of 4 Dec 2026, about 11:30 UTC: the deterministic engine is on `main` at commit `8a2dc24`.
-Its 109 tests were re-run independently and the main benchmarks rebuilt from scratch
-(`CORE_CHECKPOINT_REVIEW_CP1.md`). So the rows for expression evaluation, the backlog fixture,
-ordering and cycle rejection, model validation, interventions, the dependency graph and the
-fingerprint are now **implemented and tested at engine level**, with three open faults (CR-1 to
-CR-3: a crash on very deep nesting, one dropped warning, unknown keys accepted). Every row from
-random streams to the optimiser remains pending: that code is not published. The table below
-shows the earlier state and is to be redrawn from the release commit.
+Update of 4 Dec 2026, about 12:30 UTC. Engine level: branch `claude/core-completion` at `65e88af`
+holds the full engine. `npm run check` there gives 380 tests in 22 files; the release lead re-ran
+typecheck, lint and the tests independently, plus 26 black-box checks through the public API
+(earlier faults CR-1 to CR-3 are fixed). Two AI-simulated auditor roles reviewed it
+(`ENGINE_COMPLETION_AUDIT.md`, `ENGINE_OPTIMISER_AUDIT.md`): no critical finding; remaining notes
+are in the limitations above. The engine is **not yet on `main`**; the deterministic part alone
+(tasks 1 to 7, 109 core tests) is on `main` at `8a2dc24`. Studio level: the deterministic path
+(load example, simulate, graph, interventions, compare) is integrated on the unmerged branch
+`claude/c1-parallel-studio` at `966f9e1`, with browser tests reported by that branch (not re-run by
+the release lead). Monte Carlo and the optimiser are not integrated in the studio; no browser
+evidence exists for them. Numbers in this section come from synthetic fixtures.
 
-| Method | Specified | Implemented | Tested | Gate |
-|---|---|---|---|---|
-| Expression evaluation, tick semantics, `if`, errors | Yes | pending | pending verification | G2, G3 |
-| Backlog fixture (4, 8, 12 and 0, 0, 0) | Yes | pending | pending verification | G2 |
-| Kahn ordering, cycle rejection `E_CYCLE` | Yes | pending | pending verification | G3 |
-| Model validation (malformed, non-finite) | Yes | pending | pending verification | G3 |
-| Interventions and selection conflicts | Yes | pending | pending verification | G3, G5 |
-| `fmix32-chain-v1` streams (34 known-answer vectors) | Yes | pending | pending verification | G4 |
-| Uniform and triangular sampling | Yes | pending | pending verification | G4 |
-| Monte Carlo, failed-run accounting | Yes | pending | pending verification | G4 |
-| Type 7 quantiles, ordered | Yes | pending | pending verification | G4 |
-| Breach share and Wilson interval | Yes | pending | pending verification | G4 |
-| Common random numbers | Yes | pending | pending verification | G4, G5 |
-| Optimiser: enumeration, feasibility, tie-break, frontier, caps | Yes | pending | pending verification | G5 |
-| Dependency graph from AST | Yes | pending | pending verification | G6 |
-| SHA-256 fingerprint of canonical JSON | Yes (no vector yet) | pending | pending verification | G3, G4 |
-| One-at-a-time sensitivity | Specified for P1 | not in P0 | not applicable yet | none yet |
+| Method | Engine level (`65e88af`, not on `main`) | In the studio (browser evidence) |
+|---|---|---|
+| Expression evaluation, tick semantics, `if`, errors | Implemented and tested | Deterministic path: on unmerged studio branch, by its own report |
+| Backlog fixture (4, 8, 12 and 0, 0, 0) | Implemented and tested | Same as above |
+| Kahn ordering, cycle rejection `E_CYCLE` | Implemented and tested | Same as above |
+| Model validation (malformed, non-finite) | Implemented and tested | Same as above |
+| Interventions, selection conflicts, comparison | Implemented and tested | Same as above |
+| Dependency graph from AST | Implemented and tested | Same as above |
+| SHA-256 fingerprint of canonical JSON | Implemented and tested (pinned vector: `not verified`) | Not claimed |
+| `fmix32-chain-v1` streams (known-answer vectors) | Implemented and tested | Not integrated |
+| Uniform and triangular sampling | Implemented and tested | Not integrated |
+| Monte Carlo, failed-run accounting | Implemented and tested | Not integrated; no browser evidence |
+| Type 7 quantiles, ordered | Implemented and tested | Not integrated; no browser evidence |
+| Breach share and Wilson interval | Implemented and tested | Not integrated; no browser evidence |
+| Common random numbers | Implemented and tested | Not integrated; no browser evidence |
+| Optimiser: enumeration, feasibility, tie-break, frontier, caps | Implemented and tested (exhaustive, budget-constrained) | Not integrated; no browser evidence |
+| One-at-a-time sensitivity | Not done (task 12, P1) | Not applicable |
 
 ## 12. References
 

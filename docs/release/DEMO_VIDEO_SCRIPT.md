@@ -1,86 +1,103 @@
-# Demo video script (DRAFT)
+# Demo video script (final narrative, DRAFT until recorded)
 
-What this is: the shot-by-shot script for the public demo video. Status: DRAFT, 4 Dec 2026.
-Written by an AI-simulated technical documentation specialist role, not a human producer.
+**What this is:** the shot-by-shot script for the public demo video, built as one guided
+experiment in four moves: (1) ask a question, (2) see the actual consequences of an intervention,
+(3) explore the uncertainty, (4) search for a decision within a budget.
+**Status:** DRAFT, 4 Dec 2026, about 13:15 UTC. Nothing is recorded. Written by Claude Code
+(release lead); roles named in the project are AI-simulated.
 
-Nothing below has been recorded. On 4 Dec 2026, about 11:30 UTC, the deterministic engine is on
-`main` (commit `8a2dc24`); Monte Carlo, the optimiser and the studio are not. Every row is **[PENDING VERIFICATION]** until its gate passes and someone has watched the
-real app do it. Do not record a row whose gate has not passed.
+**What exists today, which decides what may be recorded:**
 
-Rules source: https://kiroween.devpost.com/rules, read by the lead on 4 Dec 2026. The video
-"should be less than three (3) minutes" (judges need not watch beyond that), must show "the
-Project functioning on the device for which it was built", must be "publicly visible on YouTube",
-and must not include third-party trademarks or copyrighted music without permission. The
-Presentation criterion (20%) asks whether the video shows the project "working end-to-end" and
-says "what problem is solved, who it's for, and why it matters".
+| Part of the story | Engine (branch `claude/core-completion`) | In the app, seen in a browser |
+|---|---|---|
+| Load the example, graph, interventions, compare | Tested | Reported by the studio branch's own browser tests; branch not merged |
+| Uncertainty (seeded Monte Carlo) | Tested | **No.** The screen says "unavailable" today |
+| Search within a budget (optimiser) | Tested | **No.** The screen says "unavailable" today |
 
-## Timing and word count
+**Rule for recording:** a scene is recorded only when the real, deployed app does it on screen.
+If scenes 4 or 5 are not connected by recording time, use the cut in section 4. Never show
+numbers from this document, a terminal or a mock-up as if they were the app.
 
-- Target 2:40 to 2:55; hard cap 2:55. Never go over 2:55.
-- Voice-over: 274 words, counted with `wc -w` on the exact text in the table (including the
-  `[FILL ...]` slots, which will add a few words once real figures are read aloud). Limit 400.
-- At a calm 140 to 150 words a minute that is about 1:55 of speech; the rest is silence while
-  the real app works on screen. If the final cut is under 2:20, add screen time, not words.
+Rules of the competition (read 4 Dec 2026): the video "should be less than three (3) minutes",
+shows "the Project functioning on the device for which it was built", is "publicly visible on
+YouTube", and uses no third-party trademarks or copyrighted music. The project "must function as
+depicted in the video".
 
-## Script
+## 1. Timing
 
-| Time | On screen (real app only, no mock-ups) | Voice-over (exact words) | Engine feature shown | Depends on gate |
+- Target 2:35 to 2:50. Hard cap 2:55.
+- Voice-over below: about 330 words including the figures read from the screen (count again with
+  `wc -w` after the figures are filled in). At 140 to 150 words a minute that is about 2:15 of
+  speech. Do not add words; if short, let the app work on screen in silence.
+
+## 2. Script
+
+Stage names are the app's own. "Check" is what the engine gave for this synthetic model in the
+release lead's Node run (`CORE_CHECKPOINT_REVIEW_CP3.md`); it is there so the narrator can tell
+at once if the screen disagrees. **Say the number on the screen, in the unit the screen shows.**
+If the screen disagrees with the check, stop and report it; do not record.
+
+| # | Time | On screen (real app only) | Voice-over (exact words) | Check before recording |
 |---|---|---|---|---|
-| 0:00-0:15 | Landing page, then the empty studio | "Every team makes decisions about systems it cannot fully see. If we double the advertising budget, what happens next, and to what?" | None (framing) | G7, G8 |
-| 0:15-0:35 | Click the Halloween flash-sale example once; model loads | "This is Butterfly Effect, a studio that runs a system model written as equations. Here is a fictional Halloween flash-sale shop. One click loads it." | Model import and validation | G3, G7 |
-| 0:35-1:00 | Dependency graph; hover a node, point at a dashed arrow | "This graph is not drawn by hand. Each arrow comes from a reference inside the model's own equations. Dashed arrows are links to the previous time step. A dependency graph shows what the equations use. It is not proof of causation." | Graph derived from the expression AST, current vs previous-step edges | G6, G7 |
-| 1:00-1:30 | Pick "double advertising"; baseline and intervention lines side by side; read the two profit figures off the screen | "Now an intervention: double advertising for all fourteen days. In the model, cumulative profit moves from [FILL: engine output] to [FILL: engine output]. [FILL only if visible on screen: what the backlog line does.] Under these assumptions, this particular change lowers profit. The engine reports it either way." | Baseline vs intervention comparison, cascade over time | G2, G7 |
-| 1:30-1:55 | Run Monte Carlo; seed visible; percentile band chart | "Some inputs are uncertain, so we run the model many times from one fixed seed, shown here. Same model, same seed, same answer. The chart shows the simulated 5th to 95th percentile range under the model's assumptions. It is not a real-world probability." | Seeded Monte Carlo, p05/p50/p95 | G4, G7 |
-| 1:55-2:20 | Set a budget; run the optimiser; show selected and rejected candidates | "Next, a budget. The optimiser tries every candidate set of interventions within the limit and reports the best among the enumerated candidates, with the rejected ones beside it." | Budget-constrained exhaustive search | G5, G7 |
-| 2:20-2:40 | Terminal or editor: `.kiro/specs/computational-core/`, `.kiro/steering/`, then `npm test` output. Hook only if it fired | "Kiro drafted the first specification and steering files; we reconciled them with our research. Kiro then built the deterministic engine from that specification, with its tests. Here they are in the repository, and here is the test run. The uncertainty layer, the optimiser and this interface were written with Claude Code." | Real Kiro evidence | K2, K3 (test run: G2) |
-| 2:40-2:55 | Studio with the limitations notice visible, then logo | "Every model result you saw was computed in your browser by the engine. The data is synthetic, the results depend on the model's assumptions, and this is a scenario explorer, not a tool that tells you the future. Butterfly Effect: one decision, many modelled outcomes." | None (limitations, close) | G8 |
+| 1 | 0:00-0:18 | Landing page. Click "Open the example scenario" | "A small online shop is heading into its Halloween rush. The owner asks one question: should we spend more on advertising? Butterfly Effect lets you run that as an experiment on a model, before spending anything. The shop is fictional and every figure is synthetic." | Example loads, badge says valid |
+| 2 | 0:18-0:40 | Web of Fate: dependency graph; hover one node; show a previous-day edge | "The model is a set of equations: visits, orders, stock, pickers, backlog, profit. Nobody drew this graph. Each arrow means one equation refers to another quantity. It shows how the model is wired. It is not proof of cause and effect in the real world." | 49 variables; edges of two kinds |
+| 3 | 0:40-1:15 | Parallel Realities: switch on "double advertising, all 14 days"; baseline and intervention lines; point at backlog, then profit | "First experiment: double the advertising for the whole fortnight. More visitors arrive, orders rise, and the warehouse cannot keep up, so the backlog grows. In this model, profit at day fourteen goes from [READ FROM SCREEN] to [READ FROM SCREEN]. One change, and its consequences travel through the whole system. That is the butterfly effect we mean." | Baseline 626,964 cents; with the intervention 487,953.76. Peak backlog 31 orders at baseline, 86 with the intervention (rounded). **Confirm on screen that backlog rises before saying so** |
+| 4 | 1:15-1:50 | Thousand Futures: seed and run count visible; run; range chart appears | "But some inputs are guesses: how strong the peak is, how many visitors buy. So we run the model a thousand times from a fixed seed. Same model, same seed, same result, every time. The band is the simulated 5th to 95th percentile range under the model's assumptions. It describes the model, not the future." | Seed 42, 1,000 runs, baseline profit: range 365,884 to 773,802, all runs valid. Run it twice: identical |
+| 5 | 1:50-2:25 | Fate Weaver: budget shown; run; table of candidates with rejected ones; frontier chart | "Last move: a decision. Seven possible actions, one budget. The engine tries every combination, here [READ FROM SCREEN] of them, rejects the ones over budget, and reports the best among the enumerated candidates: advertising only on the peak days, plus temporary pickers. Not more advertising. Better-timed advertising, with the capacity to serve it." | Nominal inputs, budget 300,000: 128 combinations, 52 over budget, first: peak advertising + temporary pickers, 686,589.60. **If the screen runs the search under uncertainty, the first-ranked set may differ (it did for seed 42); then say what the screen shows and add: "under uncertainty the ranking changes"** |
+| 6 | 2:25-2:40 | Editor or repository page: `.kiro/specs/computational-core/`, `.kiro/steering/`, then the test run | "We built this with Kiro and Claude Code. Kiro drafted the specification and steering files and built the deterministic engine with its tests, until its monthly limit. The uncertainty layer, the search and this interface were written with Claude Code, against the same specification." | Matches `KIRO_CONTRIBUTION_REGISTER.md` |
+| 7 | 2:40-2:50 | The Ledger: assumptions and limits visible; then the logo | "Everything you saw was computed in the browser, from the model's equations. It is a scenario explorer, not a predictor, and it has not been checked against a real shop. Butterfly Effect: one decision, many modelled outcomes." | Limits text visible |
 
-Notes on the table:
-- The two profit figures are read from the screen at recording time. Do not write the research
-  documents' numbers here; they are not engine output.
-- If the negative result does not appear in the real engine output, change the scene to whatever
-  the engine actually shows and say so truthfully. Do not force it.
-- The voice-over was edited after the red-team review; recount the words before recording.
-- The intervention shown must be the 14-day doubling. Do not generalise to "more advertising":
-  in the research audit, doubling during the peak only raised profit.
-- Kiro line: say only what `KIRO_CONTRIBUTION_REGISTER.md` records on the day. Today: the K1
-  specification and steering, and the deterministic engine with 109 tests (commit `8a2dc24`). No
-  hook has run, so none is shown. On screen: the `.kiro/` folder, the commit, and `npm test`
-  running for real. If recovered Kiro work is confirmed in the register, add one clause for it;
-  otherwise say nothing about it.
+Notes:
 
-## Fallback cut, 90 seconds (use if the optimiser or Monte Carlo UI is not ready)
+- Scene 3 is about **this** intervention only. Do not generalise to "advertising lowers profit":
+  in the same model, advertising on the peak days alone raises it slightly.
+- Scene 5: "seven actions" and the winning pair are true for the example model as published on
+  the studio branch. Recount if the model changes (the fingerprint on screen should begin
+  `efb1b603`).
+- Scene 5 closing lines describe the model's result. Keep "in this model" audible in scene 3 and
+  visible on screen in scene 5; never say "the right decision" or "optimal".
+- Scene 6: "against the same specification" is true by the engine handover's account. Do not
+  show Claude Code running inside the Kiro window as Kiro. No hook is shown: none exists.
+- No scene says or implies that the model was validated, that percentages are real-world
+  probabilities, or that the tool uses live AI.
 
-Order: problem (0:00-0:10) -> one-click example (0:10-0:25) -> graph from equations (0:25-0:45) ->
-intervention and negative result (0:45-1:10) -> Kiro evidence (1:10-1:20) -> limitations and close
-(1:20-1:30). Drop the Monte Carlo and optimiser rows, and drop their sentences from the voice-over.
-Say nothing about a feature that is not on screen. Triage order: `BUILD_HANDOFF.md` section 10.
+## 3. Why this order (for the Presentation criterion)
 
-## Recording checklist
+The rules ask the video to show the project "working end-to-end" and to say "what problem is
+solved, who it's for, and why it matters". Scene 1 gives the person and the problem; scenes 3 to
+5 are one continuous experiment whose answer changes as the method deepens (a blunt change
+backfires, uncertainty widens the picture, a search finds a better-timed plan); scene 7 states
+the limits.
 
-- [ ] 1080p, 16:9, browser zoom set so text is readable.
-- [ ] Sound: own voice, or original music or none. No third-party music. The project's synthesized
-      cues in `assets/audio/` are original and optional.
-- [ ] Fresh browser profile: no extensions, bookmarks, history or saved models.
-- [ ] No personal data, no other tabs, no notifications, no file paths with a user name visible.
-- [ ] The seed is visible on screen during the Monte Carlo and optimiser scenes.
-- [ ] Recorded from the public URL if live, otherwise from the production build (`npm run build`).
-- [ ] Total length checked on the exported file: under 2:55.
-- [ ] Spoken and on-screen text in English (required). Captions are not mentioned in the rules; optional.
-- [ ] No third-party logos or trademarks on screen beyond what the app itself needs (rules).
-- [ ] Uploaded to YouTube and set to Public (not Unlisted); open the link while logged out.
+## 4. Cuts if integration is not finished
 
-## Pre-publish check against the claims register
+| Situation at recording time | Cut |
+|---|---|
+| Thousand Futures and Fate Weaver both connected | Full script |
+| Only one of them connected | Drop the other scene and its words entirely; lengthen scene 3 by showing a second intervention (temporary pickers alone: check 584,724) |
+| Neither connected | **About 1:45.** Scenes 1, 2, 3, then in Parallel Realities switch on "peak advertising + temporary pickers" by hand and read its profit from the screen (check 686,589.60) with the words: "Trying a second plan by hand: advertising on the peak days only, plus temporary pickers. In this model it ends higher than the baseline." Then scenes 6 and 7. In scene 6 say "the uncertainty and search libraries are in the repository with their tests; they are not yet in this interface." Say nothing else about them |
 
-Before publishing, read the voice-over line by line against table 3 of
-`docs/release/SCIENTIFIC_CLAIMS_REGISTER.md`. Every sentence must either state what the app did
-on screen, or be worded as conditional on the model's assumptions.
+In every cut the Devpost text must match what the video shows (`DEVPOST_DRAFT.md` tags).
 
-- [ ] No word from table 3 of the register (prediction, forecast, confidence interval, causes,
-      drives, proves, guarantees, validated, realistic, optimal, risk or probability without
-      "under the model's assumptions", AI-powered).
-- [ ] Percentile wording is exactly "simulated 5th to 95th percentile range under the model's assumptions".
-- [ ] Optimiser wording is "best among the enumerated candidates".
-- [ ] No claim of chaos theory; the name is a metaphor.
-- [ ] No claim of live AI. Specialist roles used in the build are AI-simulated, not human experts.
-- [ ] Kiro statements match `docs/KIRO_USAGE.md` on the day.
+## 5. Recording checklist
+
+- [ ] Recorded from the public URL (or the production build if the URL is not live yet).
+- [ ] 1080p, 16:9, browser zoom so that figures are readable; fresh browser profile; no other
+      tabs, bookmarks, notifications, user names or file paths in view.
+- [ ] Seed and run count visible in scenes 4 and 5.
+- [ ] Own voice; original sound or none. No third-party music, logos or trademarks.
+- [ ] Every spoken figure was on screen at that moment.
+- [ ] Length of the exported file under 2:55.
+- [ ] YouTube, set to **Public**; link opened while logged out.
+- [ ] Operator's go-ahead before publishing (`CLAUDE.md` hard rule 7).
+
+## 6. Wording check before publishing
+
+Read the final voice-over against `SCIENTIFIC_CLAIMS_REGISTER.md` section 3.
+
+- [ ] None of: prediction, forecast, confidence interval, causes, drives, proves, guarantees,
+      validated, realistic, optimal, AI-powered; no "risk" or "probability" without "under the
+      model's assumptions".
+- [ ] Percentile wording exactly "simulated 5th to 95th percentile range under the model's
+      assumptions"; search wording "best among the enumerated candidates".
+- [ ] Kiro sentence matches the register on the day.

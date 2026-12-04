@@ -3,10 +3,10 @@
 **What this is:** an account of what the Kiro agent actually contributed to Butterfly Effect, kept
 apart from what Claude Code contributed, with the evidence for each entry. It is the source for
 the "How Kiro was used" text in the submission.
-**Status:** 4 Dec 2026, about 11:45 UTC, from `origin/main` at `8a2dc24` and the snapshot branch
-at `bf24b08`. Kept on the release
-branch so that it does not collide with agents editing `docs/KIRO_USAGE.md` on `main`; section 8
-gives the rows proposed for that file.
+**Status:** 4 Dec 2026, about 12:45 UTC, from `origin/main` at `8a2dc24`, the snapshot branch at
+`bf24b08` and the completed engine on `claude/core-completion` at `65e88af`. Kept on the release
+branch so that it does not collide with agents editing `docs/KIRO_USAGE.md`; section 8 gives the
+rows proposed for that file.
 **Written by:** Claude Code (lead of the release branch).
 
 ## 1. Rules of this register
@@ -60,41 +60,51 @@ test** in the core, so property-based testing must not be credited to Kiro.
 
 ## 5. Recovered unfinished Kiro changes
 
-**One item, preserved as found; completion pending.**
+**One item, preserved as found, then reviewed and corrected by Claude Code. Confirmed 4 Dec 2026.**
 
-| Item | Commit | What Kiro left, as found | Status |
+| Item | Commit | What Kiro left, as found | What happened to it |
 |---|---|---|---|
-| Unfinished K2A work after CP1 | `bf24b08` on branch `kiro/k2a-recovery-snapshot` (not on `main`) | `src/core/simulate.ts`: checks on parameter overrides, a lookup table, a bound-violation warning per tick and a total count. `src/core/selection.ts` (new, 183 lines): cost of a selection and helpers comparing a metric between scenarios. `tests/core/selection.test.ts` (new, 23 tests) | **Partial and unreviewed by its own account.** Independently checked on 4 Dec 2026: 140 tests pass on that tree; it is not wired into the public interface; one fault is changed but not fixed (`CORE_CHECKPOINT_REVIEW_CP1.md` section 7) |
+| Unfinished K2A work after CP1 | `bf24b08` on branch `kiro/k2a-recovery-snapshot` (kept as the record, never merged on its own) | `src/core/simulate.ts`: checks on parameter overrides, a lookup table, a bound-violation warning per tick and a total count. `src/core/selection.ts` (new, 183 lines): cost of a selection and helpers comparing a metric between scenarios. `tests/core/selection.test.ts` (new, 23 tests). 140 tests passed on that tree; unreviewed by its own account | Taken into `claude/core-completion` and **changed** in checkpoint 1 (`13c44ff`): `simulate.ts` rewritten on Kiro's base (parameter checks kept and completed; the per-tick warning replaced by one warning per variable with a count, as the design says); `selection.ts` and its test edited (about 100 lines changed in each direction across the two files); the helpers were wired into the public interface |
 
-Basis for calling it Kiro's: the commit message states that the content is Kiro's uncommitted
-work, unmodified, committed by Claude Code only to preserve it. That is the operator's and the
-committing agent's statement; git cannot show it. The snapshot was made before any completion
-work, which is the separation this register asks for.
+Basis for calling the snapshot Kiro's: the commit message and `docs/ENGINE_HANDOVER.md` state that
+it is Kiro's uncommitted work, unmodified, committed by Claude Code only to preserve it. That is
+the operator's and the committing agent's statement; git cannot show it.
 
-How it may be described: "Kiro left unfinished changes, which were preserved unchanged and then
-reviewed and completed with Claude Code." It is **not** counted in sections 3 or 4, and its 23
-tests are not added to "Kiro's verified tests" unless they reach `main` unchanged and pass there.
+Also on record in the handover: `tasks.md` task 5.1 was ticked by Kiro although
+`interventions.ts`, `checkSelection`, `computeMetric` and four named test files did not exist.
+Claude Code wrote the missing parts. **Do not describe task 5 as completed by Kiro.**
 
-Still to record when the completion is published (branch `claude/core-completion`, per the
-snapshot's message):
+How it may be described: "Kiro left unfinished changes, which were preserved unchanged on a
+separate branch and then reviewed, corrected and completed with Claude Code." The snapshot is
+**not** counted in sections 3 or 4. Its 23 tests did not reach the completed branch unchanged, so
+they are not added to "Kiro's verified tests".
 
-1. What Claude Code changed or added on top of `bf24b08`, as separate commits with the
-   `Co-Authored-By` line.
-2. The task numbers in `.kiro/specs/computational-core/tasks.md` each part belongs to.
-3. Whether the snapshot's files reached `main` unchanged, changed, or not at all.
+Kiro's own test files from `8a2dc24` were also edited in checkpoint 1: 84 silent early returns
+(`if (!x.ok) return;`, which let a failing case pass) were replaced by a throw, and 8 expectations
+were changed to the specific error codes of the specification. So the count "109 Kiro tests"
+is true **at commit `8a2dc24` only**; on the completed branch those files are joint work.
 
 ## 6. Subsequent Claude Code implementation
 
-Entered so that the submission does not attribute it to Kiro.
+Entered so that the submission does not attribute it to Kiro. Source: `docs/ENGINE_HANDOVER.md`
+and `docs/KIRO_USAGE.md` on `claude/core-completion`, checked against the commits.
 
 | Item | Where | Status |
 |---|---|---|
-| Research foundation, benchmarks and audit (R1) | `docs/research/` | Published |
-| Reconciliation of the Kiro specification (S1) | `60ce285` | Published |
-| Studio application (C1) | branch `claude/c1-parallel-studio`, pull request 3 | In progress, not on `main`. Its commits state that no file under `src/core` was changed |
-| Remaining engine: random streams, distributions, statistics, Monte Carlo, optimiser (tasks 8 to 11), hardening (13) | Not published yet | In progress per the operator. `CLAUDE.md` requires this to be recorded in `docs/KIRO_USAGE.md` and in the commit message |
-| Fixes for review findings CR-1 to CR-3 in `src/core` | Not started | Will be Claude Code edits to Kiro-written files; record each |
-| Release documents and this review | branch `claude/release-preparation`, pull request 4 | In progress |
+| Research foundation, benchmarks and audit (R1) | `docs/research/` | On `main` |
+| Reconciliation of the Kiro specification (S1) | `60ce285` | On `main` |
+| Deterministic corrections on the recovered work: input scan, strict schema, semantic checks, specific error codes, prototype-safe tables, `checkSelection`, `computeMetric`, hardening and metrics tests | `13c44ff` (checkpoint 1) | Published on `claude/core-completion`, **not on `main`**. 218 tests at that checkpoint by its own record |
+| Tasks 8, 9, 10: random streams, distributions, statistics, common random numbers, seeded Monte Carlo, chunking and cancellation | `da5d4c2` (checkpoint 2) | Same branch. 319 tests at that checkpoint by its own record |
+| Evaluator speed-up | `6af8f32` | Same branch |
+| Task 11: exhaustive budget-constrained optimiser, ranking, frontier, uncertainty mode; fixtures BM-A to BM-D; audit fixes | `65e88af` (checkpoint 3) | Same branch. **380 tests in 22 files, re-run independently by this review** (`CORE_CHECKPOINT_REVIEW_CP3.md`) |
+| Property-based tests (fast-check) in the optimiser suite | `65e88af` | Claude Code's, not Kiro's |
+| Studio application (C1), bound to the deterministic engine | branch `claude/c1-parallel-studio`, pull request 3 | Not on `main`. Monte Carlo and optimiser not yet connected to the interface |
+| Tasks 12 (sensitivity) and 13 (extra property suite) | — | Not done by anyone |
+| Release documents and independent reviews | branch `claude/release-preparation`, pull request 4 | In progress |
+
+**Kiro wrote none of tasks 8 to 11.** The handover names the AI-simulated roles that did
+(separate Claude Code subagents, reviewed by the lead session). Claude Code run inside the Kiro
+IDE is still Claude Code.
 
 ## 7. What the official rules ask, against this record
 
@@ -102,12 +112,12 @@ Read from https://kiroween.devpost.com/rules (section 4 and 6) on 4 Dec 2026.
 
 | Rule text | Our position, honestly |
 |---|---|
-| "Entrants must build a working software application using Kiro (IDE, CLI, Web, and/or Kiro Crew)… Insufficient use of Kiro will result in disqualification at the Judges' sole discretion." | Kiro wrote the first specification and steering, and implemented and tested the deterministic engine, which is the part every result on screen depends on. Kiro did **not** write the Monte Carlo layer, the optimiser or the studio. Whether that is "sufficient" is the judges' call; this register cannot settle it |
+| "Entrants must build a working software application using Kiro (IDE, CLI, Web, and/or Kiro Crew)… Insufficient use of Kiro will result in disqualification at the Judges' sole discretion." | Kiro wrote the first specification and steering, and implemented and tested the deterministic engine, which is the part every result on screen depends on. Kiro also left unfinished comparison helpers and input checks, recovered and corrected by Claude Code (section 5). Kiro did **not** write the corrections, the Monte Carlo layer, the optimiser (tasks 8 to 11) or the studio. Whether that is "sufficient" is the judges' call; this register cannot settle it |
 | "Your repo must contain the /.kiro directory at the root… to show usage of Kiro such as specs, hooks, and steering." | Met: 6 tracked files (3 specification, 3 steering). No hooks |
 | Write-up: "Spec-driven development: How did you structure your spec… How did this compare to vibe coding?" | Real material: sections 2 and 3. A comparison with vibe coding can be made only if the operator actually did some with Kiro |
 | Write-up: "Steering docs: How did you leverage steering…" | Real material: three steering files, including scientific-integrity rules. Say they were edited in S1 |
 | Write-up: agent hooks, MCP, Kiro powers, custom agents, Kiro Crew, CLI or Web | **Not used on record. Leave out.** The rules list these as examples ("e.g."), not as requirements. Do not write around the gap |
-| Write-up: "Property-based testing (PBT)" | Not used by Kiro at CP1. If Claude Code adds property tests later, describe them as Claude Code's |
+| Write-up: "Property-based testing (PBT)" | Not used by Kiro. The property tests in the optimiser suite (fast-check) are Claude Code's; if mentioned, say so |
 | Judging, "Technological Implementation (20%)": "How thoroughly and skillfully does the project use Kiro? … Was a variety of Kiro tools used impactfully?" | Depth on two features (specification, steering) and one implementation checkpoint. Variety is low. Expect a modest score here and do not inflate it |
 | "The Project … must function as depicted in the video and/or expressed in the text description." | The Kiro scene in the video shows only `.kiro/` files, commit `8a2dc24` and the engine test run |
 
@@ -125,5 +135,5 @@ New rows, when true:
 | Date | Milestone | Record |
 |---|---|---|
 | 4 Dec 2026 | Kiro usage limit | Kiro agent reached its monthly usage limit after K2A CP1 (operator's report). Tasks 8 onward were not done by Kiro |
-| — | Recovered Kiro work | Only per section 5 above |
-| — | Claude Code completion of the core | Under "Work on Kiro-owned paths done by another agent": task numbers, files, commit, and the line "Claude Code, not Kiro, including when run inside the Kiro IDE" |
+| 4 Dec 2026 | Recovered Kiro work | Already recorded on `claude/core-completion` (`docs/KIRO_USAGE.md`, section "Core completion after Kiro's usage limit"). This branch proposes no further row |
+| 4 Dec 2026 | Claude Code completion of the core | Already recorded there with files and commits. One gap to fill when it is merged: checkpoint 3 is written as "the commit that adds this line"; replace with `65e88af` |

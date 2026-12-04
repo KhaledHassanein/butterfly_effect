@@ -5,14 +5,39 @@ must be disclosed, and the claims that are forbidden. It is the checklist the re
 release.
 **Status:** DRAFT, 4 Dec 2026. To be finalised in milestone C2 together with
 `docs/METHODOLOGY.md`, after each row is checked against the implemented engine.
-**Update, 4 Dec 2026, about 11:30 UTC:** the deterministic engine is now on `main` (commit
-`8a2dc24`). An independent re-run confirms claims C01 to C04, C13, C21 and C22 **at engine level**
-(`CORE_CHECKPOINT_REVIEW_CP1.md`); they still need the studio gates before public use. C05 holds
-for `src/core` by source scan. Claims about random numbers, Monte Carlo and the optimiser (C06 to
-C12, C14 to C20, C24) are unchanged: pending.
+**Update, 4 Dec 2026, about 13:00 UTC: see section 0.** The full engine is published on branch
+`claude/core-completion` (`65e88af`, not on `main`). Section 0 overrides the "Evidence today" and
+"Status" columns of section 1, which describe the day before any code existed.
 **Read this first:** this register was written before any engine code existed. "Evidence today"
 means documents and scratch scripts only. Nothing here has been produced by the shipped engine.
 Results are conditional on the model's stated assumptions and are not real-world predictions.
+
+## 0. Evidence status today (three levels, never to be merged in public text)
+
+- **E = engine level:** implemented and tested in `src/core` on `claude/core-completion`
+  (380 tests in 22 files, re-run by the release lead; own black-box checks in
+  `CORE_CHECKPOINT_REVIEW_CP3.md`). Run in Node, synthetic models.
+- **S = in the studio with browser evidence:** reported by the studio branch's own browser tests
+  (`claude/c1-parallel-studio`, 115 Chromium tests by its report; **not re-run by the release
+  lead**), for the deterministic path only.
+- **R = released:** observed on the deployed app by the acceptance tests. **Nothing is at R.**
+
+| Claims | E | S | What may be said in public today |
+|---|---|---|---|
+| C01 to C05, C13, C21 to C23 (deterministic run, order, cycle rejection, no eval, interventions, graph, fingerprint, nominal values) | Yes | Reported for the example journey | Allowed once the studio is merged and the gate is observed; until then tag `[PENDING VERIFICATION]` |
+| C06, C07 (seeded streams, common random numbers) | Yes | **No** | Only as "the engine library in the repository …, covered by tests", never as something the app does |
+| C08 to C12 (type 7 percentiles, ordering, Wilson interval and its edge cases, failed-run accounting) | Yes | **No** | Same |
+| C14 to C17, C24, C25 (exhaustive search, ordering, budget monotonicity, frontier, scoring under uncertainty, cost outside the objective) | Yes | **No** | Same |
+| C18 to C20 (the fictional shop's figures) | **Yes, reproduced by the engine** (626,964; 487,953.76; +3,770.76; −42,240; best pair 686,589.60; 76 of 128 candidates within budget) | Baseline and the three suggested selections reported in the browser; the search is not | The words "from the research audit; to be reproduced by the engine" can be dropped. Quote a figure only when it is on screen in the app, with "in this synthetic model" |
+
+Still forbidden at every level: any wording of section 3 (prediction, forecast, validated,
+optimal, causes). Cross-browser identity of results remains untested, so C06 keeps its caveat.
+The runner-up output `interval95` is described only as "approximate 95% range for the Monte
+Carlo sampling error of the difference, for this seed and run count".
+
+New observation, **not a claim** (one seed, not audited): in the shop, the search under
+uncertainty (seed 42, 200 runs per candidate) ranks a different set first than the search at
+nominal inputs. If shown, say exactly that and no more.
 
 Basis abbreviations: MS = `MATHEMATICAL_SPECIFICATION.md`, SM = `STATISTICAL_METHODS.md`,
 OM = `OPTIMIZATION_METHODS.md`, SF = `SCIENTIFIC_FOUNDATION.md`, VB = `VERIFICATION_BENCHMARKS.md`,
