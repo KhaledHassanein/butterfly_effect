@@ -1,0 +1,164 @@
+/*
+ * Shared workspace notices and run controls, plus the layout helpers the three
+ * analysis workspaces use. Tokens only; logical properties only.
+ */
+.be-notice__code,
+.be-notice__details {
+  margin-block: var(--space-2) 0;
+}
+
+.be-notice__code code,
+.be-provenance__text,
+.be-notice__meta code {
+  font-family: var(--font-mono);
+}
+
+.be-notice__code-label,
+.be-notice__meta {
+  color: var(--color-text-muted);
+}
+
+.be-notice__details {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+}
+
+.be-notice__detail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.be-notice__detail dt {
+  font-family: var(--font-mono);
+  color: var(--color-text-muted);
+}
+
+.be-notice__detail dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.be-notice__list {
+  margin: 0;
+  padding-inline-start: var(--space-4);
+}
+
+.be-notice__action {
+  margin-block-start: var(--space-2);
+}
+
+.be-provenance {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-panel-sunken);
+  font-size: var(--text-xs);
+}
+
+.be-provenance__text {
+  overflow-wrap: anywhere;
+  color: var(--color-text-muted);
+}
+
+.be-provenance__note {
+  color: var(--color-text-subtle);
+}
+
+.be-run {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+
+.be-run .be-progress {
+  inline-size: 100%;
+}
+
+.be-run__reason,
+.be-run__starting {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* ---- Workspace layout shared by Realities, Futures and Weaver ---- */
+.be-workspace {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.be-workspace__side,
+.be-workspace__main {
+  display: grid;
+  gap: var(--space-3);
+  min-inline-size: 0;
+}
+
+@media (min-width: 80rem) {
+  .be-workspace--split {
+    grid-template-columns: minmax(18rem, 24rem) minmax(0, 1fr);
+  }
+}
+
+.be-prose {
+  max-inline-size: var(--prose-max);
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.be-form-grid {
+  display: grid;
+  gap: var(--space-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+
+.be-select {
+  inline-size: 100%;
+  min-block-size: var(--target-min);
+  padding-inline: var(--space-2);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-md);
+  background: var(--color-panel-sunken);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.be-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.be-details {
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
+}
+
+.be-details > summary {
+  min-block-size: var(--target-min);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--color-text);
+}
+
+.be-mono {
+  font-family: var(--font-mono);
+}
+
+.be-subhead {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+}

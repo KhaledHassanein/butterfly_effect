@@ -1,0 +1,131 @@
+/*
+ * Chart chrome: frames, legends, captions and the visually hidden data tables.
+ * Colours come only from tokens.css; layout uses logical properties so it is RTL safe.
+ * Imported by EChart.tsx, so any chart component brings it along.
+ */
+.chart-figure {
+  margin: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-panel);
+  background: var(--color-panel);
+  box-shadow: var(--shadow-panel);
+  color: var(--color-text);
+}
+
+.chart-host {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.chart-note {
+  margin-block-start: var(--space-2);
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+  line-height: var(--leading-body);
+}
+
+/* ---- Legend ---- */
+.chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  line-height: var(--leading-body);
+}
+
+.chart-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.chart-swatch {
+  flex: none;
+  display: inline-block;
+  box-sizing: border-box;
+  inline-size: 1.25rem;
+  block-size: 0.75rem;
+}
+
+.chart-swatch--bar-baseline {
+  border: 2px solid var(--chart-baseline);
+  background: color-mix(in srgb, var(--chart-baseline) 50%, transparent);
+}
+
+.chart-swatch--bar-scenario {
+  border: 2px dashed var(--chart-scenario);
+  background: color-mix(in srgb, var(--chart-scenario) 28%, transparent);
+}
+
+.chart-swatch--median {
+  inline-size: 0;
+  border-inline-start: 3px solid var(--color-text);
+  margin-inline: 0.5rem;
+}
+
+.chart-swatch--mean {
+  inline-size: 0.625rem;
+  block-size: 0.625rem;
+  margin-inline: 0.3125rem;
+  background: var(--color-text);
+  transform: rotate(45deg);
+}
+
+.chart-swatch--whisker {
+  block-size: 0;
+  border-block-start: 1px solid var(--chart-axis);
+  position: relative;
+}
+
+.chart-swatch--circle {
+  inline-size: 0.625rem;
+  block-size: 0.625rem;
+  margin-inline: 0.3125rem;
+  border-radius: var(--radius-pill);
+  background: var(--chart-baseline);
+}
+
+.chart-swatch--step {
+  block-size: 0.5rem;
+  border-block-start: 2px solid var(--chart-baseline);
+  border-inline-start: 2px solid var(--chart-baseline);
+}
+
+.chart-swatch--diamond {
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+  margin-inline: 0.25rem;
+  background: var(--chart-scenario);
+  transform: rotate(45deg);
+}
+
+.chart-swatch--ring {
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+  margin-inline: 0.1875rem;
+  border: 2px dashed var(--color-text);
+  border-radius: var(--radius-pill);
+}
+
+.chart-swatch--budget {
+  block-size: 0;
+  border-block-start: 2px dashed var(--color-text);
+}
+
+/* ---- Visually hidden, still read by assistive technology ---- */
+.chart-sr-only {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

@@ -1,0 +1,1387 @@
+{
+  "schemaVersion": "1.0",
+  "id": "pumpkin_co_halloween",
+  "name": "Pumpkin & Co. Halloween flash sale (fictional shop)",
+  "timeStep": {
+    "value": 1,
+    "unit": "day"
+  },
+  "horizon": 14,
+  "variables": [
+    {
+      "id": "ad_spend",
+      "label": "Daily ad spend",
+      "type": "parameter",
+      "unit": "cents/day",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated: $200/day"
+      },
+      "bounds": {
+        "min": 0
+      },
+      "distribution": {
+        "kind": "fixed",
+        "value": 20000
+      }
+    },
+    {
+      "id": "organic_visits",
+      "label": "Organic visits (non-peak)",
+      "type": "parameter",
+      "unit": "visits/day",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated"
+      },
+      "bounds": {
+        "min": 0
+      },
+      "distribution": {
+        "kind": "fixed",
+        "value": 300
+      }
+    },
+    {
+      "id": "ad_cpc",
+      "label": "Cost per paid visit",
+      "type": "parameter",
+      "unit": "cents/visit",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated: $0.50"
+      },
+      "bounds": {
+        "min": 1
+      },
+      "distribution": {
+        "kind": "fixed",
+        "value": 50
+      }
+    },
+    {
+      "id": "ad_knee",
+      "label": "Ad saturation knee",
+      "type": "parameter",
+      "unit": "cents/day",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated: above this spend each cent buys fewer visits"
+      },
+      "bounds": {
+        "min": 0
+      },
+      "distribution": {
+        "kind": "fixed",
+        "value": 30000
+      }
+    },
+    {
+      "id": "ad_eff_after_knee",
+      "label": "Efficiency beyond knee",
+      "type": "parameter",
+      "unit": "ratio",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated: piecewise-linear diminishing returns, not a fitted curve"
+      },
+      "bounds": {
+        "min": 0,
+        "max": 1
+      },
+      "distribution": {
+        "kind": "fixed",
+        "value": 0.4
+      }
+    },
+    {
+      "id": "peak_start",
+      "label": "Peak window start",
+      "type": "parameter",
+      "unit": "tick",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated: flash sale first day"
+      },
+      "distribution": {
+        "kind": "fixed",
+        "value": 5
+      }
+    },
+    {
+      "id": "peak_end",
+      "label": "Peak window end",
+      "type": "parameter",
+      "unit": "tick",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated: flash sale last day"
+      },
+      "distribution": {
+        "kind": "fixed",
+        "value": 7
+      }
+    },
+    {
+      "id": "season_peak",
+      "label": "Peak traffic multiplier",
+      "type": "parameter",
+      "unit": "ratio",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated: uncertain"
+      },
+      "bounds": {
+        "min": 1
+      },
+      "distribution": {
+        "kind": "triangular",
+        "min": 1.4,
+        "mode": 1.8,
+        "max": 2.6
+      }
+    },
+    {
+      "id": "base_conv",
+      "label": "Base conversion rate",
+      "type": "parameter",
+      "unit": "orders/visit",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated: uncertain"
+      },
+      "bounds": {
+        "min": 0,
+        "max": 1
+      },
+      "distribution": {
+        "kind": "triangular",
+        "min": 0.025,
+        "mode": 0.04,
+        "max": 0.055
+      }
+    },
+    {
+      "id": "delay_sens",
+      "label": "Conversion loss per extra day of lead time",
+      "type": "parameter",
+      "unit": "1/day",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated: uncertain; models shoppers abandoning when delivery promise slips"
+      },
+      "bounds": {
+        "min": 0
+      },
+      "distribution": {
+        "kind": "uniform",
+        "min": 0.05,
+        "max": 0.25
+      }
+    },
+    {
+      "id": "discount_rate",
+      "label": "Price discount",
+      "type": "parameter",
+      "unit": "ratio",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated: 0 = full price"
+      },
+      "bounds": {
+        "min": 0,
+        "max": 1
+      },
+      "distribution": {
+        "kind": "fixed",
+        "value": 0
+      }
+    },
+    {
+      "id": "price_elast",
+      "label": "Conversion lift per unit discount",
+      "type": "parameter",
+      "unit": "ratio",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated: 20% discount -> +50% conversion; linear"
+      },
+      "bounds": {
+        "min": 0
+      },
+      "distribution": {
+        "kind": "fixed",
+        "value": 2.5
+      }
+    },
+    {
+      "id": "list_price",
+      "label": "List price",
+      "type": "parameter",
+      "unit": "cents/unit",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated: $45"
+      },
+      "bounds": {
+        "min": 0
+      },
+      "distribution": {
+        "kind": "fixed",
+        "value": 4500
+      }
+    },
+    {
+      "id": "order_cap",
+      "label": "Daily order cap",
+      "type": "parameter",
+      "unit": "orders/day",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated: effectively no cap by default"
+      },
+      "bounds": {
+        "min": 0
+      },
+      "distribution": {
+        "kind": "fixed",
+        "value": 100000
+      }
+    },
+    {
+      "id": "restock_qty",
+      "label": "Restock quantity",
+      "type": "parameter",
+      "unit": "units",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated: one standard supplier order placed on tick 1"
+      },
+      "bounds": {
+        "min": 0
+      },
+      "distribution": {
+        "kind": "fixed",
+        "value": 300
+      }
+    },
+    {
+      "id": "restock_lead",
+      "label": "Restock lead time",
+      "type": "parameter",
+      "unit": "ticks",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated. Nominal 5 days; random in a Monte Carlo run. Stock arrives on the first whole tick at or after 1 + lead (ceil(1 + lead) in binary64). Any override must cover the whole horizon, or stock can arrive 0 or 2 times."
+      },
+      "bounds": {
+        "min": 1
+      },
+      "distribution": {
+        "kind": "triangular",
+        "min": 4,
+        "mode": 5,
+        "max": 8
+      }
+    },
+    {
+      "id": "pick_cap_base",
+      "label": "Warehouse picking capacity",
+      "type": "parameter",
+      "unit": "orders/day",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated"
+      },
+      "bounds": {
+        "min": 1
+      },
+      "distribution": {
+        "kind": "fixed",
+        "value": 40
+      }
+    },
+    {
+      "id": "temp_pickers",
+      "label": "Temp pickers hired",
+      "type": "parameter",
+      "unit": "people",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated"
+      },
+      "bounds": {
+        "min": 0
+      },
+      "distribution": {
+        "kind": "fixed",
+        "value": 0
+      }
+    },
+    {
+      "id": "picks_per_temp",
+      "label": "Orders picked per temp picker",
+      "type": "parameter",
+      "unit": "orders/day/person",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated"
+      },
+      "bounds": {
+        "min": 0
+      },
+      "distribution": {
+        "kind": "fixed",
+        "value": 15
+      }
+    },
+    {
+      "id": "unit_cost",
+      "label": "Cost of goods per unit",
+      "type": "parameter",
+      "unit": "cents/unit",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated: $20"
+      },
+      "bounds": {
+        "min": 0
+      },
+      "distribution": {
+        "kind": "fixed",
+        "value": 2000
+      }
+    },
+    {
+      "id": "labour_base",
+      "label": "Base labour cost",
+      "type": "parameter",
+      "unit": "cents/day",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated"
+      },
+      "bounds": {
+        "min": 0
+      },
+      "distribution": {
+        "kind": "fixed",
+        "value": 15000
+      }
+    },
+    {
+      "id": "temp_wage",
+      "label": "Temp picker daily cost",
+      "type": "parameter",
+      "unit": "cents/day/person",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated"
+      },
+      "bounds": {
+        "min": 0
+      },
+      "distribution": {
+        "kind": "fixed",
+        "value": 6000
+      }
+    },
+    {
+      "id": "holding_cost",
+      "label": "Holding cost per unit-day",
+      "type": "parameter",
+      "unit": "cents/unit/day",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated"
+      },
+      "bounds": {
+        "min": 0
+      },
+      "distribution": {
+        "kind": "fixed",
+        "value": 5
+      }
+    },
+    {
+      "id": "refund_per_wait",
+      "label": "Compensation per order waiting at end of day",
+      "type": "parameter",
+      "unit": "cents/order/day",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated: voucher for late order"
+      },
+      "bounds": {
+        "min": 0
+      },
+      "distribution": {
+        "kind": "fixed",
+        "value": 200
+      }
+    },
+    {
+      "id": "tick",
+      "label": "Day counter",
+      "type": "state",
+      "unit": "tick",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated. Day counter built from prev(); equals the time leaf. Kept as a state so the receipts and season formulas stay as audited."
+      },
+      "initial": 0,
+      "expr": {
+        "op": "add",
+        "args": [
+          {
+            "op": "prev",
+            "id": "tick"
+          },
+          {
+            "op": "lit",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "season_factor",
+      "label": "Seasonal traffic factor",
+      "type": "derived",
+      "unit": "ratio",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated. Step function of the day counter."
+      },
+      "expr": {
+        "op": "if",
+        "args": [
+          {
+            "op": "ge",
+            "args": [
+              {
+                "op": "ref",
+                "id": "tick"
+              },
+              {
+                "op": "ref",
+                "id": "peak_start"
+              }
+            ]
+          },
+          {
+            "op": "if",
+            "args": [
+              {
+                "op": "le",
+                "args": [
+                  {
+                    "op": "ref",
+                    "id": "tick"
+                  },
+                  {
+                    "op": "ref",
+                    "id": "peak_end"
+                  }
+                ]
+              },
+              {
+                "op": "ref",
+                "id": "season_peak"
+              },
+              {
+                "op": "lit",
+                "value": 1
+              }
+            ]
+          },
+          {
+            "op": "lit",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "paid_visits",
+      "label": "Paid visits",
+      "type": "derived",
+      "unit": "visits/day",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated. Piecewise-linear diminishing returns."
+      },
+      "expr": {
+        "op": "add",
+        "args": [
+          {
+            "op": "div",
+            "args": [
+              {
+                "op": "min",
+                "args": [
+                  {
+                    "op": "ref",
+                    "id": "ad_spend"
+                  },
+                  {
+                    "op": "ref",
+                    "id": "ad_knee"
+                  }
+                ]
+              },
+              {
+                "op": "ref",
+                "id": "ad_cpc"
+              }
+            ]
+          },
+          {
+            "op": "mul",
+            "args": [
+              {
+                "op": "ref",
+                "id": "ad_eff_after_knee"
+              },
+              {
+                "op": "div",
+                "args": [
+                  {
+                    "op": "max",
+                    "args": [
+                      {
+                        "op": "lit",
+                        "value": 0
+                      },
+                      {
+                        "op": "sub",
+                        "args": [
+                          {
+                            "op": "ref",
+                            "id": "ad_spend"
+                          },
+                          {
+                            "op": "ref",
+                            "id": "ad_knee"
+                          }
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "op": "ref",
+                    "id": "ad_cpc"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "visits",
+      "label": "Site visits",
+      "type": "derived",
+      "unit": "visits/day",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated. Seasonal factor scales both channels."
+      },
+      "expr": {
+        "op": "mul",
+        "args": [
+          {
+            "op": "add",
+            "args": [
+              {
+                "op": "ref",
+                "id": "organic_visits"
+              },
+              {
+                "op": "ref",
+                "id": "paid_visits"
+              }
+            ]
+          },
+          {
+            "op": "ref",
+            "id": "season_factor"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lead_time",
+      "label": "Delivery lead time (yesterday)",
+      "type": "derived",
+      "unit": "days",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated. Little-style estimate: waiting orders / daily throughput. Uses prev(backlog) => feedback."
+      },
+      "expr": {
+        "op": "div",
+        "args": [
+          {
+            "op": "prev",
+            "id": "backlog"
+          },
+          {
+            "op": "ref",
+            "id": "capacity"
+          }
+        ]
+      }
+    },
+    {
+      "id": "delay_factor",
+      "label": "Conversion delay factor",
+      "type": "derived",
+      "unit": "ratio",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated. Balancing feedback; floor 0.4 is an assumption."
+      },
+      "expr": {
+        "op": "clamp",
+        "args": [
+          {
+            "op": "lit",
+            "value": 0.4
+          },
+          {
+            "op": "sub",
+            "args": [
+              {
+                "op": "lit",
+                "value": 1
+              },
+              {
+                "op": "mul",
+                "args": [
+                  {
+                    "op": "ref",
+                    "id": "delay_sens"
+                  },
+                  {
+                    "op": "max",
+                    "args": [
+                      {
+                        "op": "lit",
+                        "value": 0
+                      },
+                      {
+                        "op": "sub",
+                        "args": [
+                          {
+                            "op": "ref",
+                            "id": "lead_time"
+                          },
+                          {
+                            "op": "lit",
+                            "value": 1
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "op": "lit",
+            "value": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "conv",
+      "label": "Conversion rate",
+      "type": "derived",
+      "unit": "orders/visit",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated. Discount lift times delivery-delay penalty."
+      },
+      "expr": {
+        "op": "mul",
+        "args": [
+          {
+            "op": "mul",
+            "args": [
+              {
+                "op": "ref",
+                "id": "base_conv"
+              },
+              {
+                "op": "add",
+                "args": [
+                  {
+                    "op": "lit",
+                    "value": 1
+                  },
+                  {
+                    "op": "mul",
+                    "args": [
+                      {
+                        "op": "ref",
+                        "id": "price_elast"
+                      },
+                      {
+                        "op": "ref",
+                        "id": "discount_rate"
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "op": "ref",
+            "id": "delay_factor"
+          }
+        ]
+      }
+    },
+    {
+      "id": "demand",
+      "label": "Orders demanded",
+      "type": "derived",
+      "unit": "orders/day",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated. Fractional orders allowed (continuous approximation)."
+      },
+      "expr": {
+        "op": "mul",
+        "args": [
+          {
+            "op": "ref",
+            "id": "visits"
+          },
+          {
+            "op": "ref",
+            "id": "conv"
+          }
+        ]
+      }
+    },
+    {
+      "id": "demand_capped",
+      "label": "Orders after cap",
+      "type": "derived",
+      "unit": "orders/day",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated. Cap rejects excess at the door."
+      },
+      "expr": {
+        "op": "min",
+        "args": [
+          {
+            "op": "ref",
+            "id": "demand"
+          },
+          {
+            "op": "ref",
+            "id": "order_cap"
+          }
+        ]
+      }
+    },
+    {
+      "id": "receipts",
+      "label": "Stock received",
+      "type": "derived",
+      "unit": "units/day",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated. Stock arrives on the first tick at or after 1 + restock_lead, once (audit M2), so a sampled non-integer lead time still delivers."
+      },
+      "expr": {
+        "op": "if",
+        "args": [
+          {
+            "op": "ge",
+            "args": [
+              {
+                "op": "ref",
+                "id": "tick"
+              },
+              {
+                "op": "add",
+                "args": [
+                  {
+                    "op": "lit",
+                    "value": 1
+                  },
+                  {
+                    "op": "ref",
+                    "id": "restock_lead"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "op": "if",
+            "args": [
+              {
+                "op": "lt",
+                "args": [
+                  {
+                    "op": "sub",
+                    "args": [
+                      {
+                        "op": "ref",
+                        "id": "tick"
+                      },
+                      {
+                        "op": "lit",
+                        "value": 1
+                      }
+                    ]
+                  },
+                  {
+                    "op": "add",
+                    "args": [
+                      {
+                        "op": "lit",
+                        "value": 1
+                      },
+                      {
+                        "op": "ref",
+                        "id": "restock_lead"
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "op": "ref",
+                "id": "restock_qty"
+              },
+              {
+                "op": "lit",
+                "value": 0
+              }
+            ]
+          },
+          {
+            "op": "lit",
+            "value": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "stock_avail",
+      "label": "Stock available",
+      "type": "derived",
+      "unit": "units",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated. Opening stock plus receipts."
+      },
+      "expr": {
+        "op": "add",
+        "args": [
+          {
+            "op": "prev",
+            "id": "on_hand"
+          },
+          {
+            "op": "ref",
+            "id": "receipts"
+          }
+        ]
+      }
+    },
+    {
+      "id": "accepted",
+      "label": "Orders accepted",
+      "type": "derived",
+      "unit": "orders/day",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated. 1 order = 1 unit."
+      },
+      "expr": {
+        "op": "min",
+        "args": [
+          {
+            "op": "ref",
+            "id": "demand_capped"
+          },
+          {
+            "op": "ref",
+            "id": "stock_avail"
+          }
+        ]
+      }
+    },
+    {
+      "id": "lost_stock",
+      "label": "Sales lost to stockout",
+      "type": "derived",
+      "unit": "orders/day",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated. Lost, not backlogged."
+      },
+      "expr": {
+        "op": "sub",
+        "args": [
+          {
+            "op": "ref",
+            "id": "demand_capped"
+          },
+          {
+            "op": "ref",
+            "id": "accepted"
+          }
+        ]
+      }
+    },
+    {
+      "id": "on_hand",
+      "label": "Stock on hand (end of day)",
+      "type": "state",
+      "unit": "units",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated: 250 units opening stock"
+      },
+      "bounds": {
+        "min": 0
+      },
+      "initial": 250,
+      "expr": {
+        "op": "sub",
+        "args": [
+          {
+            "op": "ref",
+            "id": "stock_avail"
+          },
+          {
+            "op": "ref",
+            "id": "accepted"
+          }
+        ]
+      }
+    },
+    {
+      "id": "load",
+      "label": "Fulfilment load",
+      "type": "derived",
+      "unit": "orders",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated. Canonical queue pattern."
+      },
+      "expr": {
+        "op": "add",
+        "args": [
+          {
+            "op": "prev",
+            "id": "backlog"
+          },
+          {
+            "op": "ref",
+            "id": "accepted"
+          }
+        ]
+      }
+    },
+    {
+      "id": "capacity",
+      "label": "Picking capacity",
+      "type": "derived",
+      "unit": "orders/day",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated. Base plus temp staff."
+      },
+      "expr": {
+        "op": "add",
+        "args": [
+          {
+            "op": "ref",
+            "id": "pick_cap_base"
+          },
+          {
+            "op": "mul",
+            "args": [
+              {
+                "op": "ref",
+                "id": "temp_pickers"
+              },
+              {
+                "op": "ref",
+                "id": "picks_per_temp"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "served",
+      "label": "Orders shipped",
+      "type": "derived",
+      "unit": "orders/day",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated. Canonical queue pattern."
+      },
+      "expr": {
+        "op": "min",
+        "args": [
+          {
+            "op": "ref",
+            "id": "load"
+          },
+          {
+            "op": "ref",
+            "id": "capacity"
+          }
+        ]
+      }
+    },
+    {
+      "id": "backlog",
+      "label": "Unshipped backlog (end of day)",
+      "type": "state",
+      "unit": "orders",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated. Canonical queue pattern."
+      },
+      "bounds": {
+        "min": 0
+      },
+      "initial": 0,
+      "expr": {
+        "op": "sub",
+        "args": [
+          {
+            "op": "ref",
+            "id": "load"
+          },
+          {
+            "op": "ref",
+            "id": "served"
+          }
+        ]
+      }
+    },
+    {
+      "id": "revenue",
+      "label": "Revenue (on shipment)",
+      "type": "derived",
+      "unit": "cents/day",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated. Recognised when shipped, at the price in force on the shipment day. A discount lifts conversion on the order day, so orders accepted on a discount day but shipped later pay full price."
+      },
+      "expr": {
+        "op": "mul",
+        "args": [
+          {
+            "op": "ref",
+            "id": "served"
+          },
+          {
+            "op": "mul",
+            "args": [
+              {
+                "op": "ref",
+                "id": "list_price"
+              },
+              {
+                "op": "sub",
+                "args": [
+                  {
+                    "op": "lit",
+                    "value": 1
+                  },
+                  {
+                    "op": "ref",
+                    "id": "discount_rate"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "cogs",
+      "label": "Cost of goods shipped",
+      "type": "derived",
+      "unit": "cents/day",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated. Recognised when shipped."
+      },
+      "expr": {
+        "op": "mul",
+        "args": [
+          {
+            "op": "ref",
+            "id": "served"
+          },
+          {
+            "op": "ref",
+            "id": "unit_cost"
+          }
+        ]
+      }
+    },
+    {
+      "id": "labour_cost",
+      "label": "Labour cost",
+      "type": "derived",
+      "unit": "cents/day",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated. Base crew plus temps."
+      },
+      "expr": {
+        "op": "add",
+        "args": [
+          {
+            "op": "ref",
+            "id": "labour_base"
+          },
+          {
+            "op": "mul",
+            "args": [
+              {
+                "op": "ref",
+                "id": "temp_pickers"
+              },
+              {
+                "op": "ref",
+                "id": "temp_wage"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "holding_total",
+      "label": "Holding cost",
+      "type": "derived",
+      "unit": "cents/day",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated. On end-of-day stock."
+      },
+      "expr": {
+        "op": "mul",
+        "args": [
+          {
+            "op": "ref",
+            "id": "on_hand"
+          },
+          {
+            "op": "ref",
+            "id": "holding_cost"
+          }
+        ]
+      }
+    },
+    {
+      "id": "refunds",
+      "label": "Late-delivery compensation",
+      "type": "derived",
+      "unit": "cents/day",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated. Per order still waiting at end of day."
+      },
+      "expr": {
+        "op": "mul",
+        "args": [
+          {
+            "op": "ref",
+            "id": "backlog"
+          },
+          {
+            "op": "ref",
+            "id": "refund_per_wait"
+          }
+        ]
+      }
+    },
+    {
+      "id": "profit",
+      "label": "Daily profit",
+      "type": "derived",
+      "unit": "cents/day",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated. Marketing = ad_spend."
+      },
+      "expr": {
+        "op": "sub",
+        "args": [
+          {
+            "op": "sub",
+            "args": [
+              {
+                "op": "sub",
+                "args": [
+                  {
+                    "op": "sub",
+                    "args": [
+                      {
+                        "op": "sub",
+                        "args": [
+                          {
+                            "op": "ref",
+                            "id": "revenue"
+                          },
+                          {
+                            "op": "ref",
+                            "id": "cogs"
+                          }
+                        ]
+                      },
+                      {
+                        "op": "ref",
+                        "id": "ad_spend"
+                      }
+                    ]
+                  },
+                  {
+                    "op": "ref",
+                    "id": "labour_cost"
+                  }
+                ]
+              },
+              {
+                "op": "ref",
+                "id": "holding_total"
+              }
+            ]
+          },
+          {
+            "op": "ref",
+            "id": "refunds"
+          }
+        ]
+      }
+    },
+    {
+      "id": "cum_profit",
+      "label": "Cumulative profit",
+      "type": "state",
+      "unit": "cents",
+      "source": {
+        "kind": "assumption",
+        "note": "Illustrative assumption, fictional, not calibrated. Running total."
+      },
+      "initial": 0,
+      "expr": {
+        "op": "add",
+        "args": [
+          {
+            "op": "prev",
+            "id": "cum_profit"
+          },
+          {
+            "op": "ref",
+            "id": "profit"
+          }
+        ]
+      }
+    }
+  ],
+  "interventions": [
+    {
+      "id": "iv_temps",
+      "label": "Hire 2 temp pickers for the flash sale (+30 orders/day, days 5-9)",
+      "target": "temp_pickers",
+      "value": 2,
+      "start": 5,
+      "duration": 5,
+      "costCents": 20000
+    },
+    {
+      "id": "iv_ads_peak",
+      "label": "Double ad spend during pre-peak and peak (days 4-7)",
+      "target": "ad_spend",
+      "value": 40000,
+      "start": 4,
+      "duration": 4,
+      "costCents": 80000
+    },
+    {
+      "id": "iv_ads_always",
+      "label": "Double ad spend for the whole 14 days",
+      "target": "ad_spend",
+      "value": 40000,
+      "start": 1,
+      "duration": 14,
+      "costCents": 280000
+    },
+    {
+      "id": "iv_expedite",
+      "label": "Expedite restock (lead → 2 days)",
+      "target": "restock_lead",
+      "value": 2,
+      "costCents": 30000
+    },
+    {
+      "id": "iv_restock_qty",
+      "label": "Order 600 units instead of 300",
+      "target": "restock_qty",
+      "value": 600,
+      "costCents": 15000
+    },
+    {
+      "id": "iv_cap",
+      "label": "Cap orders at 45/day",
+      "target": "order_cap",
+      "value": 45,
+      "costCents": 0
+    },
+    {
+      "id": "iv_discount",
+      "label": "20% flash discount on days 5-7",
+      "target": "discount_rate",
+      "value": 0.2,
+      "start": 5,
+      "duration": 3,
+      "costCents": 0
+    }
+  ],
+  "objectives": [
+    {
+      "id": "obj_profit",
+      "variable": "cum_profit",
+      "aggregate": "final",
+      "direction": "maximize"
+    },
+    {
+      "id": "obj_backlog",
+      "variable": "backlog",
+      "aggregate": "max",
+      "direction": "minimize"
+    }
+  ],
+  "constraints": [
+    {
+      "kind": "budget",
+      "maxCents": 300000
+    }
+  ]
+}

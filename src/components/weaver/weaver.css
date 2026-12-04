@@ -1,0 +1,46 @@
+/*
+ * Fate Weaver: settings fieldset, selected candidate, cap facts. Tokens and logical properties only.
+ */
+.be-fieldset {
+  display: grid;
+  gap: var(--space-2);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.be-fieldset > legend {
+  padding: 0;
+}
+
+.be-selected__names {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: var(--weight-semibold);
+  color: var(--color-amber);
+}
+
+.be-facts {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.be-facts__row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding-block: var(--space-1);
+  border-block-end: 1px solid var(--color-hairline);
+  font-size: var(--text-sm);
+}
+
+.be-facts__row dt {
+  color: var(--color-text-muted);
+}
+
+.be-facts__row dd {
+  margin: 0;
+}

@@ -1,0 +1,121 @@
+/*
+ * Web of Fate stage: variables list with inspector, equation block, neighbour chips.
+ * Tokens only; logical properties only. One column from 360px; list and inspector side by side from 64rem.
+ */
+.explorer-split {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.explorer-split__list {
+  min-inline-size: 0;
+}
+
+@media (min-width: 64rem) {
+  .explorer-split {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  .explorer-inspector {
+    position: sticky;
+    inset-block-start: calc(var(--header-height) + var(--space-3));
+    max-block-size: calc(100dvh - var(--header-height) - var(--space-5));
+    overflow-y: auto;
+  }
+}
+
+.explorer-muted {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.explorer-subtitle {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+}
+
+.explorer-label {
+  margin: 0 0 var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+}
+
+.explorer-value {
+  margin: 0;
+}
+
+.explorer-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+}
+
+.explorer-facts dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+}
+
+.explorer-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.explorer-equation {
+  margin: 0;
+  padding: var(--space-3);
+  overflow-x: auto;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-panel-sunken);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.explorer-edit__fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: var(--space-3);
+}
+
+.explorer-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.explorer-neighbour {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-block-size: var(--target-min);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-md);
+  background: var(--color-panel-sunken);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: start;
+  cursor: pointer;
+}
+
+.explorer-neighbour:hover {
+  background: var(--tint-violet);
+}
+
+.explorer-neighbour__when {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}

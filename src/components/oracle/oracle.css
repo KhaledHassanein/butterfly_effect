@@ -1,0 +1,176 @@
+/*
+ * Oracle stage: scenario cards, import zone, saved list and report layout.
+ * Tokens only; logical properties only. One column from 360px; two columns from 64rem.
+ */
+.oracle-layout {
+  display: grid;
+  gap: var(--space-4);
+  align-items: start;
+}
+
+@media (min-width: 64rem) {
+  .oracle-layout {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  .oracle-layout__inputs {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .oracle-layout__report {
+    grid-column: 2;
+    grid-row: 1;
+    position: sticky;
+    inset-block-start: calc(var(--header-height) + var(--space-3));
+  }
+}
+
+.oracle-muted {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.oracle-code {
+  display: block;
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-panel-sunken);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.oracle-fingerprint {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.oracle-counts {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+}
+
+/* ---- Scenario cards ---- */
+.oracle-cards {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.oracle-card {
+  display: grid;
+  overflow: hidden;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-panel);
+  background: var(--color-panel-sunken);
+}
+
+@media (min-width: 40rem) {
+  .oracle-card {
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+}
+
+.oracle-card__art {
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 10rem;
+  max-block-size: 18rem;
+  object-fit: cover;
+}
+
+.oracle-card__body {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+  padding: var(--space-3);
+}
+
+.oracle-card__body p {
+  margin: 0;
+}
+
+.oracle-card__title {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.oracle-card__label {
+  display: block;
+  color: var(--color-amber);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+}
+
+.oracle-card__fiction {
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+}
+
+/* ---- Import ---- */
+.oracle-drop {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 2px dashed var(--color-control-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-panel-sunken);
+  color: var(--color-text-muted);
+  text-align: center;
+  transition: background var(--motion-fast) var(--motion-ease);
+}
+
+.oracle-drop p {
+  margin: 0;
+}
+
+.oracle-drop--active {
+  border-color: var(--color-amber);
+  background: var(--tint-amber);
+  color: var(--color-text);
+}
+
+.oracle-drop__input {
+  display: none;
+}
+
+.oracle-paste {
+  inline-size: 100%;
+  min-block-size: 8rem;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  resize: vertical;
+}
+
+/* ---- Saved ---- */
+.oracle-saved {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.oracle-saved__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-panel-sunken);
+}
+
+.oracle-saved__text {
+  display: grid;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}

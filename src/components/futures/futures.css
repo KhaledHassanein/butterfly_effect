@@ -1,0 +1,29 @@
+/*
+ * Thousand Futures: study settings, breach questions, uncertain parameter list.
+ * Tokens and logical properties only.
+ */
+.be-uncertain {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-panel-sunken);
+  font-size: var(--text-sm);
+}
+
+.be-threshold {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  padding: var(--space-3);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-panel-sunken);
+}
+
+.be-threshold .be-form-grid {
+  inline-size: 100%;
+}
