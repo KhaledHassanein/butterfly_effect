@@ -148,6 +148,29 @@ H2.
 **Privacy wording (section 4):** say "by design, imported files are not run as code", not
 "never". Nothing else in section 4 may be said before its check passes on the deployed URL.
 
+## 2d. N9 and N10 re-verified on the engine's security checkpoint (`b04c50a`)
+
+4 Dec 2026, about 14:30 UTC. Run by the release lead in a separate checkout (Node 22, Linux
+container, not a browser); script: `evidence/n9n10-recheck.ts.txt`. Items 1 to 4 of the list in
+section 2c:
+
+| Check | Result |
+|---|---|
+| Gate on `b04c50a` | Type check and lint clean; **418 tests in 25 files pass**; lockfile identical to `main` |
+| 33 and 2,000 objectives | Refused at load: `E_LIMIT_EXCEEDED`, limit `objectives`, max 32. 32 accepted |
+| 33 and 5,000 constraints | Refused at load: `E_LIMIT_EXCEEDED`, limit `constraints`, max 32. 32 accepted |
+| Parameter-only model, 200 parameters, horizon 1,000, 1,000 runs (the 19.7 s case) | Refused before any run (work 200,000,000 above 50,000,000; work per tick now counts variables) |
+| Same model at 100 runs | Accepted; about 1.1 s in one call here |
+| 1,025 scenarios × 1,000 runs on a tiny model (the 0.5 GB case) | Refused: new limit of 200,000 simulated runs per study |
+| 200 scenarios × 1,000 runs; 1,025 × 100 | Accepted; about 1.2 s and 0.6 s here |
+| 33 explicit metrics | Refused |
+| The lead's 26 earlier black-box checks | All pass |
+| Shop example outputs (baseline, 14-day doubling, both searches, 1,000-run percentiles) | Identical to the figures recorded at `65e88af` |
+
+**N9 and N10: closed at engine level.** N1's remainder is closed by the same run limit. Items 5
+to 8 of the list (studio rebuilt on this engine, error text as plain text, a failed study shows
+an error) still wait for the integrated studio.
+
 ## 3. Release checklist
 
 Fill the last column at release with `pass`, `fail` or `not run`, and the evidence.

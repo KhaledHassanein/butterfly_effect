@@ -89,7 +89,7 @@ the app** until acceptance rows G4 and G5 marked "needs integration" are run in 
 
 | Decision | Effect on this pack |
 |---|---|
-| Core owner fixes the two missing limits (N9, N10) before pull request 5 merges | To be re-verified when published (`RELEASE_SECURITY_PRIVACY_CHECKLIST.md` section 2c) |
+| Core owner fixes the two missing limits (N9, N10) before pull request 5 merges | **Published (`b04c50a`) and re-verified by the lead at engine level:** 418 tests in 25 files, both gaps closed, shop outputs unchanged (`RELEASE_SECURITY_PRIVACY_CHECKLIST.md` section 2d). Pull request 5 now points at this commit |
 | Frontend owner corrects the shop model: research fixture kept, a revised demonstration objective charges the three fees once | **Every shop figure and ranking in this folder is provisional** (notices at the top of the script, the Devpost draft and the claims register) |
 | All figures and rankings recomputed before recording | One final update of methodology, claims register, Devpost draft and script, from published evidence only |
 | The nominal-versus-uncertainty difference is investigated, no invented explanation | The public text states the observation and "why has not been examined" |

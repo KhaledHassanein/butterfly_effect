@@ -1,0 +1,25 @@
+// Re-verification of N9/N10 on the engine's security checkpoint (public API only).
+import { readFileSync } from "node:fs";
+import * as core from "/tmp/claude-0/s/495546487538/scratchpad/core/src/core/index.ts";
+const A = JSON.parse(readFileSync("/tmp/claude-0/s/495546487538/scratchpad/core/tests/core/fixtures/bm-a.json", "utf8"));
+const out: string[] = []; let fail = 0;
+const chk = (id: string, ok: boolean, note = "") => { if (!ok) fail++; out.push(`${ok ? "PASS" : "FAIL"} ${id} ${note}`); };
+const safe = (f: () => any) => { try { return f(); } catch (e) { return { threw: String(e).slice(0, 100) }; } };
+const src = A.variables[0].source; const o0 = A.objectives[0];
+for (const n of [32, 33, 2000]) { const m = structuredClone(A); m.objectives = Array.from({ length: n }, (_, k) => ({ ...o0, id: "o" + k })); const r = safe(() => core.validateModel(m));
+  chk(`${n} objectives ${n <= 32 ? "accepted" : "refused with a coded error"}`, !r.threw && (n <= 32 ? r.ok === true : r.ok === false), JSON.stringify(r.threw ?? r.error ?? "ok").slice(0, 160)); }
+for (const n of [32, 33, 5000]) { const m = structuredClone(A); m.constraints = Array.from({ length: n }, () => ({ kind: "budget", maxCents: 80000 })); const r = safe(() => core.validateModel(m));
+  chk(`${n} constraints ${n <= 32 ? "accepted" : "refused with a coded error"}`, !r.threw && (n <= 32 ? r.ok === true : r.ok === false), JSON.stringify(r.threw ?? r.error ?? "ok").slice(0, 160)); }
+// parameter-only model: 200 parameters, horizon 1000, 1000 runs
+const P = { schemaVersion: "1.0", id: "p", name: "p", timeStep: A.timeStep, horizon: 1000, variables: Array.from({ length: 200 }, (_, k) => ({ id: "p" + k, type: "parameter", label: "p", unit: "u", source: src, bounds: { min: 0, max: 10 }, distribution: { kind: "uniform", min: 0, max: 10 } })), interventions: [], objectives: [{ id: "o", variable: "p0", aggregate: "final", direction: "maximize" }], constraints: [] };
+const pv = safe(() => core.validateModel(P));
+if (!pv.ok) chk("parameter-only model validates", false, JSON.stringify(pv).slice(0, 300)); else { const t = Date.now(); const r = safe(() => core.runMonteCarlo(pv.value, { seed: 1, runs: 1000 } as any)); const ms = Date.now() - t;
+  chk("parameter-only 200 x 1000 ticks x 1000 runs refused before running", r.ok === false && ms < 500, `${ms} ms ${JSON.stringify(r.error ?? r.threw ?? "ACCEPTED").slice(0, 260)}`);
+  const t2 = Date.now(); const r2 = safe(() => core.runMonteCarlo(pv.value, { seed: 1, runs: 100 } as any)); chk("same model at 100 runs: outcome and time recorded", true, `ok=${r2.ok} ${Date.now() - t2} ms ${JSON.stringify(r2.error ?? "").slice(0, 160)}`); }
+// many scenarios x runs on a tiny model
+const T = structuredClone(A); const tv = core.validateModel(T) as any; const ids = T.interventions.map((i: any) => i.id);
+const scen = (n: number) => Array.from({ length: n }, (_, k) => ({ id: "s" + k, selection: [ids[k % ids.length]] }));
+for (const [n, runs] of [[1024, 1000], [199, 1000], [1024, 100]] as const) { const t = Date.now(); const r = safe(() => core.runMonteCarlo(tv.value, { seed: 1, runs, scenarios: scen(n) } as any)); const ms = Date.now() - t;
+  out.push(`INFO ${n} scenarios x ${runs} runs: ok=${r.ok} ${ms} ms ${JSON.stringify(r.error ?? "").slice(0, 200)}`); if (n * runs > 200000 && r.ok !== false) fail++; }
+chk("33 explicit metrics refused", (safe(() => core.runMonteCarlo(tv.value, { seed: 1, runs: 100, metrics: Array.from({ length: 33 }, () => ({ variable: "backlog", aggregate: "sum" })) } as any)) as any).ok === false);
+console.log(out.join("\n")); console.log(`\nfailed: ${fail}`);
