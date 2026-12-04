@@ -5,7 +5,7 @@ figure read from Kiro itself. Nothing is entered in advance and nothing is estim
 
 | Date/time (Cairo) | Milestone | What Kiro produced (files) | Credits used | Evidence (commit, test output) |
 |---|---|---|---|---|
-| _no Kiro sessions recorded yet_ | | | | |
+| 4 Dec 2026 | K1 | Requirements-First specification and steering | TBD (to be recorded from Kiro interface after session) | TBD (commit SHA after verification) |
 
 ## Work on Kiro-owned paths done by another agent
 
