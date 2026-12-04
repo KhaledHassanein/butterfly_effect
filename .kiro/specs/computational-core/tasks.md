@@ -22,14 +22,14 @@ under `tests/core/`; integer benchmarks use exact equality and float identities 
 
 ## Phase 1: Deterministic engine (accept on its own)
 
-- [ ] 1. Error registry, limits, types and schema validation
-  - [ ] 1.1 Create `src/core/errors.ts`: the single registry of `E_*`/`W_*` codes (design §6),
+- [x] 1. Error registry, limits, types and schema validation
+  - [x] 1.1 Create `src/core/errors.ts`: the single registry of `E_*`/`W_*` codes (design §6),
     `CoreError`, `Diagnostic`, `Result<T>` with `ok`/`err` helpers, and the private `CoreFailure`.
     No prose messages.
-  - [ ] 1.2 Create `src/core/limits.ts` with named constants (MS §9, candidates 4096 per F29) and
+  - [x] 1.2 Create `src/core/limits.ts` with named constants (MS §9, candidates 4096 per F29) and
     `src/core/types.ts` transcribing MS §11 exactly (`op`, `expr`, `kind`, `costCents`, `start`,
     `duration`, `clamp(lo, x, hi)`, `time`).
-  - [ ] 1.3 Create `src/core/schema.ts`: Zod structural schema mapped to `E_SCHEMA` with a JSON
+  - [x] 1.3 Create `src/core/schema.ts`: Zod structural schema mapped to `E_SCHEMA` with a JSON
     path; then semantic checks: `E_SCHEMA_VERSION`, `E_DUPLICATE_ID`, `E_INVALID_ID`,
     `E_UNKNOWN_REF`, `E_PREV_NOT_STATE`, `E_INVALID_BOUNDS`, `E_INVALID_DISTRIBUTION` (F17),
     `E_NON_FINITE_INPUT`, `E_PARAM_OUT_OF_BOUNDS`, `E_LIMIT_EXCEEDED`, `E_INTERVENTION_TARGET`
@@ -39,40 +39,40 @@ under `tests/core/`; integer benchmarks use exact equality and float identities 
     `parseModel` (1 MB check before `JSON.parse`). A model containing a `resample` field is
     rejected with `E_SCHEMA` (not in the P0 schema; per-tick sampling is P1). `ValidatedModel.fingerprint`
     is populated once task 7 lands; tests for tasks 1 to 6 do not assert it. Never mutate the input.
-  - [ ] 1.4 Tests `tests/core/errors.test.ts`, `tests/core/schema.test.ts`: benchmark A JSON (MS
+  - [x] 1.4 Tests `tests/core/errors.test.ts`, `tests/core/schema.test.ts`: benchmark A JSON (MS
     §11.1) validates; one rejecting fixture per load code; MS AC5.5 (`costCents` 12.5 and −1);
     duplicate ids; horizon 0 and 1001; 201 variables rejected fast; two same-target overlapping
     interventions accepted; registry completeness.
   - _Requirements: R1, R11, R12_
 
-- [ ] 2. Safe expression evaluator
-  - [ ] 2.1 Create `src/core/expr.ts`: AST walk (references with kind, node count, depth ≤ 32) and
+- [x] 2. Safe expression evaluator
+  - [x] 2.1 Create `src/core/expr.ts`: AST walk (references with kind, node count, depth ≤ 32) and
     the evaluator: lazy `if`, exact comparisons returning 1/0, left-to-right n-ary ops,
     `E_DIV_ZERO` on ±0, `E_CLAMP_RANGE`, `E_NON_FINITE` after every node, `W_LARGE_MAGNITUDE`
     once per variable. No `eval`, no `Function`, no string syntax.
-  - [ ] 2.2 Tests `tests/core/expr.test.ts`: MS AC5.1 to AC5.3; `clamp(0, 15, 10)` = 10;
+  - [x] 2.2 Tests `tests/core/expr.test.ts`: MS AC5.1 to AC5.3; `clamp(0, 15, 10)` = 10;
     `min(5, 3)` = 3; `0.1 + 0.2` is not `eq` 0.3; `time` returns the tick.
   - _Requirements: R2, R11_
 
-- [ ] 3. Evaluation order and cycle detection
-  - [ ] 3.1 Create `src/core/order.ts`: current edges only; Kahn with a ready set ordered by id
+- [x] 3. Evaluation order and cycle detection
+  - [x] 3.1 Create `src/core/order.ts`: current edges only; Kahn with a ready set ordered by id
     using code-unit comparison; `E_CYCLE` naming the cycle per MS §2.2 `findCycle`. Wire into
     `schema.ts` so `ValidatedModel.order` is set.
-  - [ ] 3.2 Tests `tests/core/order.test.ts`: chain a → b → c ordered; **CY** rejected with
+  - [x] 3.2 Tests `tests/core/order.test.ts`: chain a → b → c ordered; **CY** rejected with
     `E_CYCLE` and the named cycle; the same loop through `prev` on a state accepted; property
     MS P3 (topological validity) and P4 (cycle rejection); declaration order does not change
     `order`.
   - _Requirements: R3, R1_ · Benchmarks: CY
 
-- [ ] 4. Deterministic simulation
-  - [ ] 4.1 Create `src/core/simulate.ts` (tick loop, F2, MS §1.1; base values from
+- [x] 4. Deterministic simulation
+  - [x] 4.1 Create `src/core/simulate.ts` (tick loop, F2, MS §1.1; base values from
     `parameterValues` or nominal per F18; `W_BOUND_VIOLATION` without clamping; diagnostics sorted
     by tick, variable, code; the result type includes `modelFingerprint`, populated once task 7
     lands, and tests for tasks 4 to 6 do not assert it) and `src/core/metrics.ts` (`final`, `sum`, `max`, `mean`, left to
     right).
-  - [ ] 4.2 Fixtures in `tests/core/fixtures/` for A, B (MS §11.2), C, CB, D (MS §6.2 to §6.4),
+  - [x] 4.2 Fixtures in `tests/core/fixtures/` for A, B (MS §11.2), C, CB, D (MS §6.2 to §6.4),
     each with the hand arithmetic in comments.
-  - [ ] 4.3 Tests `tests/core/simulate.test.ts`, `tests/core/metrics.test.ts`:
+  - [x] 4.3 Tests `tests/core/simulate.test.ts`, `tests/core/metrics.test.ts`:
     **A1** backlog 4, 8, 12 / served 6, 6, 6 / load 10, 14, 18; **A2** 0, 0, 0; **A4**
     conservation 30 = 18 + 12; **A5** backlog-time 24; **A6** drain 8, 4, 0; **B** backlog 4, 8,
     8, 4, 0 and replicas 3, 5, 7 (overshoot); **C** failed 2, 6, 14, 30; **CB** period-2
@@ -82,30 +82,30 @@ under `tests/core/`; integer benchmarks use exact equality and float identities 
     non-interference (MS P11).
   - _Requirements: R3, R5, R2_ · Benchmarks: A1, A2, A4, A5, A6, B, C, CB, D
 
-- [ ] 5. Interventions and baseline versus intervention comparison
-  - [ ] 5.1 Create `src/core/interventions.ts` (window `start ≤ t ≤ min(H, start + duration − 1)`,
+- [x] 5. Interventions and baseline versus intervention comparison
+  - [x] 5.1 Create `src/core/interventions.ts` (window `start ≤ t ≤ min(H, start + duration − 1)`,
     defaults start 1 and duration to horizon; `checkSelection` with `E_UNKNOWN_INTERVENTION` and
     `E_INTERVENTION_CONFLICT` for overlapping windows on one parameter in the selection, F13) and
     `src/core/compare.ts` (`compareScenarios`: baseline, scenario, delta, objective aggregates).
     Cost never enters any variable (F12).
-  - [ ] 5.2 Tests `tests/core/interventions.test.ts`, `tests/core/compare.test.ts`: **A3**
+  - [x] 5.2 Tests `tests/core/interventions.test.ts`, `tests/core/compare.test.ts`: **A3**
     (capacity 10 at tick 2 only → 4, 4, 8) and the full MS §8.2 table; disjoint windows on one
     parameter accepted, overlapping selection rejected; duration beyond the horizon truncated;
     properties: identity intervention (VB §5.4, MS P8), window locality (MS P9).
   - _Requirements: R4, R7_ · Benchmarks: A3
 
-- [ ] 6. Dependency graph derivation
-  - [ ] 6.1 Create `src/core/graph.ts`: nodes and `current`/`previous` edges straight from the AST,
+- [x] 6. Dependency graph derivation
+  - [x] 6.1 Create `src/core/graph.ts`: nodes and `current`/`previous` edges straight from the AST,
     deduplicated and sorted; no layout, no hard-coded edges.
-  - [ ] 6.2 Tests `tests/core/graph.test.ts`: hand-annotated edge set for A and B (zero false
+  - [x] 6.2 Tests `tests/core/graph.test.ts`: hand-annotated edge set for A and B (zero false
     positives or negatives); property MS P12 (graph fidelity).
   - _Requirements: R6_ · Benchmarks: A1 (model), B (model)
 
-- [ ] 7. Fingerprint
-  - [ ] 7.1 Create `src/core/canonical-json.ts` (RFC 8785), `src/core/sha256.ts` (synchronous,
+- [x] 7. Fingerprint
+  - [x] 7.1 Create `src/core/canonical-json.ts` (RFC 8785), `src/core/sha256.ts` (synchronous,
     pure TypeScript) and `src/core/fingerprint.ts` (`"sha256:" + hex`, variables and interventions
     sorted by id, labels included, F10). Wire into `validateModel`.
-  - [ ] 7.2 Tests `tests/core/canonical-json.test.ts`, `tests/core/sha256.test.ts`,
+  - [x] 7.2 Tests `tests/core/canonical-json.test.ts`, `tests/core/sha256.test.ts`,
     `tests/core/fingerprint.test.ts`: FIPS 180-4 examples; property `sha256.ts` equals `node:crypto`
     on random bytes; key order and array order do not change the fingerprint; a label edit and a
     literal edit do (MS AC7.2, AC7.3, P13); an explicit `start: 1` and an omitted `start` give different
@@ -113,7 +113,7 @@ under `tests/core/`; integer benchmarks use exact equality and float identities 
     computed with `node:crypto`, as a literal (MS AC7.4; F §7.3).
   - _Requirements: R5_
 
-- [ ] CP1. Checkpoint: deterministic engine
+- [x] CP1. Checkpoint: deterministic engine
   - Export the Phase 1 API from `src/core/index.ts`; add `tests/core/hygiene.test.ts` (no `eval`,
     `Function`, `Math.random`, `Date`, `performance`, `crypto`, `node:` or domain vocabulary
     under `src/core`).

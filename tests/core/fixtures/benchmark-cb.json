@@ -1,0 +1,101 @@
+{
+  "schemaVersion": "1.0",
+  "id": "circuit_breaker",
+  "name": "Circuit breaker (threshold)",
+  "timeStep": { "value": 1, "unit": "tick" },
+  "horizon": 4,
+  "variables": [
+    {
+      "id": "demand",
+      "type": "parameter",
+      "label": "Base demand",
+      "unit": "requests/tick",
+      "source": { "kind": "assumption", "note": "Synthetic" },
+      "distribution": { "kind": "fixed", "value": 10 }
+    },
+    {
+      "id": "capacity",
+      "type": "parameter",
+      "label": "Service capacity",
+      "unit": "requests/tick",
+      "source": { "kind": "assumption", "note": "Synthetic" },
+      "distribution": { "kind": "fixed", "value": 8 }
+    },
+    {
+      "id": "retry_factor",
+      "type": "parameter",
+      "label": "Retry multiplier",
+      "unit": "retries/fail",
+      "source": { "kind": "assumption", "note": "Synthetic" },
+      "distribution": { "kind": "fixed", "value": 2 }
+    },
+    {
+      "id": "failed",
+      "type": "state",
+      "label": "Failed requests",
+      "unit": "requests",
+      "initial": 0,
+      "source": { "kind": "assumption", "note": "" },
+      "expr": {
+        "op": "sub",
+        "args": [{ "op": "ref", "id": "offered" }, { "op": "ref", "id": "served" }]
+      }
+    },
+    {
+      "id": "open",
+      "type": "derived",
+      "label": "Circuit breaker open",
+      "unit": "boolean",
+      "source": { "kind": "assumption", "note": "Opens when last failed > 5" },
+      "expr": {
+        "op": "gt",
+        "args": [{ "op": "prev", "id": "failed" }, { "op": "lit", "value": 5 }]
+      }
+    },
+    {
+      "id": "offered",
+      "type": "derived",
+      "label": "Total offered load",
+      "unit": "requests/tick",
+      "source": { "kind": "assumption", "note": "" },
+      "expr": {
+        "op": "if",
+        "args": [
+          { "op": "ref", "id": "open" },
+          { "op": "ref", "id": "demand" },
+          {
+            "op": "add",
+            "args": [
+              { "op": "ref", "id": "demand" },
+              {
+                "op": "mul",
+                "args": [{ "op": "lit", "value": 2 }, { "op": "prev", "id": "failed" }]
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "served",
+      "type": "derived",
+      "label": "Served requests",
+      "unit": "requests/tick",
+      "source": { "kind": "assumption", "note": "" },
+      "expr": {
+        "op": "min",
+        "args": [{ "op": "ref", "id": "offered" }, { "op": "ref", "id": "capacity" }]
+      }
+    }
+  ],
+  "interventions": [],
+  "objectives": [
+    {
+      "id": "min_failed",
+      "variable": "failed",
+      "aggregate": "final",
+      "direction": "minimize"
+    }
+  ],
+  "constraints": []
+}

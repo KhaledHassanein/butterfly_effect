@@ -1,0 +1,59 @@
+{
+  "schemaVersion": "1.0",
+  "id": "goal_autoscaler",
+  "name": "Goal-seeking autoscaler (balancing loop)",
+  "timeStep": { "value": 1, "unit": "tick" },
+  "horizon": 4,
+  "variables": [
+    {
+      "id": "target",
+      "type": "parameter",
+      "label": "Target replicas",
+      "unit": "replicas",
+      "source": { "kind": "assumption", "note": "Synthetic" },
+      "distribution": { "kind": "fixed", "value": 10 }
+    },
+    {
+      "id": "gain",
+      "type": "parameter",
+      "label": "Adjustment gain",
+      "unit": "",
+      "source": { "kind": "assumption", "note": "Synthetic" },
+      "distribution": { "kind": "fixed", "value": 0.5 }
+    },
+    {
+      "id": "replicas",
+      "type": "state",
+      "label": "Current replicas",
+      "unit": "replicas",
+      "initial": 2,
+      "source": { "kind": "assumption", "note": "" },
+      "expr": {
+        "op": "add",
+        "args": [
+          { "op": "prev", "id": "replicas" },
+          {
+            "op": "mul",
+            "args": [
+              { "op": "ref", "id": "gain" },
+              {
+                "op": "sub",
+                "args": [{ "op": "ref", "id": "target" }, { "op": "prev", "id": "replicas" }]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "interventions": [],
+  "objectives": [
+    {
+      "id": "final_replicas",
+      "variable": "replicas",
+      "aggregate": "final",
+      "direction": "maximize"
+    }
+  ],
+  "constraints": []
+}
