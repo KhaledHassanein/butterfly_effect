@@ -165,7 +165,7 @@ Scene 4 "It describes the model, not the future"; the no-mechanism rule in scene
 check, stop"; the three-level evidence table; the Devpost lines on Kiro hooks and on Claude Code
 inside the Kiro IDE; methodology limitations 8 to 16.
 
-## Focused re-read, 4 Dec 2026, about 13:50 UTC (director's request)
+## Focused re-read, 4 Dec 2026, about 13:40 UTC (director's request)
 
 Same AI-simulated reviewer role, read-only, asked only whether every earlier critical and major
 finding is resolved in the current text. It re-ran no figure and did not open

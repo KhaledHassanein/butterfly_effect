@@ -108,7 +108,7 @@ progress (it must be reviewed once pushed); dependencies and the built `dist`.
 
 ## 2c. Release classification of every open finding
 
-Added 4 Dec 2026, about 13:50 UTC. Security reviewer role (AI-simulated, read-only), written up by
+Added 4 Dec 2026, about 13:40 UTC. Security reviewer role (AI-simulated, read-only), written up by
 the lead. Who is exposed: a visitor who loads a hostile model file or saved study into their own
 tab. Worst outcome found: a frozen or crashed tab. No server, no account, no data to steal.
 

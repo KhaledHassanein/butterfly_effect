@@ -1,7 +1,7 @@
 # Deployment strategy (draft)
 
 **What this is:** the plan for putting the static React/Vite build on a public URL for judging.
-**Status:** 4 Dec 2026, about 13:50 UTC. **GitHub Pages is approved by the director as the primary
+**Status:** 4 Dec 2026, about 13:40 UTC. **GitHub Pages is approved by the director as the primary
 host. Nothing has been deployed; deployment still needs the director's explicit go-ahead**
 (`CLAUDE.md` hard rule 7). No workflow file has been added by this branch. Section 9 is the final
 configuration guidance.

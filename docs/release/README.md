@@ -101,7 +101,7 @@ New file: `AI_ASSISTED_DISCLOSURE.md` (seven categories; what the director state
 repository shows, what is in the release). Red-team focused re-read and the release
 classification of security findings are recorded in `RED_TEAM_REVIEW.md` and section 2c.
 
-## Remaining release blockers (4 Dec 2026, about 14:00 UTC)
+## Remaining release blockers (4 Dec 2026, about 13:40 UTC)
 
 1. **Not on `main`:** the engine (pull request 5, plus the two limit fixes), the studio, the
    integration of Monte Carlo and the search, the corrected shop model.
