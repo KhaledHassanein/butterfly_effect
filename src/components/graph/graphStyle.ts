@@ -12,8 +12,8 @@ import type { StylesheetJson } from 'cytoscape'
 import type { ChartTheme } from '../charts/chartTheme.ts'
 
 const NODE_SIZE_PX = 30
-const FONT_SIZE_PX = 12
-const LABEL_MAX_WIDTH_PX = 120
+const FONT_SIZE_PX = 15
+const LABEL_MAX_WIDTH_PX = 124
 const LABEL_GAP_PX = 6
 const EDGE_WIDTH_PX = 2
 const ARROW_SCALE = 1.2
@@ -38,7 +38,8 @@ export function buildGraphStyle(theme: ChartTheme): StylesheetJson {
         width: NODE_SIZE_PX,
         height: NODE_SIZE_PX,
         color: theme.text,
-        'font-family': theme.fontFamily,
+        // Cytoscape rejects single-quoted family names, so the token's quotes are normalised.
+        'font-family': theme.fontFamily.replaceAll("'", '"'),
         'font-size': FONT_SIZE_PX,
         'text-valign': 'bottom',
         'text-halign': 'center',

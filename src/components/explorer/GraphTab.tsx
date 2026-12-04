@@ -7,14 +7,18 @@
  * variable is shared with the inspector so both views stay in step. An arrow means "the
  * equation of the variable it points to refers to the variable it leaves", not cause.
  */
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import type { VariableType } from '../../app/engine/contract.ts'
 import { useStudio } from '../../app/state/studioContext.ts'
 import { findExample } from '../../examples/index.ts'
 import { t } from '../../app/strings.ts'
-import { DependencyGraphView } from '../graph/DependencyGraphView.tsx'
 import { GraphAdjacencyList } from '../graph/GraphAdjacencyList.tsx'
 import { Toggle, UnavailableState } from '../ui/index.ts'
+
+// The graph library (Cytoscape) is large, so it is fetched only when this tab is opened.
+const DependencyGraphView = lazy(() =>
+  import('../graph/DependencyGraphView.tsx').then((module) => ({ default: module.DependencyGraphView })),
+)
 
 const TYPES: readonly VariableType[] = ['parameter', 'state', 'derived']
 
@@ -57,12 +61,14 @@ export function GraphTab() {
         ))}
       </div>
       <p className="explorer-muted">{t('explorer.graph.explain')}</p>
-      <DependencyGraphView
-        graph={state.graph}
-        hiddenTypes={hidden}
-        selectedId={state.inspectedVariableId}
-        onSelect={actions.inspectVariable}
-      />
+      <Suspense fallback={<p className="explorer-muted" role="status">{t('common.loading')}</p>}>
+        <DependencyGraphView
+          graph={state.graph}
+          hiddenTypes={hidden}
+          selectedId={state.inspectedVariableId}
+          onSelect={actions.inspectVariable}
+        />
+      </Suspense>
       <GraphAdjacencyList
         graph={state.graph}
         hiddenTypes={hidden}

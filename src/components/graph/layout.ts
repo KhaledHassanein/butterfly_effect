@@ -12,9 +12,9 @@
 import type { DependencyGraph, GraphEdge, GraphNode, Id, VariableType } from '../../app/engine/contract.ts'
 
 /** Horizontal distance between layers, in graph pixels. */
-export const LAYER_GAP_PX = 190
+export const LAYER_GAP_PX = 136
 /** Vertical distance between nodes within a layer, in graph pixels. */
-export const NODE_GAP_PX = 84
+export const NODE_GAP_PX = 96
 
 export interface NodePosition {
   readonly x: number

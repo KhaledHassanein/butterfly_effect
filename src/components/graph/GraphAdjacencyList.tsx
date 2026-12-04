@@ -28,10 +28,12 @@ export interface GraphAdjacencyListProps {
  */
 export function GraphAdjacencyList({ graph, hiddenTypes, selectedId, onSelect }: GraphAdjacencyListProps) {
   const visible = useMemo(() => visibleGraph(graph, hiddenTypes), [graph, hiddenTypes])
-  const reads = useMemo(() => readsByNode(visible), [visible])
+  // Reads come from the whole graph: a hidden input is still named, so the text
+  // never says a variable "reads nothing" when it reads a hidden parameter.
+  const reads = useMemo(() => readsByNode(graph), [graph])
   if (visible.nodes.length === 0) return null
 
-  const labels = new Map(visible.nodes.map((node) => [node.id, node.label]))
+  const labels = new Map(graph.nodes.map((node) => [node.id, node.label]))
   const names = (ids: readonly Id[]) => ids.map((id) => labels.get(id) ?? id).join(', ')
 
   return (

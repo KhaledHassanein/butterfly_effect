@@ -37,7 +37,6 @@ const FIT_PADDING_PX = 36
 const ZOOM_STEP = 1.25
 const MIN_ZOOM = 0.2
 const MAX_ZOOM = 3
-const WHEEL_SENSITIVITY = 0.25
 
 function hiddenKey(type: VariableType, count: number): StringKey {
   return `graph.hidden.${type}.${count === 1 ? 'one' : 'other'}`
@@ -89,7 +88,6 @@ export function DependencyGraphView({ graph, hiddenTypes, selectedId, onSelect, 
       style: buildGraphStyle(readChartTheme()),
       minZoom: MIN_ZOOM,
       maxZoom: MAX_ZOOM,
-      wheelSensitivity: WHEEL_SENSITIVITY,
       autoungrabify: true,
       boxSelectionEnabled: false,
     })

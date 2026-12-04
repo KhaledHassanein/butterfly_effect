@@ -1,40 +1,19 @@
 /**
- * EChart: a thin React wrapper around Apache ECharts.
+ * EChart: the chart component every chart in the studio renders through.
  *
- * What: creates a chart on a div, keeps it sized with a ResizeObserver, applies the
- * option it is given, and disposes it on unmount. Only the ECharts pieces the app
- * uses are registered, which keeps the bundle small.
+ * What: a small shell that loads the real drawing code (EChartCanvas, which
+ * carries the Apache ECharts library) only when a chart is first shown, and
+ * holds the chart's space with a "loading" placeholder until then.
  *
- * Why: every chart in the studio shares the same lifecycle and accessibility rules
- * (SVG output, ECharts aria text, no animation when the user prefers reduced motion).
- * The wrapper draws whatever option it is handed and never touches model numbers.
+ * Why: ECharts is the largest dependency in the app. Loading it on demand
+ * keeps the landing page and the first studio screens fast. This file imports
+ * only types from ECharts, so the library stays out of the main bundle. The
+ * placeholder shows no data: nothing is drawn until the real chart is ready.
  */
-import { BarChart, CustomChart, LineChart, ScatterChart } from 'echarts/charts'
-import {
-  AriaComponent,
-  GridComponent,
-  LegendComponent,
-  MarkLineComponent,
-  TooltipComponent,
-} from 'echarts/components'
-import * as echarts from 'echarts/core'
 import type { EChartsCoreOption } from 'echarts/core'
-import { SVGRenderer } from 'echarts/renderers'
-import { useEffect, useMemo, useRef } from 'react'
+import { lazy, Suspense } from 'react'
+import { t } from '../../app/strings.ts'
 import './charts.css'
-
-echarts.use([
-  LineChart,
-  BarChart,
-  ScatterChart,
-  CustomChart,
-  GridComponent,
-  TooltipComponent,
-  LegendComponent,
-  MarkLineComponent,
-  AriaComponent,
-  SVGRenderer,
-])
 
 /** Default chart height in pixels when the caller gives none. */
 export const DEFAULT_CHART_HEIGHT = 340
@@ -62,66 +41,24 @@ export interface EChartProps {
   readonly describedBy?: string
 }
 
-function prefersReducedMotion(): boolean {
-  return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
-}
+const EChartCanvas = lazy(() => import('./EChartCanvas.tsx').then((module) => ({ default: module.EChartCanvas })))
 
 /**
- * Render an ECharts option.
+ * Render an ECharts option, loading the chart library on first use.
  * @param props option and accessibility text; see {@link EChartProps}
- * @returns a sized div holding the chart (renders nothing visible until the option is applied)
+ * @returns the chart, or a same-sized placeholder while the library loads
  */
-export function EChart({ option, ariaLabel, height = DEFAULT_CHART_HEIGHT, onEvents, describedBy }: EChartProps) {
-  const hostRef = useRef<HTMLDivElement>(null)
-  const chartRef = useRef<ReturnType<typeof echarts.init> | null>(null)
-
-  const finalOption = useMemo<EChartsCoreOption>(
-    () => ({
-      ...option,
-      animation: !prefersReducedMotion(),
-      aria: { enabled: true, decal: { show: false }, label: { description: ariaLabel } },
-    }),
-    [option, ariaLabel],
-  )
-
-  useEffect(() => {
-    const host = hostRef.current
-    if (host === null) return undefined
-    const chart = echarts.init(host, undefined, { renderer: 'svg' })
-    chartRef.current = chart
-    const observer = new ResizeObserver(() => chart.resize())
-    observer.observe(host)
-    return () => {
-      observer.disconnect()
-      chart.dispose()
-      chartRef.current = null
-    }
-  }, [])
-
-  useEffect(() => {
-    chartRef.current?.setOption(finalOption, { notMerge: true })
-  }, [finalOption])
-
-  useEffect(() => {
-    const chart = chartRef.current
-    if (chart === null || onEvents === undefined) return undefined
-    const entries = Object.entries(onEvents).map(
-      ([name, handler]) => [name, (...args: unknown[]) => handler(args[0] as ChartEventParams)] as const,
-    )
-    for (const [name, listener] of entries) chart.on(name, listener)
-    return () => {
-      for (const [name, listener] of entries) chart.off(name, listener)
-    }
-  }, [onEvents])
-
+export function EChart(props: EChartProps) {
+  const height = props.height ?? DEFAULT_CHART_HEIGHT
   return (
-    <div
-      ref={hostRef}
-      className="chart-host"
-      role="img"
-      aria-label={ariaLabel}
-      aria-describedby={describedBy}
-      style={{ blockSize: height }}
-    />
+    <Suspense
+      fallback={
+        <div className="chart-host chart-host--loading" role="status" style={{ blockSize: height }}>
+          {t('common.loading')}
+        </div>
+      }
+    >
+      <EChartCanvas {...props} height={height} />
+    </Suspense>
   )
 }
