@@ -1,35 +1,136 @@
 /*
- * Design tokens: the single source of colours, spacing and type sizes.
- * Palette is the "haunted observatory" from BUILD_HANDOFF.md section 6.
- * Components use these variables only; no inline colours or magic numbers.
+ * Design tokens: the single source of colours, spacing, type, radii, shadows,
+ * layering and chart colours. This is the ONLY file allowed to contain colour
+ * literals; every other stylesheet uses these variables.
+ *
+ * Identity: "Haunted Observatory" (BUILD_HANDOFF.md section 6), a quantitative
+ * research tool at night. Colour meaning is strict and never decorative:
+ *   violet = the model, the baseline, neutral accent
+ *   amber  = interventions and the user's decision
+ *   mint   = improvement
+ *   rose   = failure, risk, errors
+ * Contrast ratios for every text/background pair are in docs/product/UX_WORKFLOW.md.
  */
 :root {
+  /* ---- Palette (fixed by the brief) ---- */
   --color-abyss: #0a0814; /* page background */
   --color-panel: #19132b; /* cards and panels */
-  --color-violet: #a78bfa; /* spectral accent, links, graph */
-  --color-amber: #f9b36c; /* interventions */
-  --color-recovery: #65f5ca; /* improvements */
-  --color-risk: #fb7185; /* failure states */
+  --color-violet: #a78bfa; /* spectral accent: model, baseline, links */
+  --color-amber: #f9b36c; /* interventions and the user's decision */
+  --color-recovery: #65f5ca; /* improvement */
+  --color-risk: #fb7185; /* failure, risk, errors */
   --color-text: #ede9fe; /* body text */
-  --color-text-muted: #b8b0d6;
 
+  /* ---- Text tones ---- */
+  --color-text-muted: #b8b0d6; /* secondary text */
+  --color-text-subtle: #a299c6; /* captions, hints; still AA on panels */
+  --color-on-accent: var(--color-abyss); /* text on solid accent fills */
+
+  /* ---- Surface elevations ---- */
+  --color-panel-raised: #221a3b; /* popovers, selected rows, raised cards */
+  --color-panel-sunken: #120e22; /* wells, inputs, table bodies */
+  --color-hairline: color-mix(in srgb, var(--color-violet) 22%, transparent);
+  --color-hairline-strong: color-mix(in srgb, var(--color-violet) 45%, transparent);
+  /* Borders of interactive controls: at least 3:1 against panels (WCAG 1.4.11). */
+  --color-control-border: color-mix(in srgb, var(--color-violet) 65%, transparent);
+  --color-scrim: color-mix(in srgb, var(--color-abyss) 78%, transparent);
+
+  /* ---- Tinted fills for badges and callouts (accent over panel) ---- */
+  --tint-violet: color-mix(in srgb, var(--color-violet) 16%, var(--color-panel));
+  --tint-amber: color-mix(in srgb, var(--color-amber) 14%, var(--color-panel));
+  --tint-mint: color-mix(in srgb, var(--color-recovery) 12%, var(--color-panel));
+  --tint-rose: color-mix(in srgb, var(--color-risk) 14%, var(--color-panel));
+  --tint-neutral: color-mix(in srgb, var(--color-text) 8%, var(--color-panel));
+
+  /* ---- Spacing scale ---- */
+  --space-0: 0.125rem;
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 1rem;
   --space-4: 1.5rem;
   --space-5: 2.5rem;
+  --space-6: 4rem;
+  --space-7: 6rem;
+  --space-gutter: clamp(1rem, 4vw, 2rem);
 
+  /* ---- Radii ---- */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.5rem;
   --radius-panel: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-pill: 62.5rem;
 
+  /* ---- Typography (system fonts only) ---- */
   --font-body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-mono: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-base: 1rem;
+  --text-md: 1.125rem;
   --text-lg: 1.25rem;
-  --text-display: clamp(2rem, 6vw, 3.5rem);
+  --text-xl: 1.5rem;
+  --text-2xl: 2rem;
+  --text-display: clamp(2.25rem, 7vw, 4rem);
+  --leading-tight: 1.2;
+  --leading-body: 1.55;
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --tracking-caps: 0.08em;
 
+  /* ---- Shadows and glows ---- */
+  --shadow-panel: 0 0.0625rem 0 color-mix(in srgb, var(--color-text) 5%, transparent) inset,
+    0 0.75rem 2rem color-mix(in srgb, var(--color-abyss) 55%, transparent);
+  --shadow-raised: 0 1rem 2.5rem color-mix(in srgb, var(--color-abyss) 70%, transparent);
+  --glow-violet: 0 0 2rem color-mix(in srgb, var(--color-violet) 35%, transparent);
+  --glow-amber: 0 0 1.5rem color-mix(in srgb, var(--color-amber) 30%, transparent);
+
+  /* ---- Layering ---- */
+  --z-base: 0;
+  --z-raised: 1;
+  --z-sticky: 10;
+  --z-nav: 20;
+  --z-overlay: 30;
+  --z-skip: 100;
+
+  /* ---- Layout constants ---- */
+  --header-height: 3.5rem;
+  --nav-width: 17rem;
+  --content-max: 76rem;
+  --prose-max: 44rem;
+  --target-min: 2.75rem; /* 44px minimum touch target */
+
+  /*
+   * Breakpoints, documented as constants. CSS cannot read custom properties inside
+   * @media conditions, so the rules use these literal values:
+   *   --bp-md = 48rem (768px): the stage navigation moves from a bottom bar to a left rail
+   *   --bp-lg = 80rem (1280px): wider content gutters and a three-column stat grid
+   * The layout must work from 360px upwards.
+   */
+  --bp-md: 48rem;
+  --bp-lg: 80rem;
+
+  /* ---- Focus ring ---- */
+  --focus-ring-color: var(--color-amber);
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+
+  /* ---- Chart series (meaning follows the palette) ---- */
+  --chart-baseline: var(--color-violet);
+  --chart-scenario: var(--color-amber);
+  --chart-improve: var(--color-recovery);
+  --chart-risk: var(--color-risk);
+  --chart-band: color-mix(in srgb, var(--color-amber) 22%, transparent);
+  --chart-band-baseline: color-mix(in srgb, var(--color-violet) 20%, transparent);
+  --chart-grid: color-mix(in srgb, var(--color-text) 12%, transparent);
+  --chart-axis: var(--color-text-muted);
+
+  /* ---- Motion ---- */
   --motion-fast: 150ms;
   --motion-slow: 600ms;
+  --motion-drift: 48s; /* landing glow loop; animation is removed under reduced motion */
+  --motion-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
 /* Respect the user's reduced-motion setting everywhere. */
@@ -37,5 +138,6 @@
   :root {
     --motion-fast: 0ms;
     --motion-slow: 0ms;
+    --motion-drift: 0ms;
   }
 }

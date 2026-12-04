@@ -1,0 +1,267 @@
+/*
+ * Landing page. Cinematic but honest: the hero art is decoration only and a
+ * dark overlay guarantees text contrast (ratios in docs/product/UX_WORKFLOW.md).
+ * The only motion is a very slow drifting glow, removed under reduced motion.
+ */
+.be-landing {
+  min-block-size: 100vh;
+  min-block-size: 100dvh;
+  background: var(--color-abyss);
+}
+
+.be-landing__hero {
+  position: relative;
+  display: grid;
+  align-content: center;
+  min-block-size: min(46rem, 100dvh);
+  padding: var(--space-5) var(--space-gutter);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.be-landing__art {
+  position: absolute;
+  inset: 0;
+  z-index: -4;
+  inline-size: 100%;
+  block-size: 100%;
+  max-inline-size: none;
+  object-fit: cover;
+}
+
+/*
+ * Overlay: text sits at the inline start, where the artwork is darkest, and the
+ * overlay keeps at least 86% abyss under it. The scene shows through toward the
+ * inline end on wide screens only; on narrow screens text spans the full width,
+ * so the whole image is dimmed.
+ */
+.be-landing__overlay {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: linear-gradient(
+    to bottom,
+    color-mix(in srgb, var(--color-abyss) 82%, transparent),
+    color-mix(in srgb, var(--color-abyss) 96%, transparent)
+  );
+}
+
+@media (min-width: 64rem) {
+  .be-landing__overlay {
+    background:
+      linear-gradient(to bottom, transparent 70%, var(--color-abyss)),
+      linear-gradient(
+        to right,
+        color-mix(in srgb, var(--color-abyss) 94%, transparent) 0%,
+        color-mix(in srgb, var(--color-abyss) 86%, transparent) 42%,
+        color-mix(in srgb, var(--color-abyss) 18%, transparent) 78%
+      );
+  }
+
+  /* Right-to-left: mirror the scene and the overlay so text still sits on the dark side. */
+  [dir='rtl'] .be-landing__art,
+  [dir='rtl'] .be-landing__overlay {
+    transform: scaleX(-1);
+  }
+}
+
+.be-landing__glow {
+  position: absolute;
+  inset-block-start: -20%;
+  inset-inline-end: -10%;
+  z-index: -3;
+  inline-size: 40rem;
+  max-inline-size: 90vw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--color-violet) 50%, transparent),
+    transparent 65%
+  );
+  animation: be-drift var(--motion-drift) ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes be-drift {
+  from {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+
+  to {
+    transform: translate3d(-4rem, 3rem, 0) scale(1.15);
+  }
+}
+
+.be-landing__inner {
+  inline-size: 100%;
+  max-inline-size: var(--content-max);
+  margin-inline: auto;
+}
+
+.be-landing__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-block-end: var(--space-5);
+}
+
+.be-landing__eyebrow {
+  margin: 0 0 var(--space-2);
+  color: var(--color-amber);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+}
+
+.be-landing__title {
+  font-size: var(--text-display);
+  letter-spacing: -0.01em;
+}
+
+.be-landing__tagline {
+  margin: var(--space-2) 0 var(--space-3);
+  color: var(--color-violet);
+  font-size: var(--text-xl);
+}
+
+.be-landing__lede {
+  max-inline-size: var(--prose-max);
+  color: var(--color-text);
+  font-size: var(--text-md);
+}
+
+.be-landing__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-block: var(--space-4);
+}
+
+.be-landing__hint {
+  margin: 0 0 var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.be-landing__engine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* ---- How it works ---- */
+.be-landing__section {
+  inline-size: 100%;
+  max-inline-size: var(--content-max);
+  margin-inline: auto;
+  padding: var(--space-5) var(--space-gutter);
+}
+
+.be-landing__section-title {
+  margin-block-end: var(--space-1);
+  font-size: var(--text-xl);
+}
+
+.be-landing__section-lede {
+  color: var(--color-text-muted);
+}
+
+.be-steps {
+  display: grid;
+  gap: var(--space-3);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: be-step;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+}
+
+.be-steps__item {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-3) var(--space-3);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-panel);
+  background: var(--color-panel);
+  counter-increment: be-step;
+}
+
+.be-steps__item::before {
+  content: counter(be-step);
+  display: grid;
+  place-items: center;
+  inline-size: 1.75rem;
+  block-size: 1.75rem;
+  margin-block-end: var(--space-1);
+  border: 1px solid var(--color-violet);
+  border-radius: 50%;
+  color: var(--color-violet);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.be-steps__name {
+  font-size: var(--text-md);
+}
+
+.be-steps__subtitle {
+  margin: 0;
+  color: var(--color-violet);
+  font-size: var(--text-sm);
+}
+
+.be-steps__body {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* ---- Honesty line and footer ---- */
+.be-landing__honesty {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-amber);
+  border-radius: var(--radius-panel);
+  background: var(--tint-amber);
+}
+
+.be-landing__honesty-icon {
+  color: var(--color-amber);
+}
+
+.be-landing__honesty-title {
+  margin-block-end: var(--space-1);
+  font-size: var(--text-md);
+}
+
+.be-landing__honesty p {
+  max-inline-size: var(--prose-max);
+  margin-block-end: var(--space-2);
+}
+
+.be-landing__honesty p:last-child {
+  margin-block-end: 0;
+}
+
+.be-landing__timeline {
+  inline-size: min(100%, 22rem);
+  margin-block-start: var(--space-3);
+  opacity: 0.8;
+}
+
+.be-landing__footer {
+  padding: var(--space-4) var(--space-gutter) var(--space-5);
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+  text-align: center;
+}

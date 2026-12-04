@@ -1,0 +1,61 @@
+/*
+ * The Ledger stage: prose, assumption cards and the build panel.
+ * Tokens only; logical properties only.
+ */
+.method-prose {
+  max-inline-size: var(--prose-max);
+  margin: 0;
+}
+
+.method-muted {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.method-conditional {
+  margin: 0;
+  color: var(--color-amber);
+  font-weight: var(--weight-medium);
+}
+
+.method-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.method-card {
+  padding: var(--space-3);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-panel-sunken);
+}
+
+.method-card p,
+.method-card dd {
+  margin: 0 0 var(--space-2);
+}
+
+.method-card__title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-base);
+  font-weight: var(--weight-semibold);
+}
+
+.method-card__tag {
+  display: inline-block;
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--tint-violet);
+  color: var(--color-violet);
+  font-size: var(--text-xs);
+}
+
+.method-consequence {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}

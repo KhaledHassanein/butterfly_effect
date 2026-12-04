@@ -1,0 +1,17 @@
+{
+  "modelFile": "pumpkin-co.model.json",
+  "defaultSeed": 12345,
+  "defaultRuns": 500,
+  "optimizerRuns": 300,
+  "thresholds": [
+    { "id": "backlog_over_60", "variable": "backlog", "aggregate": "max", "op": "gt", "value": 60 }
+  ],
+  "featuredSelections": [
+    { "id": "doubled_ads_14d", "labelKey": "example.pumpkin.selection.doubled_ads_14d", "interventionIds": ["iv_ads_always"] },
+    { "id": "peak_ads_and_temps", "labelKey": "example.pumpkin.selection.peak_ads_and_temps", "interventionIds": ["iv_ads_peak", "iv_temps"] },
+    { "id": "peak_ads_alone", "labelKey": "example.pumpkin.selection.peak_ads_alone", "interventionIds": ["iv_ads_peak"] },
+    { "id": "temps_alone", "labelKey": "example.pumpkin.selection.temps_alone", "interventionIds": ["iv_temps"] },
+    { "id": "discount_alone", "labelKey": "example.pumpkin.selection.discount_alone", "interventionIds": ["iv_discount"] }
+  ],
+  "graphHiddenByDefault": ["parameter"]
+}

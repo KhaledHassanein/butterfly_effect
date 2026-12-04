@@ -1,0 +1,57 @@
+/*
+ * Parallel Realities: intervention switches, objective cards. Tokens and logical properties only.
+ */
+.be-iv {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-panel-sunken);
+}
+
+.be-iv:has(.be-toggle__input:checked) {
+  border-color: var(--color-amber);
+  background: var(--tint-amber);
+}
+
+.be-iv__more > summary {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--target-min);
+  cursor: pointer;
+  color: var(--color-violet);
+  font-size: var(--text-sm);
+}
+
+.be-iv-config {
+  display: grid;
+  gap: var(--space-3);
+  padding-block-start: var(--space-2);
+}
+
+.be-objective {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-panel-sunken);
+}
+
+.be-objective__title {
+  margin: 0;
+  font-size: var(--text-md);
+}
+
+.be-objective__direction {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.be-objective__tiles {
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+}
