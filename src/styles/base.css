@@ -1,0 +1,55 @@
+/*
+ * Global base styles and the Phase C0 starter shell.
+ * Uses logical properties (inline/block) so layout stays correct in RTL.
+ */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-block-size: 100vh;
+  background: var(--color-abyss);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: 1.5;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-amber);
+  outline-offset: 2px;
+}
+
+.shell {
+  min-block-size: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  text-align: center;
+}
+
+.shell__title {
+  margin: 0;
+  font-size: var(--text-display);
+  color: var(--color-violet);
+}
+
+.shell__tagline {
+  margin: 0;
+  font-size: var(--text-lg);
+}
+
+.shell__status {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-panel);
+  background: var(--color-panel);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}

@@ -1,0 +1,38 @@
+# Dependencies and build output
+node_modules
+dist
+dist-ssr
+coverage
+*.tsbuildinfo
+
+# Secrets: never commit credentials
+.env
+.env.*
+!.env.example
+*.local
+*.pem
+*.key
+
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# Test artefacts
+test-results
+playwright-report
+blob-report
+
+# Editor / OS
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+Thumbs.db
+*.sw?
+
+# Claude Code local settings (machine-specific)
+.claude/settings.local.json
+
+# NOTE: .kiro/ is deliberately NOT ignored. The hackathon rules require the
+# real Kiro specs, steering and hooks to be committed at the repository root.

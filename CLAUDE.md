@@ -1,0 +1,69 @@
+# Butterfly Effect — project constitution
+
+Model-based decision engineering studio for Kiroween 2026 (category: Frankenstein).
+**`BUILD_HANDOFF.md` is the authoritative product and engineering spec. Read it before any
+architectural decision.** This file holds the permanent working rules. `AGENTS.md` only points here.
+
+## Resume here
+- Current state, task ownership and acceptance gates: `docs/BUILD_STATUS.md` (update it in every
+  change; it is this project's STATE file and master TODO in one).
+- Decisions: `docs/DECISIONS.md`. Real Kiro contribution log: `docs/KIRO_USAGE.md`.
+- Deadline: **Sat 5 Dec 2026 00:00 Cairo** (Fri 4 Dec 22:00 UTC). Internal stop 23:00 Cairo.
+  When time is short, follow the triage order in BUILD_HANDOFF.md section 10.
+
+## Commands
+| Purpose | Command |
+|---|---|
+| Dev server | `npm run dev` |
+| Typecheck | `npm run typecheck` |
+| Lint | `npm run lint` |
+| Unit + property tests | `npm test` |
+| Production build | `npm run build` |
+| All gates before a commit | `npm run check` |
+| Browser smoke (from C1) | `npm run smoke` |
+
+## Ownership — never edit another agent's paths without the operator's say-so
+| Paths | Owner |
+|---|---|
+| `src/core/**`, `tests/core/**`, `.kiro/**` | **Kiro** (milestones K1, K2, K3) |
+| `src/app/**`, `src/components/**`, `src/styles/**`, `src/workers/**`, `src/examples/**`, `tests/*.test.ts`, `tests/smoke/**`, `docs/**`, config files | **Claude Code** |
+
+- Claude Code and Kiro never run at the same time on overlapping files. Commit a checkpoint before
+  handing over.
+- If Kiro credits run out, Claude may finish core work, but must record that honestly in
+  `docs/KIRO_USAGE.md` and the commit message.
+
+## Hard rules
+1. **Computed, never canned.** Every number, graph edge and chart on screen comes from the engine in
+   `src/core` at run time. No fabricated results, no placeholder controls, no fake AI.
+2. **One analytical core.** No formula is duplicated in the UI. The UI calls core exports only.
+3. **No `eval`, no `Function` constructor**, no untrusted code execution. Expressions are a
+   whitelisted structured AST.
+4. **Honest claims.** This is a scenario explorer conditional on modelled assumptions, not a
+   validated predictor. Never state assumptions as causal facts. Never claim Kiro usage, test
+   counts, hook runs or features that did not actually happen.
+5. **Synthetic data only.** No real patient data, no real infrastructure probing, no paid services,
+   no login required for P0.
+6. **Secrets stay out of git.** Stage files by name, never `git add -A`. `.kiro/` IS committed.
+7. **Do not push, deploy or submit** without the operator's explicit go-ahead.
+
+## Code standards
+- TypeScript strict; `npm run check` must pass before every commit. Small Conventional Commits,
+  ending with a `Co-Authored-By:` line naming the model that did the work.
+- Every file opens with a header comment (what and why). Public functions get a docstring
+  (purpose, inputs, outputs, failure cases). Comments explain why, not what.
+- User-facing text goes through the keyed catalogue `src/app/strings.ts` (`t('key')`), never
+  hard-coded in components. Layout uses logical CSS properties (inline/block), so it is RTL-safe.
+- Colours, spacing and motion come from `src/styles/tokens.css`. No inline colours or magic numbers.
+- Assets are referenced only through `src/app/assetManifest.ts`. They are decorative and must never
+  be presented as computed output. The original kit in `assets/` is kept untouched;
+  `public/assets/` is the served copy.
+- Accessibility: keyboard reachable, visible focus, high contrast, `prefers-reduced-motion`
+  respected, sound off by default with no autoplay.
+- New dependency needs a one-line reason in `docs/DECISIONS.md`. Split files past ~300 lines.
+
+## Environment notes (Windows 11)
+- Node 26, npm 11, TypeScript 7, Vite 8, Vitest 5, React 19.
+- For long file edits write a script file rather than a bash heredoc.
+- Playwright browsers are not downloaded yet; C1 runs `npx playwright install chromium` when the
+  smoke test is added.
