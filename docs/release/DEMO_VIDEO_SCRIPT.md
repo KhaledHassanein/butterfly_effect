@@ -6,6 +6,13 @@ experiment in four moves: (1) ask a question, (2) see the actual consequences of
 **Status:** DRAFT, 4 Dec 2026, about 12:30 UTC, for engine commit `43f819a`. Nothing is recorded.
 Written by Claude Code (release lead); roles named in the project are AI-simulated.
 
+**PROVISIONAL (director's decision, 4 Dec 2026):** the shop model's objective is being corrected
+to charge three fees inside profit. Every shop figure, every ranking and every statement below
+about which fees sit outside profit comes from the **uncorrected** model and will be recomputed.
+Do not record or submit any of it. This file is updated once, when the corrected model and the
+integrated app are published.
+Scene 5 version A may be recorded only if the two rankings still differ after the recomputation.
+
 **What changed in this version:** the release lead's check of the final engine
 (`CORE_CHECKPOINT_REVIEW_FINAL.md` section 3) found that, in the shop model, the plan ranked first
 at nominal inputs has a *lower* mean profit than doing nothing once the uncertain inputs are
@@ -69,7 +76,7 @@ Notes:
 - Scene 5: "seven actions" and the winning pair are true for the example model as published on
   the studio branch. Recount if the model changes (the fingerprint on screen should begin
   `efb1b603`).
-- Scene 5: inside the model's profit, advertising spend and picker wages are charged, but the pickers' 20,000 fee, the faster-restock fee and the larger order are not (they are listed costs, counted against the budget only). The sentence about the score must stay in.
+- Scene 5: inside the model's profit, advertising spend and picker wages are charged, but the pickers' 20,000 fee, the faster-restock fee and the larger order are not (they are listed costs, counted against the budget only). The on-screen caption about cost must say exactly which costs are inside profit; rewrite it from the corrected model, not from this note.
 - Scene 5 closing lines describe the model's result. Keep "in this model" audible in scene 3 and
   visible on screen in scene 5; never say "the right decision" or "optimal".
 - Scene 5 gives no reason **why** the two rankings differ. Nobody has examined which uncertain
@@ -92,7 +99,7 @@ The rules ask the video to show the project "working end-to-end" and to say "wha
 solved, who it's for, and why it matters". Scene 1 gives the person and the problem; scenes 3 to
 5 are one continuous experiment whose answer changes as the method deepens (a blunt change
 backfires, uncertainty widens the picture, a search within the budget ranks the options, and the
-ranking itself moves once uncertainty is included); scene 7 states the limits.
+first-ranked plan differs between the two searches, for the seeds tried); scene 7 states the limits.
 
 ## 4. Cuts if integration is not finished
 

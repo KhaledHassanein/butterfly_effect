@@ -85,6 +85,36 @@ the app** until acceptance rows G4 and G5 marked "needs integration" are run in 
 5. Operator items: Devpost registration, eligibility confirmation, disclosure of the starter kit
    and images, Kiro surface used. The Kiro credit figure stays unverified and is not published.
 
+## Director's decisions of 4 Dec 2026 (afternoon) and what they change here
+
+| Decision | Effect on this pack |
+|---|---|
+| Core owner fixes the two missing limits (N9, N10) before pull request 5 merges | To be re-verified when published (`RELEASE_SECURITY_PRIVACY_CHECKLIST.md` section 2c) |
+| Frontend owner corrects the shop model: research fixture kept, a revised demonstration objective charges the three fees once | **Every shop figure and ranking in this folder is provisional** (notices at the top of the script, the Devpost draft and the claims register) |
+| All figures and rankings recomputed before recording | One final update of methodology, claims register, Devpost draft and script, from published evidence only |
+| The nominal-versus-uncertainty difference is investigated, no invented explanation | The public text states the observation and "why has not been examined" |
+| GitHub Pages approved as primary host; not deployed | `DEPLOYMENT_STRATEGY.md` section 9: final configuration guidance, tried under the sub-path in a browser here |
+| Licence copyright holder pending | `LICENSE_DRAFT.txt` keeps its blank |
+| One cloud session owns this branch | See the note at the end of this file |
+
+New file: `AI_ASSISTED_DISCLOSURE.md` (seven categories; what the director states, what the
+repository shows, what is in the release). Red-team focused re-read and the release
+classification of security findings are recorded in `RED_TEAM_REVIEW.md` and section 2c.
+
+## Remaining release blockers (4 Dec 2026, about 14:00 UTC)
+
+1. **Not on `main`:** the engine (pull request 5, plus the two limit fixes), the studio, the
+   integration of Monte Carlo and the search, the corrected shop model.
+2. **No browser evidence** for Monte Carlo and the search (level 2), and nothing public (level 3).
+3. **Figures:** all shop numbers await the corrected model; the video cannot be recorded before.
+4. **`LICENSE`** missing at the root: needs the copyright holder's name from the director.
+5. **Disclosure:** the director's answers to the seven questions in `AI_ASSISTED_DISCLOSURE.md`
+   (which tool made which file; whether unused exploration is mentioned at all).
+6. **Operator items:** Devpost registration and eligibility, Kiro surface used, deployment
+   go-ahead, the video, the Devpost form.
+7. **Security:** nothing blocks today; eight findings ship only if their named check passes on
+   the final build (section 2c).
+
 ## Decisions waiting for the director
 
 - **New:** may the core owner add the two missing limits (objectives and constraints per model;
@@ -105,3 +135,10 @@ the app** until acceptance rows G4 and G5 marked "needs integration" are run in 
 Decided on 4 Dec 2026 and no longer open: the work cap is kept provisionally (subject to browser
 responsiveness and cancellation tests); a search with no budget is allowed; unsafe direction and
 control characters are refused; sensitivity analysis waits until after P0.
+
+## Branch ownership
+
+Commit `cb011d0` on this branch was pushed by a session on the director's PC while this cloud
+session was also writing here; the two were merged without conflict (`ae02680`). From now on this
+cloud session fetches and fast-forwards before every commit and assumes it is the only writer. If
+another session must write under `docs/release/`, it should say so through the director first.

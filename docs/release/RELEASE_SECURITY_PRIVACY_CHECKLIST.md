@@ -106,6 +106,48 @@ tab. The worst outcome found is a frozen or crashed tab. There is no server, no 
 data to steal. **Not checked:** anything in a browser; the studio's integration work now in
 progress (it must be reviewed once pushed); dependencies and the built `dist`.
 
+## 2c. Release classification of every open finding
+
+Added 4 Dec 2026, about 13:50 UTC. Security reviewer role (AI-simulated, read-only), written up by
+the lead. Who is exposed: a visitor who loads a hostile model file or saved study into their own
+tab. Worst outcome found: a frozen or crashed tab. No server, no account, no data to steal.
+
+**No open finding is release-blocking as things stand.** Eight may ship only if a named condition
+holds; each condition is a check in section 3.
+
+| ID | Finding | Class | Why | Condition or re-check |
+|---|---|---|---|---|
+| F1 | No Content Security Policy | Deferrable with a condition | No login, no network calls, model text shown as plain text: the policy is a second line of defence. A broken policy is worse than none | Ship the tag only if H1 passes on the final build; otherwise ship without it. First evidence: section 5 |
+| F5 | Work cap unmeasured in a browser | Deferrable with a condition | The engine enforces the cap and Cancel exists | I6: largest allowed study once in a real browser, page stays responsive, Cancel works |
+| F7 | Author e-mail addresses in commits | Deferrable with a condition | History is not rewritten | R4: the director confirms they are meant to be public |
+| F8 | Actions referenced by tag | Deferrable | GitHub's own actions only | None |
+| F9 | Session-start script in the repository | Deferrable | Harmless today | Re-read it on the release commit |
+| F10 | Version ranges with `^` | Deferrable with a condition | The lockfile pins versions | S2: build with `npm ci`, lockfile unchanged |
+| N1 rest | About 0.5 GB can be reserved at the study limits | Deferrable | Crashes only the visitor's own tab, from their own file | Confirm the limits did not grow |
+| N3 rest | Invisible and look-alike characters in labels | Deferrable with a condition | Spoofing needs text to be trusted somewhere | X1 to X3 after integration; holds only while N4's condition holds |
+| N4 | CSV export has no formula guard | Deferrable with a condition. **Becomes blocking** if any label, unit or source text is written to a CSV | Today every exported text cell is an id (`a-z0-9_`) | Read `exporters.ts` on the release commit |
+| N5 | Saved session loaded with few checks | Deferrable with a condition | Model text is checked again by the engine | P1: broken or oversized saved state recovers with a message |
+| N9 | Number of objectives and constraints not capped | Deferrable with a condition | The director authorised the core owner to fix it before pull request 5 merges (not published yet) | The fix is published and re-verified (list below), or it ships as a documented limit with a working Cancel |
+| N10 | Parameter-only model escapes the work cap | Deferrable with a condition | Same. The studio runs studies in time-limited slices on the main thread with Cancel (`src/app/engine/runner.ts`, read, not run), which is what makes a long study tolerable | Same as N9 |
+
+N2, N6, N7, N8, N11 and N12 are closed or informational.
+
+**To re-verify when the N9 and N10 fix is published** (the lead runs 1 to 4; 5 to 8 need the
+integrated studio):
+
+1. 33 and 2,000 objectives, and many `metricBound` constraints: a coded error before any run.
+2. 200 parameters, horizon 1,000, 1,000 runs: refused, or counted and timed.
+3. The limits case again for memory. 4. The full test suite.
+5. Studio rebuilt against the merged engine; I3 to I7 again. 6. No `eval`, `Function`, `fetch`.
+7. Engine error text shown as plain text. 8. A study that fails inside the engine shows an error,
+   not a blank page.
+
+**Smallest set of release-day checks if time is very short:** R1, R2, I1, X1, X2, S1, S4, P1, I6,
+H2.
+
+**Privacy wording (section 4):** say "by design, imported files are not run as code", not
+"never". Nothing else in section 4 may be said before its check passes on the deployed URL.
+
 ## 3. Release checklist
 
 Fill the last column at release with `pass`, `fail` or `not run`, and the evidence.
@@ -189,11 +231,18 @@ None of these can be stated today.
 Always add: the hosting provider (for example GitHub Pages) keeps ordinary web-server records
 of page requests, which the project does not control. Do not claim "zero data collected".
 
-## 5. Proposed Content Security Policy (untested)
+## 5. Proposed Content Security Policy (first test passed; repeat on the final build)
 
 GitHub Pages cannot send custom headers, so the policy has to be a tag in `index.html`, production
-build only (the dev server needs inline scripts). **To be tested against the real build; it is
-not known to work.**
+build only (the dev server needs inline scripts).
+
+**First evidence, 4 Dec 2026 (lead, this container):** the tag below was inserted into a
+production build of the studio branch (`966f9e1`), served under `/butterfly_effect/` and opened in
+Chromium: the example loaded, all six stages were opened, the page was reloaded, and the console
+showed **no policy violation and no error**; every request went to the one origin (script:
+`evidence/pages-subpath-probe.cjs.txt`). This is one browser, the deterministic studio only, and a
+short visit. **It must be repeated (check H1) on the final build**, because the Monte Carlo and
+search screens and any worker did not exist in that build.
 
 ```html
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">

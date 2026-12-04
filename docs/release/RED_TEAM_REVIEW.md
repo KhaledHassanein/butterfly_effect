@@ -164,3 +164,26 @@ Scene 4 "It describes the model, not the future"; the no-mechanism rule in scene
 "never checked against a real shop"; "say what the screen shows; if the screen disagrees with the
 check, stop"; the three-level evidence table; the Devpost lines on Kiro hooks and on Claude Code
 inside the Kiro IDE; methodology limitations 8 to 16.
+
+## Focused re-read, 4 Dec 2026, about 13:50 UTC (director's request)
+
+Same AI-simulated reviewer role, read-only, asked only whether every earlier critical and major
+finding is resolved in the current text. It re-ran no figure and did not open
+`REFERENCE_VERIFICATION.md`.
+
+**Answer as given: no, not all.** All critical findings (R01, R02, R03, RT2-01, S01) are
+resolved. Of the major findings, 16 are resolved, 2 were partly resolved, and 3 were not checked
+(R12 and R13, which concern the reference file, and S02, which needs a run).
+
+| Item | Status reported | Action by the lead |
+|---|---|---|
+| RT2-04 (what the search's score counts) | Partly: the voice-over has no such sentence, a note said it "must stay", and the caption could be read as saying advertising spend is outside profit | Note corrected. The caption is to be rewritten from the corrected model, because the corrected objective changes what is inside profit |
+| S03 (ranking wording) | Partly: one line still said "the ranking itself moves once uncertainty is included" | Reworded to what was observed |
+| New, major: the Devpost limits text placed "two ranges are lopsided" directly before "the two rankings differ", which reads as a reason | — | Sentence removed; "Why they differ has not been examined" added (director's decision: no invented explanation) |
+| New, major: provisional shop results read as final in the script, the Devpost text and register section 0 | — | A PROVISIONAL notice added at the top of all three. The figures themselves are not edited now; they are replaced once, from the corrected model |
+| Minor (3): register section 0 against rows C18 to C20; "a blunt change backfires"; one wording line | — | First covered by the notice; the others left for the single final update |
+
+The reviewer could not verify "Each task named the benchmark it had to reproduce" in the Devpost
+Kiro text. The lead checked `.kiro/specs/computational-core/tasks.md` at `8a2dc24`: most engine
+tasks carry a "Benchmarks:" line, in the task list as reconciled in S1 (joint work). The sentence
+now says exactly that.

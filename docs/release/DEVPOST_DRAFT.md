@@ -2,6 +2,11 @@
 
 What this is: draft text for the Devpost project page, using Devpost's usual section names.
 Status: DRAFT, 4 Dec 2026, updated about 12:30 UTC, for engine commit `43f819a`. Written by an AI-simulated technical documentation specialist role.
+**PROVISIONAL (director's decision, 4 Dec 2026):** the shop model's objective is being corrected
+to charge three fees inside profit. Every shop figure, every ranking and every statement below
+about which fees sit outside profit comes from the **uncorrected** model and will be recomputed.
+Do not record or submit any of it. This file is updated once, when the corrected model and the
+integrated app are published.
 The official rules (https://kiroween.devpost.com/rules, sections 1 to 6) were read by the lead
 later the same day; the requirements are listed in `SUBMISSION_READINESS_CHECKLIST.md`. The rules
 say the project "must function as depicted in the video and/or expressed in the text description",
@@ -106,8 +111,9 @@ features we did not use are left out, not dressed up.
 > **Implementation from the spec.** Kiro then worked through tasks 1 to 7 of that specification, the
 > deterministic engine: model checking, a safe expression evaluator, evaluation order with cycle
 > detection, the simulation loop, the dependency graph and the model fingerprint,
-> with its tests (commit `8a2dc24`; 109 core tests, 117 in the whole suite at that commit). Each
-> task named the benchmark it had to reproduce, which made the work checkable. (Parts of task 5 were missing: the intervention module, the shared selection check and the metric
+> with its tests (commit `8a2dc24`; 109 core tests, 117 in the whole suite at that commit). The
+> reconciled task list names, for most engine tasks, the benchmark to reproduce, which made the
+> work checkable. (Parts of task 5 were missing: the intervention module, the shared selection check and the metric
 > function, all written later with Claude Code. Claude Code also corrected Kiro's engine after an
 > audit, including a crash on very deeply nested input, and replaced 84 test shortcuts that let
 > failing cases pass.)
@@ -185,9 +191,9 @@ Playwright, Kiro. (Declared in `package.json`; Playwright and fast-check are for
 - The optimiser covers only the enumerated candidates ("best among the enumerated candidates").
 - A plan ranked first with every uncertain input fixed at a single best guess (the most likely
   value of each assumed range, or the middle of a flat range) need not rank first, or even beat
-  doing nothing on average, once the uncertain inputs are sampled. Two of the example's four ranges
-  are lopsided, so their average is not their most likely value. In the example shop the two
-  rankings differ (engine level, three seeds, not yet seen in the app).
+  doing nothing on average, once the uncertain inputs are sampled. In the example shop the two
+  rankings differ (engine level, three seeds, not yet seen in the app). Why they differ has not
+  been examined.
 - Intervention costs count against the budget only and are not subtracted from the objective. In
   the example shop the extra advertising and the pickers' wages are charged inside profit, but the
   picker onboarding, faster-restock and larger-restock fees are not, so a profit figure shown for a

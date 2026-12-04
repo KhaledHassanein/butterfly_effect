@@ -1,9 +1,11 @@
 # Deployment strategy (draft)
 
 **What this is:** the plan for putting the static React/Vite build on a public URL for judging.
-**Status:** DRAFT, 4 Dec 2026. Nothing has been deployed. No workflow file has been added. The
-operator decides and gives the go-ahead (`CLAUDE.md` hard rule 7).
-**Written by:** Claude Code (lead). Not yet tested against a real build of the finished app.
+**Status:** 4 Dec 2026, about 13:50 UTC. **GitHub Pages is approved by the director as the primary
+host. Nothing has been deployed; deployment still needs the director's explicit go-ahead**
+(`CLAUDE.md` hard rule 7). No workflow file has been added by this branch. Section 9 is the final
+configuration guidance.
+**Written by:** Claude Code (release lead).
 
 ## 1. What is being deployed
 
@@ -151,8 +153,66 @@ Any failure in D1 to D7 or D10 blocks submission of that URL.
   the submitted link cannot be edited: contact the hackathon manager through Devpost instead.
   This makes D1 to D10 before submission the real safeguard.
 
-## 8. Open decisions for the operator
+## 8. Decisions
 
-1. Approve GitHub Pages as primary host (or name another).
-2. Approve adding `.github/workflows/deploy.yml` in a separate pull request.
-3. Choose the fallback host and make sure an account exists before the final hour.
+1. GitHub Pages as primary host: **approved, 4 Dec 2026.**
+2. Adding `.github/workflows/deploy.yml`: follows from 1; done by a pull request of its own
+   (section 9, step 2), merged by the director.
+3. Fallback host: still to choose, and an account must exist before the final hour.
+
+## 9. Final configuration guidance for GitHub Pages
+
+### 9.1 What was tried, and what was not
+
+Tried on 4 Dec 2026 in this cloud container (not on GitHub): a production build of the studio
+branch (`966f9e1`, deterministic studio only) was served under the path `/butterfly_effect/`, as
+Pages will serve it, and opened in Chromium (`evidence/pages-subpath-probe.cjs.txt`).
+
+| Check | Result |
+|---|---|
+| Page loads from the sub-path; scripts, styles and images resolve (the build uses relative paths, `base: './'`) | Pass |
+| Example loads (fingerprint `efb1b603` on the page); all six stages open | Pass |
+| Reload on the URL | Pass |
+| Requests to any other origin; HTTP errors; console errors | None |
+| Same visit with the proposed security tag in `index.html` | Pass, no violation |
+| Build size | About 2.1 MB; three script files near 0.5 MB each (Vite prints a size warning; it is not an error) |
+
+**Not tried:** the workflow on GitHub; the real `github.io` address; the final integrated build
+(Monte Carlo, the search, any worker); a second browser; a phone. So this is level 2 evidence for
+the hosting set-up only, and D1 to D10 remain to be run on the public URL.
+
+### 9.2 Settings, in order (director, about 5 minutes)
+
+1. Repository **Settings → Pages → Build and deployment → Source: "GitHub Actions"**. Do not
+   choose "Deploy from a branch": that would publish the source folder, not the build.
+2. Copy `docs/release/github-pages-deploy.workflow.draft.yml` to `.github/workflows/deploy.yml`
+   in a small pull request of its own; CI green; the director merges it. Adding the file deploys
+   nothing: it only runs when started by hand.
+3. Only after the final release commit is on `main` and the director says go:
+   **Actions → "Deploy to GitHub Pages" → Run workflow → branch `main`** (or the release tag).
+4. When both jobs are green, the address is shown on the run page and under Settings → Pages.
+   Expected: `https://khaledhassanein.github.io/butterfly_effect/`.
+5. **Settings → Pages → "Enforce HTTPS"** ticked (check H2).
+6. Run D1 to D10 in a private window. Only then put the address in the README and on Devpost.
+
+### 9.3 Things that go wrong on Pages, and what this project already does about each
+
+| Risk | Status here |
+|---|---|
+| Blank page because files are requested from the site root | Avoided: relative base; tried under the sub-path (9.1) |
+| Files or folders starting with `_` are skipped by the old branch-based publishing | Does not apply to the Actions method; the build has no such file anyway |
+| First run asks for approval of the `github-pages` environment, or fails with "Pages not enabled" | Step 1 must be done before step 3. If the run waits for approval, the director approves it on the run page |
+| A link to a deep address returns "not found" | The studio has one page and no address-based routing (verified by reload only) |
+| The address without the final `/` | GitHub redirects it to the address with `/` **[NEEDS SOURCE: not checked here; confirm in D6]** |
+| A worker script fails to load under the sub-path | **Cannot be judged yet:** the studio branch has no worker. If integration adds one, D4 is the check that matters most |
+| Old files shown after a new deployment | Script and style files have hashed names; `index.html` may be cached for some minutes. Wait, then hard-reload |
+| Later pushes change what judges see | Cannot happen: the workflow starts only by hand |
+| Node version | The workflow uses Node 22; the project needs 22.12 or newer. The local machines use Node 26. Both passed the gate on the engine branch (this container on 22, the local run on 26) |
+
+### 9.4 Before pressing "Run workflow"
+
+- [ ] Final commit on `main`, CI green on that exact commit, `LICENSE` present, `.kiro/` tracked.
+- [ ] `vite.config.ts` still has `base: './'`.
+- [ ] Decision taken on the security tag (ship it only if check H1 passes on the final build).
+- [ ] Fallback account ready (section 4).
+- [ ] The director's go-ahead is recorded.

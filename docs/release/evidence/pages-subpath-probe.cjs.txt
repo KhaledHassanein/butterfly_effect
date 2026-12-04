@@ -1,0 +1,33 @@
+// Serves the studio build under /butterfly_effect/ (as GitHub Pages would) and loads it in Chromium.
+const http = require('http'), fs = require('fs'), path = require('path');
+const { chromium } = require('playwright');
+const root = process.argv[2], base = '/butterfly_effect/';
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.wav': 'audio/wav', '.json': 'application/json' };
+const srv = http.createServer((q, r) => { let u = decodeURIComponent(q.url.split('?')[0]);
+  if (!u.startsWith(base)) { r.writeHead(404); return r.end('nf'); }
+  let f = path.join(root, u.slice(base.length) || 'index.html'); if (u.endsWith('/')) f = path.join(root, u.slice(base.length), 'index.html');
+  if (!f.startsWith(root) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end('nf'); }
+  r.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); });
+srv.listen(4188, async () => {
+  const b = await chromium.launch(); const ctx = await b.newContext(); const p = await ctx.newPage();
+  const errs = [], bad = [], hosts = new Set();
+  p.on('console', m => { if (m.type() === 'error') errs.push(m.text().slice(0, 160)); }); p.on('pageerror', e => errs.push('PAGEERROR ' + String(e).slice(0, 160)));
+  p.on('response', r => { hosts.add(new URL(r.url()).host); if (r.status() >= 400) bad.push(r.status() + ' ' + r.url()); });
+  await p.goto('http://localhost:4188' + base, { waitUntil: 'networkidle' });
+  console.log('title:', await p.title());
+  const btn = p.getByRole('button', { name: /example/i }).first(); const link = p.getByRole('link', { name: /example/i }).first();
+  if (await btn.count()) await btn.click(); else if (await link.count()) await link.click(); else console.log('NO example control found');
+  await p.waitForLoadState('networkidle'); await p.waitForTimeout(1500);
+  const text = await p.locator('body').innerText();
+  console.log('example loaded (fingerprint efb1b603 on page):', /efb1b603/.test(text), '| baseline 626,964 on page:', /626[,.\s]?964/.test(text));
+  // visit every stage in the navigation
+  const navs = await p.getByRole('navigation').getByRole('button').all().catch(() => []); let visited = 0;
+  for (const n of navs) { try { await n.click({ timeout: 2000 }); await p.waitForTimeout(700); visited++; } catch {} }
+  console.log('stages clicked:', visited);
+  // hard reload and offline run
+  await p.reload({ waitUntil: 'networkidle' }); console.log('reload ok, body length', (await p.locator('body').innerText()).length);
+  console.log('hosts:', [...hosts].join(','), '| http errors:', JSON.stringify(bad), '| console errors:', JSON.stringify(errs));
+  const noSlash = await ctx.request.get('http://localhost:4188/butterfly_effect', { maxRedirects: 0 }).catch(e => ({ status: () => 'ERR' }));
+  console.log('without trailing slash (this test server):', noSlash.status());
+  await b.close(); srv.close();
+});

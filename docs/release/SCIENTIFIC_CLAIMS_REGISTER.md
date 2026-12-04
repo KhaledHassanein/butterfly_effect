@@ -5,6 +5,13 @@ must be disclosed, and the claims that are forbidden. It is the checklist the re
 release.
 **Status:** DRAFT, 4 Dec 2026, updated about 12:30 UTC, for engine commit `43f819a`. To be finalised in milestone C2 together with
 `docs/METHODOLOGY.md`, after each row is checked against the implemented engine.
+**PROVISIONAL (director's decision, 4 Dec 2026):** the shop model's objective is being corrected
+to charge three fees inside profit. Every shop figure, every ranking and every statement below
+about which fees sit outside profit comes from the **uncorrected** model and will be recomputed.
+Do not record or submit any of it. This file is updated once, when the corrected model and the
+integrated app are published.
+Rows C18 to C20 and P18 keep their older wording on purpose until then; where they disagree
+with section 0, neither may be quoted.
 **Update, 4 Dec 2026: see section 0.** The full engine is published on branch
 `claude/core-completion` (`43f819a`, not on `main`). Section 0 overrides the "Evidence today" and
 "Status" columns of section 1, which describe the day before any code existed.
