@@ -87,3 +87,35 @@ in code with the reviewer's own variable names, not loaded from the fixture file
 - "The engine never throws on bad input": **not supported** until CR-1 is fixed.
 - Gates: G2 is met for the core at this commit. G3 and G6 are met at engine level; their parts
   that concern the studio (import through the UI, the drawn graph) belong to the acceptance run.
+
+## 7. Addendum: Kiro recovery snapshot `bf24b08` (branch `kiro/k2a-recovery-snapshot`)
+
+Reviewed 4 Dec 2026, about 11:45 UTC, in a separate checkout; nothing was merged. The commit
+message says it is Kiro's uncommitted work exactly as found when Kiro reached its usage limit,
+committed by Claude Code only to preserve it, and that it is **not reviewed and not complete**.
+This review cannot confirm that the content is unmodified; that rests on the committer's statement.
+
+**Contents:** `src/core/simulate.ts` changed (75 lines), `src/core/selection.ts` new (183 lines),
+`tests/core/selection.test.ts` new (210 lines, 23 tests).
+
+| Check | Result |
+|---|---|
+| Typecheck, lint, tests on the snapshot tree | Pass: 11 files, **140 tests** (117 + 23), as the commit message states |
+| The reviewer's 38 black-box checks, re-run on the snapshot | Same results as CP1 for all benchmarks. Improved: `parameterValues` naming an unknown or non-parameter id is now refused (`E_UNKNOWN_REF`), and a non-finite value is refused up front (`E_NON_FINITE_INPUT`). Unchanged: CR-1 (deep nesting crash) and CR-3 (unknown keys) |
+| CR-2 (`constructor` id) | **Changed, not fixed.** The warning is no longer dropped, but its `violationCount` is now the text `"function Object() { [native code] }1"` instead of a number, because the count table is still a plain object. The new `totalBoundViolations` is correct (2) |
+
+Points for whoever completes it:
+
+1. **Result shape changed.** Bound-violation warnings are now issued once per variable **per
+   tick** (before: once per variable), and the detail field is renamed from `count` to
+   `violationCount`. Anything written against CP1, the studio included, must be re-checked.
+2. **`selection.ts` is not exported** from `src/core/index.ts`, so nothing can call it yet. The
+   commit message notes that `checkSelection` and `computeMetric` are absent.
+3. A state variable missing from the tick's values still falls back silently to its previous
+   value or 0 (`prevState[id] ?? 0`); the non-state case now returns `E_NON_FINITE` with a
+   "variable not evaluated" reason, which is the wrong code for that fault. Both are meant to be
+   unreachable, and no test shows them reached.
+4. `selection.test.ts` has no property-based test.
+
+**Verdict on the snapshot:** safe to build on (it breaks nothing the reviewer tests), but it is
+partial work and must not be described as a finished or verified Kiro deliverable.

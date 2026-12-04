@@ -90,7 +90,9 @@ The rules ask what was really used; features we did not use are left out, not dr
 >
 > **Where Kiro stopped.** Kiro reached its usage limit after the deterministic engine. The random
 > number streams, Monte Carlo, optimiser and the studio interface were written with Claude Code.
-> `[FILL: one sentence on recovered Kiro work, only if the register's section 5 has an entry.]`
+> `[FILL only if the recovered work reaches main: "Kiro also left unfinished changes to the
+> engine; we preserved them unchanged in their own commit (bf24b08), then reviewed and completed
+> them with Claude Code."]`
 > We did not use hooks, MCP, powers or Kiro Crew.
 
 Fill-in slots before submitting:

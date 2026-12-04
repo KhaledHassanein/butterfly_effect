@@ -3,7 +3,8 @@
 **What this is:** an account of what the Kiro agent actually contributed to Butterfly Effect, kept
 apart from what Claude Code contributed, with the evidence for each entry. It is the source for
 the "How Kiro was used" text in the submission.
-**Status:** 4 Dec 2026, about 11:30 UTC, from `origin/main` at `8a2dc24`. Kept on the release
+**Status:** 4 Dec 2026, about 11:45 UTC, from `origin/main` at `8a2dc24` and the snapshot branch
+at `bf24b08`. Kept on the release
 branch so that it does not collide with agents editing `docs/KIRO_USAGE.md` on `main`; section 8
 gives the rows proposed for that file.
 **Written by:** Claude Code (lead of the release branch).
@@ -59,21 +60,28 @@ test** in the core, so property-based testing must not be credited to Kiro.
 
 ## 5. Recovered unfinished Kiro changes
 
-**Empty: nothing confirmed yet.**
+**One item, preserved as found; completion pending.**
 
-The operator reports (4 Dec 2026) that Kiro reached its monthly usage limit and that Claude Code
-(local extension) is recovering and completing the mathematical engine. No recovered work is on
-`main` or any pushed branch as of this register. An entry is added here only when all of these are
-recorded:
+| Item | Commit | What Kiro left, as found | Status |
+|---|---|---|---|
+| Unfinished K2A work after CP1 | `bf24b08` on branch `kiro/k2a-recovery-snapshot` (not on `main`) | `src/core/simulate.ts`: checks on parameter overrides, a lookup table, a bound-violation warning per tick and a total count. `src/core/selection.ts` (new, 183 lines): cost of a selection and helpers comparing a metric between scenarios. `tests/core/selection.test.ts` (new, 23 tests) | **Partial and unreviewed by its own account.** Independently checked on 4 Dec 2026: 140 tests pass on that tree; it is not wired into the public interface; one fault is changed but not fixed (`CORE_CHECKPOINT_REVIEW_CP1.md` section 7) |
 
-1. What Kiro left behind, as found: file list, and whether each file was complete, partial or only
-   planned. Best evidence: a commit of Kiro's uncommitted work **exactly as found**, before anyone
-   edits it, with a message saying so.
-2. What Claude Code then changed or added, in a separate commit with its `Co-Authored-By` line.
-3. The task numbers in `.kiro/specs/computational-core/tasks.md` each part belongs to.
+Basis for calling it Kiro's: the commit message states that the content is Kiro's uncommitted
+work, unmodified, committed by Claude Code only to preserve it. That is the operator's and the
+committing agent's statement; git cannot show it. The snapshot was made before any completion
+work, which is the separation this register asks for.
 
-If the as-found state cannot be separated from the completion, the whole item is entered in
-section 6 as Claude Code work "continuing a Kiro session", and is not counted as Kiro.
+How it may be described: "Kiro left unfinished changes, which were preserved unchanged and then
+reviewed and completed with Claude Code." It is **not** counted in sections 3 or 4, and its 23
+tests are not added to "Kiro's verified tests" unless they reach `main` unchanged and pass there.
+
+Still to record when the completion is published (branch `claude/core-completion`, per the
+snapshot's message):
+
+1. What Claude Code changed or added on top of `bf24b08`, as separate commits with the
+   `Co-Authored-By` line.
+2. The task numbers in `.kiro/specs/computational-core/tasks.md` each part belongs to.
+3. Whether the snapshot's files reached `main` unchanged, changed, or not at all.
 
 ## 6. Subsequent Claude Code implementation
 
