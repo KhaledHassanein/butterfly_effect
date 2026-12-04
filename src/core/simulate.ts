@@ -45,13 +45,20 @@ export interface SimulationResult {
   readonly series: Readonly<Record<string, readonly number[]>>;
   readonly diagnostics: readonly Diagnostic[];
   readonly boundsViolated: boolean;
+  /** Total count of W_BOUND_VIOLATION events across all variables and ticks. */
+  readonly totalBoundViolations: number;
 }
 
 /** Options for simulate(). */
 export interface SimulateOptions {
   /** Intervention ids to activate (default: none = baseline). */
   selection?: readonly string[];
-  /** Override base parameter values (used by Monte Carlo). Absent -> nominal. */
+  /**
+   * Override base parameter values (used by Monte Carlo).
+   * Keys must be valid parameter ids in the model; values must be finite numbers
+   * within the parameter's declared bounds. Unknown keys and out-of-bounds values
+   * are rejected with structured errors (never silently dropped).
+   */
   parameterValues?: Readonly<Record<string, number>>;
 }
 
@@ -66,6 +73,12 @@ export function simulate(model: ValidatedModel, options?: SimulateOptions): Resu
   const m = model.model;
   const H = m.horizon;
   const selection = (options?.selection ?? []).slice().sort();
+
+  // Build a fast variable lookup map (avoid O(n) find() inside the tick loop)
+  const varById = new Map<string, (typeof m.variables)[number]>();
+  for (const v of m.variables) {
+    varById.set(v.id, v);
+  }
 
   // Build intervention overrides from selection
   const overrideMap = new Map<string, InterventionOverride[]>();
@@ -110,6 +123,30 @@ export function simulate(model: ValidatedModel, options?: SimulateOptions): Resu
     }
   }
 
+  // Validate and apply external parameter overrides
+  if (options?.parameterValues) {
+    for (const [id, val] of Object.entries(options.parameterValues)) {
+      // Must be a known parameter
+      const v = varById.get(id);
+      if (!v || v.type !== "parameter") {
+        return err("E_UNKNOWN_REF", { ref: id, reason: "not a parameter in this model" });
+      }
+      // Must be finite
+      if (!Number.isFinite(val)) {
+        return err("E_NON_FINITE_INPUT", { variable: id, value: val });
+      }
+      // Must be within declared bounds
+      if (v.bounds) {
+        if (v.bounds.min !== undefined && val < v.bounds.min) {
+          return err("E_PARAM_OUT_OF_BOUNDS", { variable: id, value: val, bound: "min" });
+        }
+        if (v.bounds.max !== undefined && val > v.bounds.max) {
+          return err("E_PARAM_OUT_OF_BOUNDS", { variable: id, value: val, bound: "max" });
+        }
+      }
+    }
+  }
+
   // Final parameter values (overridden by options.parameterValues for MC runs)
   const baseParams: Record<string, number> = { ...nominals, ...options?.parameterValues };
 
@@ -130,8 +167,9 @@ export function simulate(model: ValidatedModel, options?: SimulateOptions): Resu
   // Diagnostics accumulator
   const allDiagnostics: Diagnostic[] = [];
   const largeMagnitudeWarned: Record<string, boolean> = {};
+  // Track per-variable bound violation count and total count across all variables
   const boundViolationCounts: Record<string, number> = {};
-  const boundViolationFirst: Record<string, boolean> = {};
+  let totalBoundViolations = 0;
   let boundsViolated = false;
 
   // Previous-tick state values (start with initials)
@@ -161,7 +199,7 @@ export function simulate(model: ValidatedModel, options?: SimulateOptions): Resu
 
     // --- (2) Evaluate state/derived in Kahn order ---
     for (const id of model.order) {
-      const v = m.variables.find((x) => x.id === id);
+      const v = varById.get(id);
       if (!v || v.type === "parameter") continue; // parameters already set
 
       const ctx: EvalContext = {
@@ -190,18 +228,17 @@ export function simulate(model: ValidatedModel, options?: SimulateOptions): Resu
         const violatesMax = v.bounds.max !== undefined && value > v.bounds.max;
         if (violatesMin || violatesMax) {
           boundsViolated = true;
-          const count = (boundViolationCounts[id] ?? 0) + 1;
-          boundViolationCounts[id] = count;
-          if (!boundViolationFirst[id]) {
-            boundViolationFirst[id] = true;
-            const bound = violatesMin ? v.bounds.min! : v.bounds.max!;
-            allDiagnostics.push({
-              code: "W_BOUND_VIOLATION",
-              variable: id,
-              tick: t,
-              details: { value, bound, count: 1 },
-            });
-          }
+          const prevCount = boundViolationCounts[id] ?? 0;
+          boundViolationCounts[id] = prevCount + 1;
+          totalBoundViolations++;
+          // Emit one diagnostic per variable per tick (not just the first ever)
+          const bound = violatesMin ? v.bounds.min! : v.bounds.max!;
+          allDiagnostics.push({
+            code: "W_BOUND_VIOLATION",
+            variable: id,
+            tick: t,
+            details: { value, bound, violationCount: boundViolationCounts[id] },
+          });
         }
       }
 
@@ -212,9 +249,12 @@ export function simulate(model: ValidatedModel, options?: SimulateOptions): Resu
     for (const id of Object.keys(seriesAcc)) {
       if (currentValues[id] !== undefined) {
         seriesAcc[id].push(currentValues[id]);
-      } else {
-        // State or derived not yet in currentValues (shouldn't happen)
+      } else if (varById.get(id)?.type === "state") {
+        // State not yet updated (should not happen in a correct model) — use previous value
         seriesAcc[id].push(prevState[id] ?? 0);
+      } else {
+        // Should never be reached; fail explicitly rather than silently emitting 0
+        return err("E_NON_FINITE", { variable: id, tick: t, value: NaN, reason: "variable not evaluated" });
       }
     }
 
@@ -257,6 +297,7 @@ export function simulate(model: ValidatedModel, options?: SimulateOptions): Resu
     series,
     diagnostics: allDiagnostics,
     boundsViolated,
+    totalBoundViolations,
   });
 }
 
