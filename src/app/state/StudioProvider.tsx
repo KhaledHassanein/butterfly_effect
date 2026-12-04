@@ -11,6 +11,7 @@
  */
 import { useCallback, useLayoutEffect, useMemo, useReducer, useRef, type ReactNode } from 'react'
 import type { CoreError, Id, Result, StudySession } from '../engine/contract.ts'
+import { guardResult, guardValue } from '../engine/guard.ts'
 import { engineFor, type EnginePort } from '../engine/port.ts'
 import { runStudy, type StudyHandle } from '../engine/runner.ts'
 import { StudioContext, type StudioActions, type StudioContextValue } from './studioContext.ts'
@@ -93,7 +94,7 @@ export function StudioProvider({ engine, store, initialState, children }: Studio
       let selectionError: CoreError | null = null
       const checker = engineFor(engine, 'selection')
       if (valid && checker) {
-        const checked = checker.checkSelection(valid, sorted)
+        const checked = guardResult(() => checker.checkSelection(valid, sorted))
         if (!checked.ok) selectionError = checked.error
       }
       dispatch({ type: 'selection/set', selection: sorted, error: selectionError })
@@ -104,7 +105,7 @@ export function StudioProvider({ engine, store, initialState, children }: Studio
         return
       }
       const inputsKey = comparisonKey(valid.fingerprint, sorted)
-      const compared = comparer.compareScenarios(valid, sorted)
+      const compared = guardResult(() => comparer.compareScenarios(valid, sorted))
       dispatch({
         type: 'comparison/set',
         slot: compared.ok
@@ -124,10 +125,10 @@ export function StudioProvider({ engine, store, initialState, children }: Studio
       let graph: StudioState['graph'] = null
       const validator = engineFor(engine, 'validate')
       if (validator) {
-        const parsed = validator.parseModel(text)
+        const parsed = guardResult(() => validator.parseModel(text))
         validation = parsed.ok ? { status: 'valid', model: parsed.value } : { status: 'invalid', error: parsed.error }
         const grapher = engineFor(engine, 'graph')
-        if (parsed.ok && grapher) graph = grapher.deriveGraph(parsed.value)
+        if (parsed.ok && grapher) graph = guardValue(() => grapher.deriveGraph(parsed.value))
       }
       const document: LoadedDocument = {
         source,
@@ -236,7 +237,7 @@ export function StudioProvider({ engine, store, initialState, children }: Studio
         const api = engineFor(engine, 'monteCarlo')
         if (!valid || !api) return
         const config = buildMonteCarloConfig(valid.model, current.selection, current.study)
-        startStudy('monteCarlo', monteCarloKey(valid.fingerprint, config), api.createMonteCarloStudy(valid, config))
+        startStudy('monteCarlo', monteCarloKey(valid.fingerprint, config), guardResult(() => api.createMonteCarloStudy(valid, config)))
       },
       cancelMonteCarlo: () => cancel('monteCarlo'),
       runOptimization: () => {
@@ -246,7 +247,7 @@ export function StudioProvider({ engine, store, initialState, children }: Studio
         if (!valid || !api) return
         const config = buildOptimizationConfig(valid.model, current.optimizer, current.study)
         if (!config) return
-        startStudy('optimization', optimizationKey(valid.fingerprint, config), api.createOptimization(valid, config))
+        startStudy('optimization', optimizationKey(valid.fingerprint, config), guardResult(() => api.createOptimization(valid, config)))
       },
       cancelOptimization: () => cancel('optimization'),
       saveCurrentDocument: (name) => {

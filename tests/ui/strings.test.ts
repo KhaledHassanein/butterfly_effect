@@ -53,7 +53,9 @@ describe('error and warning messages', () => {
 
   it('has a fallback message, and no message for a code that does not exist', () => {
     expect(hasString('error.unknown')).toBe(true)
-    const known = new Set<string>([...ERROR_CODES, ...WARNING_CODES, 'unknown'])
+    // X_ENGINE_FAILURE is the studio's own code for "the engine threw" (src/app/engine/guard.ts).
+    // It is listed by name so any other message without an engine code is still caught.
+    const known = new Set<string>([...ERROR_CODES, ...WARNING_CODES, 'unknown', 'X_ENGINE_FAILURE'])
     const orphans = Object.keys(ERROR_STRINGS)
       .filter((key) => key.startsWith('error.'))
       .map((key) => key.slice('error.'.length))

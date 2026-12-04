@@ -72,6 +72,8 @@ export const ERROR_STRINGS = {
     'A value became extremely large, above 1e15, where ordinary floating-point numbers lose precision. The result is kept, but check the equations for runaway growth.',
   'error.W_UNUSED_VARIABLE':
     'A variable is defined but no equation refers to it and it is not an objective, so it has no effect on any result. Remove it if you do not need it.',
+  'error.X_ENGINE_FAILURE':
+    'The calculation engine stopped unexpectedly while handling this input, so nothing was calculated. This usually means the document has an unusual structure, such as extremely deep nesting. Check the file and try again.',
   'error.unknown':
     'Something unexpected went wrong and no code was given. Try the action again, and if it keeps happening, reload the page and re-import the model.',
 } as const
