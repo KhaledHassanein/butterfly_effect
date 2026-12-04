@@ -24,9 +24,11 @@ import { LIMITS } from "./limits.ts";
 import { RNG_VERSION, validateSeed } from "./rng.ts";
 import { createRunSampler } from "./sampling.ts";
 import { createSession } from "./session.ts";
+import { workPerTick } from "./workload.ts";
 import {
   capDiagnostics,
   checkCandidateCap,
+  checkRunCap,
   checkWorkCap,
   enumerateCandidates,
   selectCandidatePool,
@@ -197,8 +199,10 @@ export function createOptimization(
   const runs = uncertainty.value === null ? 1 : uncertainty.value.runs;
   const H = model.model.horizon;
   const nodes = model.totalAstNodes;
+  const variables = model.model.variables.length;
+  const perTick = workPerTick(model);
   const n = pool.value.length;
-  const candidateCap = checkCandidateCap(capDiagnostics(n, 0, runs, H, nodes));
+  const candidateCap = checkCandidateCap(capDiagnostics(n, 0, runs, H, perTick));
   if (!candidateCap.ok) return candidateCap;
 
   const enumeration = enumerateCandidates(model, pool.value, budget.value);
@@ -206,8 +210,10 @@ export function createOptimization(
   // Under uncertainty the winner and runner-up are simulated once more for their paired
   // comparison; counting them keeps the cap an upper bound on the real work.
   const comparison = uncertainty.value !== null && enumeration.value.evaluatedCount >= 2 ? 2 : 0;
-  const caps = capDiagnostics(n, enumeration.value.evaluatedCount, runs, H, nodes, comparison);
-  const workCap = checkWorkCap(caps, runs, H, nodes);
+  const caps = capDiagnostics(n, enumeration.value.evaluatedCount, runs, H, perTick, comparison);
+  const runCap = checkRunCap(enumeration.value.evaluatedCount + comparison, runs);
+  if (!runCap.ok) return runCap;
+  const workCap = checkWorkCap(caps, runs, H, nodes, variables, perTick);
   if (!workCap.ok) return workCap;
 
   // Common random numbers: run r of every candidate uses the same sampled inputs (F20, F27).

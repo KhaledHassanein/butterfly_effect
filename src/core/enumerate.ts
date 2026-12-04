@@ -105,18 +105,19 @@ export function selectCandidatePool(model: ValidatedModel, candidateIds: unknown
  *   not run because the candidate cap refused first).
  * @param runs - Runs per candidate (1 in deterministic mode).
  * @param horizon - Model horizon H.
- * @param totalAstNodes - Expression nodes of the whole model.
+ * @param perTickWork - Work per simulated tick of the whole model, `workPerTick(model)`
+ *   (see workload.ts).
  * @param comparisonCandidates - Candidates simulated a second time for the runner-up comparison
  *   (2 under uncertainty when at least two candidates reach simulation, else 0), so that work is
  *   inside the cap too (optimiser audit OA-3).
- * @returns The diagnostics; `workUnits` = (evaluated + comparison) x runs x H x nodes (F29, S1-b).
+ * @returns The diagnostics; `workUnits` = (evaluated + comparison) x runs x H x work per tick (F29, S1-b).
  */
 export function capDiagnostics(
   interventionCount: number,
   evaluatedCount: number,
   runs: number,
   horizon: number,
-  totalAstNodes: number,
+  perTickWork: number,
   comparisonCandidates = 0,
 ): CapDiagnostics {
   return {
@@ -124,7 +125,7 @@ export function capDiagnostics(
     candidateCount: 2 ** interventionCount,
     candidateCap: LIMITS.OPTIMIZER_CANDIDATES,
     evaluatedCount,
-    workUnits: (evaluatedCount + comparisonCandidates) * runs * horizon * totalAstNodes,
+    workUnits: (evaluatedCount + comparisonCandidates) * runs * horizon * perTickWork,
     workCap: LIMITS.WORK_BUDGET,
     workCapMeasured: false,
   };
@@ -149,19 +150,41 @@ export function checkCandidateCap(caps: CapDiagnostics): Result<void> {
 }
 
 /**
+ * Refuse a search that would simulate more than `LIMITS.SIMULATED_RUNS` runs in all.
+ *
+ * Why: every run has a cost outside the per-tick work figure (sampling, aggregating the objective
+ * and the metric bounds), which dominates for a tiny model searched over thousands of candidates.
+ *
+ * @param simulatedCandidates - Candidates that reach simulation, plus the runner-up comparison.
+ * @param runs - Runs per candidate (1 in deterministic mode).
+ * @returns ok, or `E_LIMIT_EXCEEDED` with `limit: "simulatedRuns"`, `value`, `max`,
+ *   `simulatedCandidates` and `runs`. Called before any simulation.
+ */
+export function checkRunCap(simulatedCandidates: number, runs: number): Result<void> {
+  const value = simulatedCandidates * runs;
+  if (value <= LIMITS.SIMULATED_RUNS) return ok(undefined);
+  return err("E_LIMIT_EXCEEDED", { limit: "simulatedRuns", value, max: LIMITS.SIMULATED_RUNS, simulatedCandidates, runs });
+}
+
+/**
  * Refuse a search whose simulation work exceeds the cap (F29, S1-b, R10.4). The cap is an
  * unmeasured assumption until it is timed on the real engine.
  *
  * @param caps - Diagnostics built after the cheap pass.
  * @param runs - Runs per candidate; @param horizon - H; @param totalAstNodes - model nodes.
+ * @param variables - Variable count of the model.
+ * @param perTickWork - The work per tick used to build `caps`, `workPerTick(model)`.
  * @returns ok, or `E_LIMIT_EXCEEDED` with `limit: "optimizerWork"`, `value`, `max`, every factor
- *   and the full `caps`.
+ *   (`evaluatedCount`, `runs`, `horizon`, `totalAstNodes`, `variables`, `workPerTick`) and the
+ *   full `caps`.
  */
 export function checkWorkCap(
   caps: CapDiagnostics,
   runs: number,
   horizon: number,
   totalAstNodes: number,
+  variables: number,
+  perTickWork: number,
 ): Result<void> {
   if (caps.workUnits <= caps.workCap) return ok(undefined);
   return err("E_LIMIT_EXCEEDED", {
@@ -172,6 +195,8 @@ export function checkWorkCap(
     runs,
     horizon,
     totalAstNodes,
+    variables,
+    workPerTick: perTickWork,
     caps,
   });
 }

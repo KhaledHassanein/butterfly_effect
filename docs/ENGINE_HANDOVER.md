@@ -211,6 +211,69 @@ subagent (Claude Sonnet); API contract review by an architect-role subagent (Cla
 only); final regression review by an auditor-role subagent (Claude Opus, read only). All roles are
 AI-simulated.
 
+## Security checkpoint: workload safeguards (4 Dec 2026, after the release team's review)
+
+The release assurance review of `43f819a` reported two release-blocking gaps (its findings N9 and
+N10) and the director authorised targeted corrections before pull request 5 is merged.
+
+Evidence: `npm run check`: 25 test files, 418 tests, build green (synthetic fixtures; Node 26 on
+the development laptop, not a browser).
+
+| Gap | Behaviour now | Contract change for the frontend |
+|---|---|---|
+| Objectives and constraints were unbounded; a study with default metrics tracked every objective | At most 32 objectives and 32 constraints per model, refused at load: `E_LIMIT_EXCEEDED {limit: "objectives" or "constraints", value, max}`. `planStudy` also refuses a defaulted metric list above 32 | A model file with more than 32 of either no longer loads. The shop example has 2 and 1 |
+| The work estimate multiplied by expression nodes only, so a parameter-only model scored zero and escaped the cap (a 19.7 s uninterrupted run was accepted) | Both estimates multiply by **work per tick = max(expression nodes, variables, 8)** (`src/core/workload.ts`, `LIMITS.WORK_PER_TICK_MIN`) | Refusal details keep `astNodes` / `totalAstNodes` and add `variables` and `workPerTick`. `caps.workUnits` is unchanged for every model with at least as many nodes as variables and at least 8 nodes (the shop: 142 nodes, 49 variables) |
+| Found by the timing review of this change: each simulated run has a cost and a memory reservation the per-tick estimate cannot see (1,025 scenarios x 1,000 runs of a two-variable model stayed under the cap, ran 16 to 26 s and reserved about 0.5 GB) | At most **200,000 simulated runs** per study or search (`LIMITS.SIMULATED_RUNS`): (scenarios + baseline) x runs, or (simulated candidates + runner-up comparison) x runs. Refused before any run: `E_LIMIT_EXCEEDED {limit: "simulatedRuns", value, max, scenarios or simulatedCandidates, runs}` | **New refusal the screens can meet:** more than 200 scenarios at 1,000 runs; a search under uncertainty that simulates more than 2,000 candidates at 100 runs (a full 12-intervention search). The shop search (78 candidates) and the deterministic 4,096-candidate search are unaffected |
+
+Why this unit (measured, lead session, Monte Carlo on synthetic models): about 90 to 100 ns per
+variable per tick whatever its kind (200 parameters, no expression: 17.7 microseconds per tick; 1
+parameter and 199 one-node variables: 19.9); the shop example 12.5 to 17.8 microseconds per tick.
+With max(nodes, variables) the cost was 85 to 126 ns per unit across those shapes. Tracked
+metrics and thresholds made no measurable difference on an ordinary model (2 against 64 tracked:
+250 ms against 249 ms), so they stay capped in number and outside the formula. The minimum of 8
+was added after the independent audit: a one-parameter model with 32 objectives, 32 thresholds
+and 50 scenarios, exactly at the cap under max(nodes, variables), ran 21.4 s (a fixed cost per
+tick plus per-run aggregation, which only matter for a tiny model). With the minimum that study
+is refused, and the largest version still allowed ran 2.0 s.
+
+Checks after the change: the release lead's 30 black-box checks on the shop example all pass with
+unchanged figures; both reported reproductions are now refused in under a millisecond; the
+auditor compared the complete JSON output of `simulate`, the fingerprint, `runMonteCarlo` and
+`optimize` (nominal and under uncertainty) between `43f819a` and the changed tree on the shop
+example and BM-A to BM-D: byte-identical (169,946 bytes each), before the minimum was added; the
+minimum changed no existing test expectation.
+
+Independent audit (auditor role, Claude Opus, AI-simulated, did not write the code): pass with
+notes, no scientific regression.
+
+| Finding | Outcome |
+|---|---|
+| W1 estimate still 2 to 4 times too low for tiny models with many tracked quantities (21.4 s at the cap) | **Fixed:** minimum work per tick of 8, then the simulated-run limit; regression tests added |
+| W2 the foundation and the Kiro specification still state the old formula | Design section 13 and the foundation's item 29 now record the as-built formula. `requirements.md` (R10, limits list) is **not** changed: director's decision |
+| W3 optional arguments of `checkWorkCap` could report a wrong factor | **Fixed:** both are required |
+| W4 stale comment in `limits.ts` | **Fixed** |
+| W5 the 32-constraint test only loaded the model; a wall-clock assertion could be flaky | **Fixed:** the optimiser now runs with 32 metric bounds; the timing assertion is removed |
+| W6 a model with several faults may now report the objectives limit first | No change; noted |
+
+Authorship: design, measurements and the corrections after audit by the lead session (Claude
+Fable 5.2); implementation and tests by a TypeScript-engineer-role subagent (Claude Sonnet);
+audit by an auditor-role subagent (Claude Opus). A separate timing review by a
+performance-engineer-role subagent (Claude Sonnet) is recorded below. None of this
+is Kiro's work.
+
+Timing review (performance-engineer role, Claude Sonnet, AI-simulated; ran the engine on about
+25 model shapes, one laptop, Node, best of two, noise about 25%): cost per work unit for models
+of 8 or more units per tick was 17 to 107 ns (the shop example 77 to 123 ns, 3.8 to 6.1 s at the
+cap); no operator, bound check, `prev` chain or intervention-window scan cost more per unit than
+the shop mix; overlapping windows on one parameter are refused at load. Its verdict on
+max(nodes, variables) was "yes, with a residual factor" from the per-run cost above, which led to
+the simulated-run limit. Measured by the lead after that limit: the largest tiny-model studies
+still accepted (200 scenarios x 1,000 runs x horizon 31, and 1,025 x 195 x 31, each with 64
+tracked quantities) ran 5.2 s and 4.5 s and reserved about 100 MB. That is the same order as the
+shop example at the cap. The timing reviewer did not re-run after the simulated-run limit was
+added; the auditor's byte-identical comparison was made before the minimum and that limit were
+added (neither can change a computed value: both only refuse).
+
 ### Final public API (`src/core/index.ts`)
 
 - Model: `parseModel`, `validateModel`, `computeFingerprint`, `canonicalJson`, `deriveGraph`, `LIMITS`, `ERROR_CODES`.
@@ -236,6 +299,9 @@ AI-simulated.
 - Not done by ruling: sensitivity analysis (task 12).
 - Not verified: behaviour and speed in a browser or worker; bit-identical results across browsers.
 - Speed measured once in Node only: 6.4 to 10.5 s per 5x10^7 work units on the development laptop.
+- The work estimate is a coarse guard, not a time guarantee: measured cost per unit varied by about
+  a factor of five between model shapes (always at or below the shop example's cost per unit in
+  the shapes measured). Memory for the largest allowed study is about 100 MB (release finding N1).
 - Not implemented, judged optional (in specialist documents, not in the requirements or foundation):
   share of runs in which the scenario is better (ST 5.4), `tieResolution` and score-statistic
   fields in the optimiser result (OPT 3.2).

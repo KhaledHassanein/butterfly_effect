@@ -138,7 +138,7 @@ describe("caps (F29, S1-b)", () => {
       workCap: 50000000,
       workCapMeasured: false,
     });
-    const error = unwrapError(checkWorkCap(caps, 1000, 1000, 19));
+    const error = unwrapError(checkWorkCap(caps, 1000, 1000, 19, 9, 19));
     expect(error.details).toMatchObject({
       limit: "optimizerWork",
       value: 247000000,
@@ -148,6 +148,6 @@ describe("caps (F29, S1-b)", () => {
       horizon: 1000,
       totalAstNodes: 19,
     });
-    expect(checkWorkCap(capDiagnostics(4, 13, 1, 3, 19), 1, 3, 19).ok).toBe(true);
+    expect(checkWorkCap(capDiagnostics(4, 13, 1, 3, 19), 1, 3, 19, 9, 19).ok).toBe(true);
   });
 });

@@ -19,7 +19,21 @@ export const LIMITS = {
   OPTIMIZER_INTERVENTIONS: 12, // S1-g: at most 12 enumerated in one call (2^12 = 4096)
   MONTE_CARLO_RUNS_MIN: 100,
   MONTE_CARLO_RUNS_MAX: 1000,
-  WORK_BUDGET: 50_000_000, // runs × H × totalNodes ≤ 5e7 (unmeasured assumption, to be timed)
+  WORK_BUDGET: 50_000_000, // units × runs × H × work per tick ≤ 5e7 (provisional; see workload.ts)
+  // Smallest work-per-tick figure any model is charged. A tick has a fixed cost (tables, the
+  // evaluation context) and every run aggregates up to 64 tracked quantities over the horizon,
+  // whatever the model's size: a one-parameter model measured about 200 ns per tick alone and
+  // about 430 ns with 32 metrics and 32 thresholds, against roughly 100 ns per unit for ordinary
+  // models. 8 units covers that with margin.
+  WORK_PER_TICK_MIN: 8,
+  // Simulated runs in one study or search: (scenarios + baseline) x runs, or simulated candidates
+  // x runs. Each run has a cost the per-tick estimate cannot see (sampling its inputs, aggregating
+  // up to 64 tracked quantities: about 14 microseconds measured), and a study reserves 8 bytes per
+  // run per tracked quantity. Without this limit 1,025 scenarios x 1,000 runs of a two-variable
+  // model stayed under the work budget and ran 26 s while reserving about 0.5 GB. 200,000 bounds
+  // the unseen cost near 3 s and the memory near 100 MB, and still allows 1,025 scenarios at 100
+  // runs or 200 scenarios at 1,000.
+  SIMULATED_RUNS: 200_000,
   MODEL_JSON_BYTES: 1_000_000, // UTF-8 bytes, not characters
   ID_MAX_LENGTH: 64,
   LITERAL_MAX_MAGNITUDE: 1e15,
@@ -35,4 +49,10 @@ export const LIMITS = {
   // (completion audit A6). 32 is far above what one screen can show.
   STUDY_METRICS: 32,
   STUDY_THRESHOLDS: 32,
+  // A study's default metrics are the model's objectives, and every `metricBound` constraint is
+  // evaluated for every run of every optimiser candidate; neither is in the work estimate, so
+  // their number is capped at model load. 32 equals STUDY_METRICS, so a defaulted metric list can
+  // never exceed the explicit limit.
+  OBJECTIVES: 32,
+  CONSTRAINTS: 32,
 } as const;

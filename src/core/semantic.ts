@@ -86,6 +86,12 @@ function checkDocument(model: StructuredModel): Result<void> {
       max: LIMITS.INTERVENTIONS,
     });
   }
+  if (model.objectives.length > LIMITS.OBJECTIVES) {
+    return err("E_LIMIT_EXCEEDED", { limit: "objectives", value: model.objectives.length, max: LIMITS.OBJECTIVES });
+  }
+  if (model.constraints.length > LIMITS.CONSTRAINTS) {
+    return err("E_LIMIT_EXCEEDED", { limit: "constraints", value: model.constraints.length, max: LIMITS.CONSTRAINTS });
+  }
   return ok(undefined);
 }
 

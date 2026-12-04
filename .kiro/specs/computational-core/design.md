@@ -537,6 +537,9 @@ section, this section describes the code.
 | Rejected `bound_violated` rows | keep `objective` and `boundValues`; only feasible rows have `scoreKey` | BM-D shows J for those rows |
 | Cancelled optimisation | `E_CANCELLED` details carry `candidates` (rows so far, `not_evaluated` marked), no winner | R10.15; section 4 said only `E_CANCELLED` |
 | Study limits | at most 32 metrics and 32 thresholds | They are outside the work formula |
+| Model limits | at most 32 objectives and 32 constraints, refused at load | Default metrics are the objectives; metric bounds run for every candidate run (release review N9) |
+| Work formula | units x runs x horizon x **work per tick**, where work per tick = max(expression nodes, variables, 8); sections 3.6 and 11 and R10 say "AST nodes" | A parameter-only model scored zero and escaped the cap (release review N10); measurements in `docs/ENGINE_HANDOVER.md` |
+| Simulated runs | at most 200,000 per study or search ((scenarios + baseline) x runs; simulated candidates x runs), `E_LIMIT_EXCEEDED` with `limit: "simulatedRuns"` | Per-run cost and memory are outside the per-tick formula; a full 12-intervention search under uncertainty (4,096 x 100 runs) is therefore refused |
 | Paired difference | `pairedDifferenceUnavailable: "noJointlyValidRuns"` when nothing can be paired; `flaggedRuns.share` added | Explicit, never silently absent; R9.9 |
 | Unsafe text | directional embedding, override and isolate controls and C1 controls refused in model text | Display-order spoofing; ordinary right-to-left text unaffected |
 | Session before completion | `result()` returns `E_CANCELLED` with `reason: "notFinished"` | One code for "no result yet" |

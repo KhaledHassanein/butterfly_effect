@@ -13,6 +13,7 @@ import type { Result } from "./errors.ts";
 import { err, ok } from "./errors.ts";
 import { LIMITS } from "./limits.ts";
 import { validateSeed } from "./rng.ts";
+import { workPerTick } from "./workload.ts";
 import { checkSelection } from "./interventions.ts";
 import type { Selection } from "./interventions.ts";
 import { codeUnitCompare, controlCharacterIndex, directionalControlIndex } from "./text.ts";
@@ -126,8 +127,11 @@ function checkUniqueIds(items: readonly { readonly id: string }[], reserved: rea
  *   threshold ids, including a scenario called "baseline"), any `checkSelection` failure with the
  *   `scenario` id added, `E_UNKNOWN_REF` (metric or threshold variable), `E_NON_FINITE_INPUT`
  *   (threshold value), `E_LIMIT_EXCEEDED` with `limit: "metrics"` or `"thresholds"` (more than 32
- *   of either) or `"scenarios"`, and with `limit: "monteCarloWork"` when
- *   scenarios × runs × horizon × AST nodes exceeds the work budget (F29: an unmeasured assumption).
+ *   of either) or `"scenarios"`, with `limit: "simulatedRuns"` when (scenarios + baseline) × runs
+ *   exceeds 200,000, and with `limit: "monteCarloWork"` when
+ *   scenarios × runs × horizon × work per tick (`max(AST nodes, variables)`, see workload.ts)
+ *   exceeds the work budget (F29: an unmeasured assumption). The details keep `astNodes` and add
+ *   `variables` and `workPerTick`.
  */
 export function planStudy(model: ValidatedModel, config: MonteCarloConfig): Result<StudyPlan> {
   const raw: unknown = config;
@@ -188,7 +192,20 @@ export function planStudy(model: ValidatedModel, config: MonteCarloConfig): Resu
     ...scenarios.value.slice().sort((a, b) => codeUnitCompare(a.id, b.id)),
   ];
 
-  const work = allScenarios.length * runs * model.model.horizon * model.totalAstNodes;
+  // The run count is limited on its own: per-run cost and memory are outside the per-tick figure.
+  const simulatedRuns = allScenarios.length * runs;
+  if (simulatedRuns > LIMITS.SIMULATED_RUNS) {
+    return err("E_LIMIT_EXCEEDED", {
+      limit: "simulatedRuns",
+      value: simulatedRuns,
+      max: LIMITS.SIMULATED_RUNS,
+      scenarios: allScenarios.length,
+      runs,
+    });
+  }
+
+  const perTick = workPerTick(model);
+  const work = allScenarios.length * runs * model.model.horizon * perTick;
   if (work > LIMITS.WORK_BUDGET) {
     return err("E_LIMIT_EXCEEDED", {
       limit: "monteCarloWork",
@@ -198,6 +215,8 @@ export function planStudy(model: ValidatedModel, config: MonteCarloConfig): Resu
       runs,
       horizon: model.model.horizon,
       astNodes: model.totalAstNodes,
+      variables: model.model.variables.length,
+      workPerTick: perTick,
     });
   }
 
@@ -206,6 +225,11 @@ export function planStudy(model: ValidatedModel, config: MonteCarloConfig): Resu
     metrics.value.length > 0
       ? metrics.value
       : model.model.objectives.map((o) => ({ variable: o.variable, aggregate: o.aggregate }));
+  // Defence in depth: a model loaded through parseModel cannot get here with too many objectives,
+  // but the plan must not depend on that.
+  if (chosen.length > LIMITS.STUDY_METRICS) {
+    return err("E_LIMIT_EXCEEDED", { limit: "metrics", value: chosen.length, max: LIMITS.STUDY_METRICS });
+  }
 
   return ok({ seed: seed.value, runs, scenarios: allScenarios, metrics: chosen, thresholds: thresholds.value });
 }

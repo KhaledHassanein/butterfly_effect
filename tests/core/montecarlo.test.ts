@@ -179,7 +179,7 @@ describe("run count, seed and configuration validation", () => {
     // 7 scenarios x 1000 runs x 1000 ticks x 9 nodes = 6.3e7 > 5e7
     expect(error).toEqual({
       code: "E_LIMIT_EXCEEDED",
-      details: { limit: "monteCarloWork", value: 63_000_000, max: 50_000_000, scenarios: 7, runs: 1000, horizon: 1000, astNodes: 9 },
+      details: { limit: "monteCarloWork", value: 63_000_000, max: 50_000_000, scenarios: 7, runs: 1000, horizon: 1000, astNodes: 9, variables: 5, workPerTick: 9 },
     });
   });
 });
