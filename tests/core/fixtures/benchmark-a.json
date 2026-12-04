@@ -1,0 +1,80 @@
+{
+  "schemaVersion": "1.0",
+  "id": "queue_benchmark",
+  "name": "Single queue benchmark",
+  "timeStep": { "value": 1, "unit": "tick" },
+  "horizon": 3,
+  "variables": [
+    {
+      "id": "demand",
+      "type": "parameter",
+      "label": "Incoming demand",
+      "unit": "requests/tick",
+      "source": { "kind": "assumption", "note": "Synthetic fixture" },
+      "bounds": { "min": 0 },
+      "distribution": { "kind": "fixed", "value": 10 }
+    },
+    {
+      "id": "capacity",
+      "type": "parameter",
+      "label": "Service capacity",
+      "unit": "requests/tick",
+      "source": { "kind": "assumption", "note": "Synthetic fixture" },
+      "bounds": { "min": 0 },
+      "distribution": { "kind": "fixed", "value": 6 }
+    },
+    {
+      "id": "load",
+      "type": "derived",
+      "label": "Available load",
+      "unit": "requests",
+      "source": { "kind": "assumption", "note": "Carry-over plus arrivals" },
+      "expr": {
+        "op": "add",
+        "args": [{ "op": "prev", "id": "backlog" }, { "op": "ref", "id": "demand" }]
+      }
+    },
+    {
+      "id": "served",
+      "type": "derived",
+      "label": "Served requests",
+      "unit": "requests/tick",
+      "source": { "kind": "assumption", "note": "Capacity-limited service" },
+      "expr": {
+        "op": "min",
+        "args": [{ "op": "ref", "id": "load" }, { "op": "ref", "id": "capacity" }]
+      }
+    },
+    {
+      "id": "backlog",
+      "type": "state",
+      "label": "End-of-tick backlog",
+      "unit": "requests",
+      "source": { "kind": "assumption", "note": "Unserved requests wait; none are dropped" },
+      "bounds": { "min": 0 },
+      "initial": 0,
+      "expr": {
+        "op": "sub",
+        "args": [{ "op": "ref", "id": "load" }, { "op": "ref", "id": "served" }]
+      }
+    }
+  ],
+  "interventions": [
+    {
+      "id": "scale_to_10",
+      "label": "Raise capacity to 10",
+      "target": "capacity",
+      "value": 10,
+      "costCents": 5000
+    }
+  ],
+  "objectives": [
+    {
+      "id": "min_final_backlog",
+      "variable": "backlog",
+      "aggregate": "final",
+      "direction": "minimize"
+    }
+  ],
+  "constraints": [{ "kind": "budget", "maxCents": 10000 }]
+}

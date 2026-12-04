@@ -7,6 +7,7 @@ such and is not treated as a confirmed billing figure. Nothing is entered in adv
 | Date/time (Cairo) | Milestone | What Kiro produced (files) | Credits used | Evidence (commit, test output) |
 |---|---|---|---|---|
 | 4 Dec 2026 | K1 | Six files at their original paths: `SCIENTIFIC_FOUNDATION.md`, `.kiro/specs/core-computational-engine.md`, `.kiro/tasks.md`, `.kiro/steering/core-engine.md`, `.kiro/steering/scientific-integrity.md`, `.kiro/steering/agent-ownership.md` | about 4.44 (Kiro's reported estimate; not an independently confirmed billing figure) | commit `df40a98` |
+| 4 Dec 2026 | K2A CP1 | 14 source files in `src/core/`, 9 test files in `tests/core/`, 5 fixture JSON files in `tests/core/fixtures/`, `src/core/index.ts` | TBD (read from Kiro interface after session) | CP1 commit on `main`; `npm run check` passed: 117 tests, 0 errors, build green |
 
 ## Work on Kiro-owned paths done by another agent
 

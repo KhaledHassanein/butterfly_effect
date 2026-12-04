@@ -4,7 +4,7 @@ Single resume file and master task list. Update it in every change. Nothing here
 a command was actually run; anything not checked is written as `not verified`.
 
 **Deadline:** Sat 5 Dec 2026 00:00 Cairo (Fri 4 Dec 22:00 UTC). Internal stop 23:00 Cairo.
-**Last updated:** 4 Dec 2026, end of S1 (specification reconciliation), on branch `claude/s1-spec-reconciliation`, awaiting review.
+**Last updated:** 4 Dec 2026, end of K2A CP1 (deterministic engine Tasks 1–7), on branch `main`.
 **Sequence:** C0 → G0 → R1 → K1 → S1 → K2 → C1 → C2 → K3 → C3 → QA → RELEASE.
 
 ## Milestones
@@ -16,7 +16,7 @@ a command was actually run; anything not checked is written as `not verified`.
 | R1 | Scientific foundation: specialist agents, research documents, independent audit | Claude Code (research agents) | **Done** (offered as pull request #1, never merged; superseded by the S1 pull request) |
 | K1 | Requirements-first spec + steering in `.kiro/` | Kiro | **Done, superseded in part - see S1** (ran on `main` before the research was merged; commit `df40a98`) |
 | S1 | Reconcile the Kiro K1 files with the audited research foundation | Claude Code (specialist roles) | **Done, in review** (pull request open; not merged) |
-| K2 | Core engine + tests in `src/core`, `tests/core` | Kiro | **Next**, only after the S1 pull request is merged (prompt: `docs/research/KIRO_K2_PROMPT.md`) |
+| K2 | Core engine + tests in `src/core`, `tests/core` | Kiro | **K2A CP1 done** (Tasks 1–7, deterministic engine; commit on `main`). Task 8 (Monte Carlo) is K2B. |
 | C1 | Full P0 studio UI on top of the Kiro core | Claude Code | Not started |
 | C2 | End-to-end hardening, METHODOLOGY, README | Claude Code | Not started |
 | K3 | Spec review, extra property test, real Kiro hook, optional CLI | Kiro | Not started |
@@ -204,13 +204,85 @@ No engine code exists; nothing in `src/core` or `tests/core` was created.
 | Browser render (visual) | — | `not verified` (no browser session in C0) |
 | Playwright smoke | — | `not verified` (browsers not installed; C1) |
 
+## K2A CP1: deterministic engine Tasks 1–7 (4 Dec 2026)
+
+Kiro implemented the deterministic simulation engine on `main` in a single session.
+
+### Source files created (`src/core/`)
+
+| File | Purpose |
+|---|---|
+| `errors.ts` | `ErrorCode`, `WarningCode`, `CoreError`, `Diagnostic`, `Result<T>`, `ok/err`, `CoreFailure`, `ERROR_CODES` |
+| `limits.ts` | `LIMITS` constants (MS §9; candidates=4096 per F29) |
+| `types.ts` | Normative model types from MS §11 (`op`-based AST, `expr`, `clamp(lo,x,hi)`) |
+| `schema.ts` | Zod structural + semantic validation → `ValidatedModel`; `validateModel`, `parseModel` |
+| `expr.ts` | `walkRefs`, `astMetrics`, `EvalContext`, `evaluate` (lazy if, exact comparisons, E_DIV_ZERO, E_CLAMP_RANGE, E_NON_FINITE, W_LARGE_MAGNITUDE) |
+| `order.ts` | `topologicalOrder` (Kahn + min-id tie-break), `extractEdges`, `DependencyEdge` |
+| `simulate.ts` | `simulate`, `nominalParameterValues`, `SimulationResult`, `ScenarioConfig` |
+| `metrics.ts` | `aggregateMetric` (final/sum/max/mean left-to-right) |
+| `compare.ts` | `compareScenarios`, `ComparisonResult` |
+| `graph.ts` | `deriveGraph`, `GraphNode`, `GraphEdge`, `DependencyGraph` |
+| `canonical-json.ts` | `canonicalJson` (RFC 8785; rejects lone surrogates, `-0`→`"0"`) |
+| `sha256.ts` | `sha256Hex`, `sha256Bytes` (pure TypeScript FIPS 180-4; no `node:crypto`) |
+| `fingerprint.ts` | `computeFingerprint` ("sha256:" + hex; sorts variables/interventions by id) |
+| `index.ts` | Phase 1 public API re-exports |
+
+### Test files created (`tests/core/`)
+
+| File | Tests |
+|---|---|
+| `errors.test.ts` | 4 |
+| `schema.test.ts` | 25 |
+| `expr.test.ts` | 21 |
+| `order.test.ts` | 6 |
+| `simulate.test.ts` | 16 |
+| `interventions.test.ts` | 9 |
+| `graph.test.ts` | 5 |
+| `sha256.test.ts` | 15 |
+| `hygiene.test.ts` | 8 |
+| **Total (engine)** | **109** |
+
+Pre-existing asset tests: 8. Grand total: **117 tests, 10 test files**.
+
+### Benchmark verification (MS §11 / VERIFICATION_BENCHMARKS.md)
+
+| Benchmark | Result |
+|---|---|
+| A1 backlog: initial=4,8,12 nominal cap | Exact match |
+| A2 backlog: cap=10 → 0,0,0 | Exact match |
+| A3 interventions: 4,4,8 (MS §8.2 table) | Exact match |
+| A4 backlog: initial=0 | Exact match |
+| A5 backlog: initial=16 | Exact match |
+| A6 backlog: demand=6 cap=10 initial=12 | Exact match |
+| B delayed autoscaling | Exact match |
+| C retry storm | Exact match |
+| CB circuit breaker | Exact match |
+| D goal-seeking autoscaler | Exact match |
+
+Fingerprint vector: `sha256:4d09b305cd99f04a4c67d4388e452c7a8d5fb51b8df432f340e111dc57f0e10f` (benchmark-a.json, variables and interventions sorted by id, RFC 8785 canonical JSON).
+
+### Key design decisions made in K2A
+
+- **SHA-256**: Pure synchronous TypeScript (not `node:crypto` or WebCrypto) — `validateModel` must stay synchronous and `src/core` must not import `node:` (design §8, ST §1.6).
+- **Cycle detection**: Walk successors starting from smallest id (MS §2.2). First attempt walked predecessors; corrected to build successor map.
+- **Bounds check order**: `E_INVALID_BOUNDS` checked before `E_PARAM_OUT_OF_BOUNDS` so the former takes precedence.
+
+### Verification (K2A CP1)
+
+| Check | Command | Result |
+|---|---|---|
+| Typecheck | `npm run typecheck` | pass, 0 errors |
+| Lint | `npm run lint` | pass, 0 warnings |
+| Tests | `npm run test` | 10 files, 117 tests, 0 failures |
+| Production build | `npm run build` | pass, 19 modules, JS 220 kB (69 kB gzip) |
+| Full suite | `npm run check` | **pass** |
+
 ## Outstanding work
 
 - [x] K1: Kiro spec and steering. Done 4 Dec 2026 (superseded in part by S1).
-- [ ] Director: review and merge the S1 pull request; then close PR #1 without merging and delete
-      its branch; confirm ecommerce as primary scenario (ADR-008).
-- [ ] K2: Kiro core and tests, using `docs/research/KIRO_K2_PROMPT.md`, only after the S1 pull
-      request is merged (check first that the inputs exist on `main`, ADR-013).
+- [x] Director: reviewed and merged the S1 pull request (K2A started directly on `main`; S1 content already on `main`).
+- [x] K2A CP1: Tasks 1–7 deterministic engine. Done 4 Dec 2026, commit on `main`.
+- [ ] K2B: Task 8 Monte Carlo (Kiro), using `docs/research/KIRO_K2_PROMPT.md`.
 - [ ] C1: convert the ecommerce model JSON to the normative schema, fix `receipts` for sampled lead
       times, regenerate its Monte Carlo figures with the engine, then re-audit.
 - [ ] C1 or P1: same conversion for the clinic model; use the audit's corrected optimum (6.20).
@@ -231,13 +303,13 @@ No engine code exists; nothing in `src/core` or `tests/core` was created.
 | Gate | Meaning | Status |
 |---|---|---|
 | G1 | Clean install + dev server works | **Pass** for `npm install` + dev server; `npm ci` from a fresh clone `not verified` |
-| G2 | Core tests pass; backlog fixture 4/8/12; cap 10 gives 0/0/0 | Not started |
-| G3 | Arbitrary valid model changes outputs; cycles and non-finite rejected | Not started |
-| G4 | Same seed gives identical Monte Carlo; quantiles ordered | Not started |
+| G2 | Core tests pass; backlog fixture 4/8/12; cap 10 gives 0/0/0 | **Pass** (K2A CP1: benchmarks A1–A6, B, C, CB, D all pass; 117 tests green) |
+| G3 | Arbitrary valid model changes outputs; cycles and non-finite rejected | **Pass** (K2A CP1: schema validation, cycle detection, non-finite guard in expr.ts) |
+| G4 | Same seed gives identical Monte Carlo; quantiles ordered | Not started (K2B) |
 | G5 | Optimizer respects budget, matches exhaustive reference, deterministic ties | Not started |
-| G6 | Graph edges derived from AST; current vs previous-step edges distinguished | Not started |
+| G6 | Graph edges derived from AST; current vs previous-step edges distinguished | **Pass** (K2A CP1: graph.ts, benchmark A exact edge set, benchmark B previous edges) |
 | G7 | UI matches engine outputs, handles malformed files, one realistic workflow | Not started |
-| G8 | Production build + browser smoke, accessible, no network needed for core | Not started |
+| G8 | Production build + browser smoke, accessible, no network needed for core | **Build pass** (K2A CP1). Browser smoke not started. |
 | G9 | Public URL, public GitHub, license, `.kiro` committed, video, truthful writeup | Not started |
 
 ## Kiro credits

@@ -1,0 +1,119 @@
+{
+  "schemaVersion": "1.0",
+  "id": "delayed_autoscaling",
+  "name": "Queue with delayed autoscaling",
+  "timeStep": { "value": 1, "unit": "minute" },
+  "horizon": 8,
+  "variables": [
+    {
+      "id": "demand",
+      "type": "parameter",
+      "label": "Incoming demand",
+      "unit": "requests/tick",
+      "source": { "kind": "assumption", "note": "Synthetic" },
+      "bounds": { "min": 0 },
+      "distribution": { "kind": "fixed", "value": 10 }
+    },
+    {
+      "id": "per_replica",
+      "type": "parameter",
+      "label": "Capacity per replica",
+      "unit": "requests/(replica*tick)",
+      "source": { "kind": "assumption", "note": "Synthetic" },
+      "bounds": { "min": 0.000001 },
+      "distribution": { "kind": "fixed", "value": 2 }
+    },
+    {
+      "id": "capacity",
+      "type": "derived",
+      "label": "Effective capacity",
+      "unit": "requests/tick",
+      "source": { "kind": "assumption", "note": "Replicas online at start of tick" },
+      "expr": {
+        "op": "mul",
+        "args": [{ "op": "prev", "id": "replicas" }, { "op": "ref", "id": "per_replica" }]
+      }
+    },
+    {
+      "id": "load",
+      "type": "derived",
+      "label": "Available load",
+      "unit": "requests",
+      "source": { "kind": "assumption", "note": "" },
+      "expr": {
+        "op": "add",
+        "args": [{ "op": "prev", "id": "backlog" }, { "op": "ref", "id": "demand" }]
+      }
+    },
+    {
+      "id": "served",
+      "type": "derived",
+      "label": "Served requests",
+      "unit": "requests/tick",
+      "source": { "kind": "assumption", "note": "" },
+      "expr": {
+        "op": "min",
+        "args": [{ "op": "ref", "id": "load" }, { "op": "ref", "id": "capacity" }]
+      }
+    },
+    {
+      "id": "backlog",
+      "type": "state",
+      "label": "Backlog",
+      "unit": "requests",
+      "initial": 0,
+      "source": { "kind": "assumption", "note": "" },
+      "bounds": { "min": 0 },
+      "expr": {
+        "op": "sub",
+        "args": [{ "op": "ref", "id": "load" }, { "op": "ref", "id": "served" }]
+      }
+    },
+    {
+      "id": "order",
+      "type": "state",
+      "label": "Replicas ordered this tick",
+      "unit": "replicas",
+      "initial": 0,
+      "source": { "kind": "assumption", "note": "Orders the capacity shortfall" },
+      "expr": {
+        "op": "max",
+        "args": [
+          { "op": "lit", "value": 0 },
+          {
+            "op": "div",
+            "args": [
+              {
+                "op": "sub",
+                "args": [{ "op": "ref", "id": "demand" }, { "op": "ref", "id": "capacity" }]
+              },
+              { "op": "ref", "id": "per_replica" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "replicas",
+      "type": "state",
+      "label": "Replicas online",
+      "unit": "replicas",
+      "initial": 3,
+      "source": { "kind": "assumption", "note": "Orders arrive one tick later" },
+      "expr": {
+        "op": "add",
+        "args": [{ "op": "prev", "id": "replicas" }, { "op": "prev", "id": "order" }]
+      }
+    }
+  ],
+  "interventions": [],
+  "objectives": [
+    {
+      "id": "backlog_time",
+      "variable": "backlog",
+      "aggregate": "sum",
+      "direction": "minimize"
+    }
+  ],
+  "constraints": []
+}
