@@ -137,13 +137,15 @@ Any failure in D1 to D7 or D10 blocks submission of that URL.
 
 - The deploy workflow runs only by hand, so later pushes to `main` cannot change or break the
   judged site.
-- Do not rename the repository, make it private or disable Pages until results are announced
-  **[judging end date: see `SUBMISSION_READINESS_CHECKLIST.md`]**.
+- The rules require the project to stay available "free of charge and without any restriction"
+  until the Judging Period ends: **29 Jan 2027**. Do not rename the repository, make it private or
+  disable Pages before then.
 - **Rollback:** run the workflow again from the last good tag (Actions → Run workflow → choose the
   tag), or re-upload the previous `dist` on the fallback host.
-- If the primary URL fails after submission, deploy the same tag to the fallback host and update
-  the Devpost link only if the rules allow edits after the deadline **[NOT READ: operator to
-  confirm]**.
+- If the primary URL fails after submission, first try to restore it (re-run the workflow from
+  the release tag). The rules do not allow changing the submission after the deadline, so
+  the submitted link cannot be edited: contact the hackathon manager through Devpost instead.
+  This makes D1 to D10 before submission the real safeguard.
 
 ## 8. Open decisions for the operator
 

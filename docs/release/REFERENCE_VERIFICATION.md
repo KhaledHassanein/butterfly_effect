@@ -5,6 +5,11 @@ credential). Scope: the "Not verified" entries in `docs/research/REFERENCE_LIBRA
 tools in `BUILD_HANDOFF.md` section 9. `REFERENCE_LIBRARY.md` was not edited; updates are proposed
 in section 6.
 
+> **Read sections 7 and 8 first.** Sections 0 to 6 are the literature researcher's report, written
+> while the session's network was blocked (no page opened). The network was opened later the same
+> day and the lead then opened the records listed in sections 7 and 8. Where they differ, sections
+> 7 and 8 are the current position.
+
 ## 0. What went wrong with access (read first)
 
 - **No page was opened.** Every `WebFetch` call failed with `getaddrinfo ENOTFOUND` (api.crossref.org,
@@ -18,7 +23,7 @@ in section 6.
 - Nothing here verifies that a source supports the model. All model values remain illustrative
   assumptions, and results are conditional on the stated model assumptions.
 
-## 1. Summary counts (21 items: 17 library entries/tools, D5 and D6 counted as two parts each where split)
+## 1. Summary counts (15 items: 11 library entries and 4 tools)
 
 | Outcome | Count | IDs |
 |---|---|---|
@@ -30,7 +35,7 @@ in section 6.
 
 "URL seen" means a URL that appeared in search results, not a page that was opened.
 
-| ID | Source (corrected full citation) | URL seen in search results | What was actually read | Result | May the submission cite it, and wording limit |
+| ID | Source (corrected full citation) | URL seen in search results | What was actually read | Result | Researcher's suggested wording limit (superseded by the position in section 8) |
 |---|---|---|---|---|---|
 | P4 | Hyndman, R. J. and Fan, Y. (1996). "Sample quantiles in statistical packages." *The American Statistician* 50(4): 361-365. DOI per search records: 10.1080/00031305.1996.10473566 (one record gives JSTOR 10.2307/2684934) | scilit.com/publications/cec118f5d24c939a4bb67c37f6d805ab; blogs.sas.com/content/iml/2017/05/24/definitions-sample-quantiles.html | Search summary only. It shows authors, title, journal, 50(4), pp. 361-365, Nov 1996, nine definitions, R default type 7 | Not opened. Details consistent with the library (partly) | Yes as a bibliographic citation for "nine sample-quantile definitions; type 7 is NumPy's linear method" (the NumPy part is D1, opened). Do not describe the paper's contents beyond that |
 | P5 | Wilson, E. B. (1927). "Probable inference, the law of succession, and statistical inference." *JASA* 22(158): 209-212 (June 1927). DOI: two forms in records, 10.2307/2276774 and 10.1080/01621459.1927.10502953; which is canonical not confirmed | scilit.com/publications/51ab62bc5a19b66438acfe9c66479b31; portal.mardi4nfdi.de/wiki/Publication:72060 | Search summary only (issue and page range appeared in a scan listing) | Not opened. Details consistent (partly). Issue number 158 is new information | Yes as a citation for "Wilson score interval", with the formula stated in our own docs. Omit the DOI or give it only after a doi.org check |
@@ -73,7 +78,7 @@ Source column is what search summaries (not opened pages) showed. "Match" means 
 | fmix32 shifts | 16, 13, 16 (xor-shift right) | 16, 13, 16 (search summary of the same copies) | Match |
 | FNV-1a 32-bit offset basis | `0x811C9DC5` | 2166136261 = `0x811c9dc5` (Wikipedia table snippet; Rust crate snippet) | Match |
 | FNV-1a 32-bit prime | `0x01000193` | 16777619 = `0x01000193` (same snippets) | Match |
-| FNV-1a order | xor the byte, then multiply | Not shown in the snippets I saw (not confirmed) | Not confirmed |
+| FNV-1a order | xor the byte, then multiply | Not shown in the snippets I saw. Confirmed later from the source code (section 7) | See section 7 |
 | FNV-1a("a") | 3826002220 (known-answer vector) | `0xe40c292c` quoted in a guide snippet; hand arithmetic gives 0xe40c292c = 3826002220 (not run by code) | Match |
 | fmix32(1) | 1364076727 (spec marks the 0x514E28B7 claim "UNVERIFIED") | Not seen on any page | Not confirmed |
 
@@ -133,3 +138,43 @@ statistical quality of the project's random-stream scheme.
 
 Hosts that were refused by the session's network proxy when tried from the shell as well:
 `kiroween.devpost.com`, `api.crossref.org`, `doi.org`, `en.wikipedia.org`, `tc39.es`.
+
+## 8. Lead addendum: records opened after the network was unblocked (4 Dec 2026)
+
+Added by the lead (Claude Code). Each row is a page or record that was actually fetched and read
+from the shell. A bibliographic record confirms that the work exists with those details. **It does
+not confirm what the paper or book says**; no paper or book text was read.
+
+| ID | Record opened | What the record shows | Result |
+|---|---|---|---|
+| P4 | Crossref record, `https://api.crossref.org/works/10.1080/00031305.1996.10473566` | Hyndman, Rob J.; Fan, Yanan. "Sample Quantiles in Statistical Packages". *The American Statistician* 50(4), 361-365, Nov 1996 | **Bibliographic record confirmed.** Contents (the nine definitions, "type 7") not read; that link still rests on the NumPy page (D1) |
+| P5 | Crossref record, DOI `10.1080/01621459.1927.10502953` | Wilson, Edwin B. "Probable Inference, the Law of Succession, and Statistical Inference". *JASA* 22(158), 209-212, June 1927 | **Bibliographic record confirmed.** Contents not read |
+| P6 | Crossref record, DOI `10.1287/opre.9.3.383` | Little, John D. C. "A Proof for the Queuing Formula: L = λW". *Operations Research* 9(3), 383-387, June 1961 | **Bibliographic record confirmed.** Contents not read |
+| T6 | Crossref record, DOI `10.1007/978-1-4939-1384-8` | Fu, Michael C. (ed.). *Handbook of Simulation Optimization*. Springer New York, 2015, International Series in Operations Research & Management Science | **Bibliographic record confirmed.** Volume number not in the record. Contents not read |
+| T7 | Crossref record, DOI `10.1002/9780470725184` | Saltelli, Ratto, Andres, Campolongo, Cariboni, Gatelli, Saisana, Tarantola. *Global Sensitivity Analysis. The Primer*. Wiley; record date 18 Dec 2007 (online), print year 2008 not in the record | **Bibliographic record confirmed** (eight authors, title, publisher). Contents not read |
+| T3 | Open Library search record | "Business dynamics", John Sterman, first published 2000, publishers include Irwin/McGraw-Hill | Catalogue record confirmed (author, title, year). Subtitle not in the record. Contents not read |
+| T4 | Open Library search record | "Industrial dynamics", Jay Wright Forrester, first published 1961, publishers include M.I.T. Press and Wiley | Catalogue record confirmed. Contents not read |
+| T5 | Open Library search record | "Simulation modeling and analysis", Averill M. Law, first published 1982, six editions listed; a sixth edition record dated 2023 | Catalogue record confirmed; **no edition is tied to our use**. Cite without edition, or drop |
+| T8 | Open Library search record | "Factory physics", Wallace J. Hopp and Mark L. Spearman, first published 1995, nine editions listed | Catalogue record confirmed; year of the third edition still unresolved. Cite without year, or drop |
+| D5 | ECMAScript specification, `https://tc39.es/ecma262/multipage/ecmascript-data-types-and-values.html`, section 6.1.6.1 "The Number Type" | The Number type represents "the double-precision floating point IEEE 754-2019 binary64 values", with a single NaN | **Opened (ECMA-262 part).** The IEEE 754-2019 standard itself was not opened. The `Math.imul` definition was not located in the time available |
+| D6 | See section 7 | Source code of both hash functions | **Opened** |
+
+Not attempted in this pass (still "record seen in search" only, per section 2): DoWhy, SimPy,
+AnyLogic, NetLogo. The two alternative JSTOR DOI forms for P4 and P5 were not resolved (one
+request was rate-limited, one redirected); use the DOIs in the table above.
+
+### Position for the submission
+
+- **May be cited as background, as a bibliographic reference only** ("see" or "after", never
+  "validated against" or "as shown in"): P4, P5, P6, T3, T4, T6, T7.
+- **May be cited for what was read:** D5 (JavaScript numbers are IEEE 754 binary64, per ECMA-262
+  section 6.1.6.1) and D6 (the hash constants).
+- **Cite without edition or year, or leave out:** T5, T8.
+- **Do not cite** DoWhy, SimPy, AnyLogic or NetLogo unless someone opens their pages; nothing in
+  the product depends on them.
+- Unchanged: no model number comes from any source, and no source was read in full.
+
+Proposed `REFERENCE_LIBRARY.md` statuses (for whoever owns that file's next edit): P4, P5, P6, T6,
+T7 → "Opened: Crossref bibliographic record only"; T3, T4, T5, T8 → "Opened: Open Library
+catalogue record only"; D5 → "Opened: ECMA-262 section 6.1.6.1; IEEE text not opened"; D6 →
+"Opened: source code". These replace the proposals in section 6.

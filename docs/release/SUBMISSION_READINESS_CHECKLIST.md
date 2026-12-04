@@ -1,68 +1,97 @@
-# Submission readiness checklist (DRAFT)
+# Submission readiness checklist (draft)
 
-What this is: a checklist of what the Kiroween 2026 submission needs, with evidence and status.
-Status: DRAFT, 4 Dec 2026. Written by an AI-simulated technical documentation specialist role.
+**What this is:** what the Kiroween 2026 submission needs, checked against the official rules,
+with the evidence required and today's status.
+**Status:** DRAFT, 4 Dec 2026. First written by the technical documentation specialist role
+(AI-simulated) without access to the rules; rewritten by the lead after the rules page was opened.
+This is a reading aid, **not legal advice**. The operator reads the rules before submitting.
 
-## Rules source
+## 1. Rules source
 
-| URL | Opened? | What was read |
+| URL | Opened | What was read |
 |---|---|---|
-| https://kiroween.devpost.com/rules | **No** | Fetch failed: the host does not resolve from this session (blocked network domain). |
-| https://kiroween.devpost.com/ | **No** | Same failure. Linked pages (dates, judges, resources) therefore not reachable either. |
-| One web search (4 Dec 2026) | Yes, but secondary | Third-party listings only. One aggregator said registration and submission close 4 Dec 2026 and entrants must be of legal age in their country of residence. A different hackathon's Kiro rules (ElevenLabs-hosted) list YouTube, Vimeo, Facebook Video or Youku as video hosts. Neither is the official Kiroween 2026 text. |
+| https://kiroween.devpost.com/rules | **Yes**, 4 Dec 2026 (page says "Updated November 16, 2026") | Sections 1 to 6 in full (dates, eligibility, how to enter, project and submission requirements, modifications, judging). Sections 7 to 15 (rights, prizes, legal terms) **not read** |
+| https://kiroween.devpost.com/ | Downloaded, not reviewed | — |
 
-**Rules page not accessible from this session; items below are taken from BUILD_HANDOFF.md
-section 9 (operator's reading, "checked Dec 4 2026") and must be re-checked by the operator.**
-Deadline per `BUILD_HANDOFF.md` section 0: Fri 4 Dec 2026 14:00 PST = 22:00 UTC = Sat 5 Dec 00:00
-Cairo. Internal stop: 23:00 Cairo. Anything marked `[NOT READ - operator to confirm]` was not seen.
-To fix this, allow `kiroween.devpost.com` in the session's network settings, or paste the rules.
+Quotations below are from that page. "§" numbers are the rules' own sections.
 
-## Checklist
+## 2. Key facts from the rules
 
-Status values: Done / Not done / Pending verification / Operator action.
+- **Deadline (§1):** Submission Period ends "December 4, 2026 (2:00 pm Pacific Time)" = 22:00 UTC
+  = Sat 5 Dec 00:00 Cairo. "No extensions will be granted. Late Submissions will not be accepted."
+- **Judging Period (§1):** 16 Dec 2026 to 29 Jan 2027 (1:00 pm Pacific). Winners "on or around
+  February 3, 2027". The app must stay available "free of charge and without any restriction ...
+  until the Judging Period ends" (§4, Testing).
+- **No edits after the deadline (§5):** "Once the Submission Period has ended, you may not make
+  any changes or alterations to your Submission".
+- **Category (§4):** "Frankenstein: Stitch together a chimera of technologies into one app. Bring
+  together seemingly incompatible elements to build something unexpectedly powerful."
+- **Kiro (§4):** "Insufficient use of Kiro will result in disqualification at the Judges' sole
+  discretion."
+- **Truthfulness (§4, Functionality):** the project "must function as depicted in the video and/or
+  expressed in the text description."
+- **Judging (§6):** Stage One pass/fail (fits the theme, reasonably applies Kiro). Stage Two, five
+  criteria at 20% each: Potential Impact; Technological Implementation (how thoroughly and
+  skilfully Kiro is used); Design; Innovation/Idea; Presentation (the video). "Judges are not
+  required to test the Project and may choose to judge based solely on the text description,
+  images, and video".
 
-| # | Requirement | Source | Evidence needed | Status today | Owner |
-|---|---|---|---|---|---|
-| 1 | Project is new for the hackathon period; pre-existing work disclosed | Handoff section 9 ("new project", "disclose pre-existing work"); exact period `[NOT READ - operator to confirm]` | Git history from first commit `01e6a95` (4 Dec 2026); a disclosure line in the Devpost text (standard tools only: Vite scaffold, npm packages, original asset pack) | Pending verification | Operator |
-| 2 | Substantial Kiro usage, written up truthfully | Handoff section 9 and section 4 ("insufficient Kiro use can disqualify") | `docs/KIRO_USAGE.md` filled from real records: K1 recorded (about 4.44 credits, Kiro's estimate); K2 and K3 not yet run; no hook has fired | Not done (K2, K3 outstanding) | Kiro, then operator |
-| 3 | Root `.kiro` directory committed, not git-ignored | Handoff section 9 | `git ls-files .kiro` lists 6 files (checked 4 Dec 2026: 3 under `specs/computational-core/`, 3 under `steering/`); `git check-ignore .kiro` returns nothing. Re-run after K2 and K3 | Done today; re-check at release | Claude Code |
-| 4 | Public GitHub repository | Handoff section 9 | Repo https://github.com/KhaledHassanein/butterfly_effect opened logged out; final code merged to `main` (open pull requests are not on `main`) | Pending verification | Operator |
-| 5 | Approved open-source licence file | Handoff section 9; list of approved licences `[NOT READ - operator to confirm]` | `LICENSE` file at repo root. **Missing today.** `package.json` says MIT. Operator must supply the author name for the copyright line | Not done | Operator, then Claude Code |
-| 6 | Public working URL, kept live through judging | Handoff section 9 | Deployed static Vite build; URL opened logged out in a clean browser; smoke check passes on it (G8, G9). No host chosen yet, nothing deployed | Not done | Operator |
-| 7 | Public demo video under 3 minutes, on the permitted host | Handoff section 9 says public YouTube; permitted hosts `[NOT READ - operator to confirm]` | Video link opened logged out; length under 3:00 on the host; script `docs/release/DEMO_VIDEO_SCRIPT.md` | Not done | Operator |
-| 8 | Submission text in English | Handoff section 9 | Final text in `docs/release/DEVPOST_DRAFT.md`, all `[FILL]` and `[PENDING VERIFICATION]` tags resolved or removed | Not done | Operator |
-| 9 | Category: Frankenstein | Handoff header and section 9; category definition `[NOT READ - operator to confirm]` | Category selected on the form; framing is stitching separate techniques into one studio | Pending verification | Operator |
-| 10 | Third-party assets and licences | Handoff section 9 ("third-party integrations must be authorized") | Runtime dependencies from `package.json`: cytoscape, echarts, zod, lucide-react, react, react-dom. Licences of the direct dependencies read from their `package.json` files: cytoscape MIT, echarts Apache-2.0, zod MIT, lucide-react ISC, react MIT; indirect dependencies `not verified` (see `RELEASE_SECURITY_PRIVACY_CHECKLIST.md`). Original SVG and WAV assets in `assets/`: handoff says original, no third-party artwork or music | Pending verification | Claude Code (C3) |
-| 11 | Regional eligibility (operator is in Egypt) and age | Not read. Only a third-party listing mentions legal age of majority | Written confirmation from the official rules that Egypt is eligible, and any prize or tax terms | Operator action | Operator |
-| 12 | Devpost registration and account | Handoff section 0, step 4 | Registered Devpost account, hackathon joined | Operator action (status unknown) | Operator |
-| 13 | Team and entrant details | `[NOT READ - operator to confirm]` | Entrant name, team members, contact email entered on the form. No personal details in the public repo | Operator action | Operator |
-| 14 | Kiro credit request / balance | Third-party listing mentioned a 1 Dec 2026 credit request deadline; not official | Balance checked; K2 and K3 affordable (about 50 total, about 4.44 used) | Operator action | Operator |
-| 15 | Optional bonus items (blog, social) | Handoff section 9: only if core submission complete; conditions `[NOT READ - operator to confirm]` | None unless the rules text is read | Not done (optional) | Operator |
-| 16 | All acceptance gates G1 to G9 | Handoff section 5 | `docs/BUILD_STATUS.md` gate table. Today: G1 pass; G2 to G9 not started | Not done | Claude Code, Kiro |
-| 17 | No secrets, no personal data in the public repo | Project rule 6 and 7 | Scan of tracked files before the final push | Pending verification | Claude Code |
+## 3. Checklist
 
-## Final hour run-sheet
+Status: Done / Not done / Pending verification / Operator action.
 
-Start no later than 22:00 Cairo. Internal stop 23:00 Cairo. Official deadline 00:00 Cairo.
+| # | Requirement (rules §) | Evidence needed | Status today | Owner |
+|---|---|---|---|---|
+| 1 | Registered on Devpost and joined the hackathon before the deadline (§1, §4) | "Join hackathon" done on the operator's account | Operator action (status unknown) | Operator |
+| 2 | Eligibility (§3): age of majority; not resident in an excluded place. The named exclusions are Quebec, Argentina, Brazil, Italy, Philippines, Russia, Cuba, Iran, North Korea, Syria, Belarus, Crimea, the DNR and LNR regions, the United Arab Emirates and countries under comprehensive US sanctions. **Egypt is not in the named list.** The clause also excludes anywhere "local law prohibits participating or receiving a prize" | Operator's own confirmation; prize and tax terms (§8 onward, not read) | Operator action | Operator |
+| 3 | Entrant type (§3): individual, team of at most 3, or organisation with one Representative | Chosen on the form | Operator action | Operator |
+| 4 | New project (§4): "newly created by the Entrant after the start of the Hackathon Submission Period" (30 Oct 2026); standard frameworks, libraries and starter templates allowed; "must disclose any other pre-existing code or work" | First commit `01e6a95` is dated 4 Dec 2026. Disclosure line in the Devpost text: Vite scaffold, npm packages, and the starter asset kit and handoff brief (state when and how those were made) | Pending verification (operator confirms the origin and date of the asset kit and `BUILD_HANDOFF.md`) | Operator |
+| 5 | Built with Kiro, enough to avoid disqualification (§4) | `docs/KIRO_USAGE.md` from real records. Today: one K1 session only; engine (K2) and hook (K3) not yet recorded | **Not done** | Kiro, operator |
+| 6 | Write-up on how Kiro was used (§4). The rules list: IDE/CLI/Web/Crew, custom agents, agent hooks, spec-driven development (and how it compared with vibe coding), steering docs, MCP, property-based testing, Kiro powers | Kiro section of `DEVPOST_DRAFT.md`, each point filled only from the usage log; features not used are left out, not padded | Not done | Operator, Claude Code |
+| 7 | `/.kiro` at the repository root, not in `.gitignore` (§4: "this could disqualify your submission") | `git ls-files .kiro` lists 6 files today; `git check-ignore .kiro` returns nothing. Re-run on `main` at release | Done today; re-check at release | Claude Code |
+| 8 | Public GitHub repository (not GitLab or Bitbucket) with "all necessary source code, assets, and instructions" (§4) | Repo opened while logged out; final work merged to `main`; README has install and run steps | Pending verification (README is a placeholder) | Operator, Claude Code |
+| 9 | Open-source licence file, "detectable and visible at the top of the repository page (in the About section)" (§4) | `LICENSE` at the root in GitHub's standard MIT wording so GitHub shows "MIT license" in About. **Missing today.** Operator supplies the copyright name | **Not done** | Operator, Claude Code |
+| 10 | URL to the functional application; free and unrestricted until 29 Jan 2027 (§4) | Public URL, opened logged out; checks D1 to D10 in `DEPLOYMENT_STRATEGY.md`. No login is needed, so no credentials field | Not done | Operator |
+| 11 | Text description of features and functionality, in English (§4) | Final Devpost text with every `[FILL]` and `[PENDING VERIFICATION]` tag resolved or its sentence deleted | Not done | Operator |
+| 12 | Demo video (§4): "should be less than three (3) minutes"; shows "the Project functioning on the device for which it was built"; "uploaded to and made publicly visible on YouTube"; no third-party trademarks or copyrighted music without permission | YouTube link opened logged out; length under 3:00; real app on screen; own sound or none | Not done | Operator |
+| 13 | Category and any bonus category identified (§4) | "Frankenstein" selected | Operator action | Operator |
+| 14 | Third-party integrations authorised; open-source licences complied with (§4) | Direct dependency licences read from their `package.json`: cytoscape MIT, echarts Apache-2.0, zod MIT, lucide-react ISC, react MIT. Indirect dependencies `not verified`. No third-party API or data is used | Pending verification | Claude Code (C3) |
+| 15 | Original work, solely owned by the entrant (§4) | Operator's confirmation, including for the asset kit | Operator action | Operator |
+| 16 | Acceptance gates G1 to G9 (project rule, `BUILD_HANDOFF.md` §5) | `ACCEPTANCE_TEST_PLAN.md` results. Today: G1 pass; G2 to G9 not started | Not done | Kiro, Claude Code |
+| 17 | No secrets or personal data in the public repository (project rule) | `RELEASE_SECURITY_PRIVACY_CHECKLIST.md` section 3.1 on the release commit | Pending verification (clean today) | Claude Code |
 
-1. Confirm `main` is final and `npm run check` is green; CI green on GitHub.
-2. Deploy the static build; note the public URL.
-3. Smoke check on the public URL in a clean browser profile: load the example, see the graph,
-   run an intervention, run Monte Carlo and the optimiser if they are shipped.
-4. Record the video from the real app (script and checklist: `docs/release/DEMO_VIDEO_SCRIPT.md`).
-5. Upload the video as public; open the link logged out; confirm length under 3:00.
-6. Fill Devpost from `docs/release/DEVPOST_DRAFT.md`: remove every `[FILL]` and every
-   `[PENDING VERIFICATION]` tag that is not true, or delete the sentence it sits on.
-7. Submit before 23:00 Cairo, not at the deadline.
-8. Open the submission page logged out and check: repo link, live URL, video plays, category,
-   text matches what was built.
+### Optional bonus prizes (only if the core submission is complete)
 
-## Do not
+| Bonus | Condition read in the rules (§4, §6) |
+|---|---|
+| Blog post | A public post about Kiro and the build, on a third-party blog platform, published during the Submission Period; it "must mention it is being written as part of the Kiroween 2026 hackathon"; URL on the form |
+| Social Blitz | A public post that **starts** with `#KiroweenHackathon26`, says your favourite thing about Kiro and how it changed your approach, posted during the Submission Period; link on the form. Judged partly on "original thoughts vs AI writing", so the operator writes it personally |
+| Best Startup Project | Founder confirmation, LinkedIn profile and startup website |
+| Best Demo | No extra entry: highest Presentation score among the top 10% |
+| Ghost of Kiroween Past, Student, Kiro Crew App | Apply only if true (2025 registration; all members students; a Kiro Crew app) |
+
+## 4. Final-hour run-sheet
+
+Start by 22:00 Cairo. Internal stop 23:00 Cairo. Official close 00:00 Cairo, with no late entries.
+
+1. `main` is final; `npm run check` green locally and in CI; `LICENSE` present.
+2. Deploy; note the public URL; run D1 to D10 in a private window.
+3. Record the video from the real app (`DEMO_VIDEO_SCRIPT.md`); upload to YouTube as **Public**;
+   open the link logged out; confirm it is under 3:00.
+4. Fill the Devpost form from `DEVPOST_DRAFT.md`. For each `[PENDING VERIFICATION]` sentence: if
+   its gate passed with a recorded command or screenshot, remove the tag; otherwise delete the
+   whole sentence. Replace every `[FILL]` from a recorded source, or delete it.
+5. **Save a Devpost draft early** (allowed by §5), then submit before 23:00 Cairo.
+6. Open the submission logged out: repo link, live URL, video, category, text.
+7. After the deadline: change nothing in the submission. Keep the URL live until 29 Jan 2027.
+
+## 5. Do not
 
 - Do not submit, deploy or publish the video without the operator's explicit go-ahead.
-- Do not state any Kiro usage, test count, hook run or feature that did not actually happen.
-- Do not leave `[FILL]` or `[PENDING VERIFICATION]` text in the submitted form.
-- Do not use the research documents' numbers as demo results; only engine output.
-- Do not force-push, rewrite pushed history or commit secrets.
-- Do not take down the live URL before judging ends (end date `[NOT READ - operator to confirm]`).
-- Do not rely on this file for rule details; it was written without access to the rules page.
+- Do not describe in the text or video anything the deployed app does not do (§4, Functionality).
+- Do not state Kiro usage, test counts, hook runs or features that did not happen.
+- Do not leave `[FILL]` or `[PENDING VERIFICATION]` in the submitted form.
+- Do not quote the research documents' numbers as results; only engine output.
+- Do not add `.kiro` to `.gitignore`; do not make the repository private; do not take the URL
+  down before 29 Jan 2027.
+- Do not force-push or rewrite pushed history.

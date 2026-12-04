@@ -111,7 +111,10 @@ resampling is P1). A single deterministic run uses the "nominal" value: the fixe
 uniform midpoint or the triangular mode.
 
 **Common random numbers.** The baseline and every scenario or candidate use the same keys, so they
-see identical draws and their differences are less noisy (Resing course notes, section 12).
+see identical draws. When the compared outputs move together with the shared inputs, as is usual,
+this reduces the noise in their difference (Resing course notes, section 12:
+Var(X−Y) = Var X + Var Y − 2Cov(X,Y)). It is not guaranteed. Uncertain parameters are assumed
+independent of each other.
 
 **Monte Carlo.** The public entry point accepts N from 100 to 1000 runs. Failed runs (any `E_*` error)
 are excluded from the statistics and counted by error code. Runs with only `W_BOUND_VIOLATION` are
@@ -126,31 +129,38 @@ p05 = 1.035, p50 = 5.1, p95 = 9.125 (recomputed 4 Dec 2026 with a scratch script
 **Breach probability.** The share of valid runs in which a metric crosses a threshold: k of
 N_valid. The threshold states its operator (`gt`, `ge`, `lt`, `le`), variable and aggregate, and
 belongs to the study configuration. The accompanying **Wilson interval** (a standard interval for a
-proportion, reference pending verification) covers Monte Carlo sampling error only, not model
+proportion; Wilson 1927, bibliographic record only) covers Monte Carlo sampling error only, not model
 error. At k = 0 the lower bound is exactly 0 and at k = n the upper bound is exactly 1, by explicit
-special case. Example: 12 breaches in 100 gives [0.0700, 0.1981] (recomputed with a scratch script).
+special case. Example: 12 of 100 runs meeting the threshold (operator stated, for example `ge`) gives a 95%
+Wilson interval (z = 1.96) of [0.0700, 0.1981] (recomputed with a scratch script).
 It is worded "share of simulated runs", never "probability of failure".
 
 **Mandatory wording.** The spread of outputs is called "simulated 5th to 95th percentile range under
 the model's assumptions". It is never called a confidence interval, prediction interval, prediction
-or forecast. Two uncertainties are shown apart: Monte Carlo error (shrinks with more runs) and
-assumption uncertainty (does not).
+or forecast. Monte Carlo error (which shrinks with more runs) is reported; assumption uncertainty is not
+measured by anything in the app, and more runs do not reduce it.
 
 ## 6. Optimiser
 
-The optimiser does **exhaustive subset enumeration**: it tries every subset of up to 12 on/off
-interventions (at most 4096 candidates), in a fixed order over ids sorted alphabetically. The empty
+The optimiser does **exhaustive subset enumeration**: it tries every subset of the on/off
+interventions named in the call (at most 12, so at most 4096 candidates; a model may declare up to
+32), in a fixed order over ids sorted by plain character-code comparison. The empty
 set ("do nothing") is always candidate 0 and always reported. Exhaustive search is used because
 interventions interact through `min` (two bottlenecks in series: raising either alone adds nothing,
 raising both does), which rules out additive shortcuts such as greedy or knapsack methods.
 
-- One objective id per call. Under uncertainty a candidate is scored by the mean over valid runs.
+- One objective id per call. Under uncertainty a candidate is scored by the mean of the objective
+  over its runs, and a metric bound is judged on that same mean. One failed run rejects the
+  candidate. The result reports the paired difference between the winner and the runner-up and its
+  Monte Carlo standard error. A deterministic call uses nominal values and one run.
 - **Feasibility:** over-budget and conflicting candidates are rejected before simulation. A
   candidate is also rejected on any `E_*` error, on `W_BOUND_VIOLATION`, or on a violated metric
   bound. Other warnings never reject. Every rejected candidate is returned with one reason code.
 - **Tie-break:** objective rounded to an integer key `round(J / 1e-6)`, then lower cost, then fewer
   interventions, then the sorted id list by character code.
-- **Pareto frontier:** the cost-versus-objective points that no other candidate beats on both.
+- **Pareto frontier:** the feasible candidates that no other feasible candidate dominates (at
+  least as good on cost and objective, strictly better on one). Candidates with identical cost and
+  objective are shown as one point.
 - **Caps:** at most 4096 candidates, and candidates x runs x horizon x AST nodes <= 5x10^7. Above a
   cap it refuses with a diagnostic; it never samples or falls back silently. The 5x10^7 cap is an
   unmeasured assumption, to be timed on the real engine.
@@ -186,7 +196,7 @@ expected (integer streams, basic arithmetic only) but `not verified`.
 | A7 | All model numbers are illustrative | No result transfers to a real business or clinic |
 | A8 | One-at-a-time sensitivity is local and ignores interactions | Must not be called global sensitivity analysis |
 
-The two example models (a fictional Halloween shop and a fictional walk-in clinic) use invented
+The example models (a fictional Halloween shop and, if shipped (P1), a fictional walk-in clinic) use invented
 parameter values only; see `SCIENTIFIC_CLAIMS_REGISTER.md`.
 
 ## 10. Limitations and unresolved questions
@@ -199,9 +209,32 @@ Open at the time of writing (foundation section 7):
 4. The failed-run share above which a study is flagged unreliable is not decided (proposal: warn
    at any, flag above 5%).
 5. Sensitivity on a random parameter (constant override or distribution shift) is a P1 decision.
-6. Most textbook references were not opened (section 12).
+6. No paper or book was read in full; for most references only the bibliographic record was
+   opened (section 12).
 7. The primary scenario (ecommerce rather than software dependency resilience) awaits the project
    director's confirmation (ADR-008).
+
+Limits of the method itself (they hold even when the engine is correct):
+
+8. **Mean-only scoring hides tails.** A candidate with a better mean can have a worse 95th
+   percentile. P0 has no quantile score.
+9. **Selection on a noisy mean.** The same seed and runs both pick the winner and report its
+   score, so the winner's mean is biased towards looking good. P0 has no fresh-seed recheck. The
+   paired standard error covers Monte Carlo noise only; the word "significant" is not used.
+10. **One failed run rejects a whole candidate**, so a rare numerical edge case can remove an
+    otherwise good option.
+11. **Percentiles are noisy at small N.** At N = 100 the 5th percentile sits between the 5th and
+    6th smallest values. No standard error is reported for percentiles.
+12. **The breach share** k / N carries Monte Carlo sampling error only. The Wilson interval says
+    nothing about whether the model is right.
+13. **The single deterministic run is not the average.** It uses modes and midpoints, so in a
+    non-linear model it differs from the Monte Carlo mean.
+14. **Tick size.** `timeStep` is a label. Changing the length of a tick means re-stating every
+    flow, and results change with it.
+15. **Floating point.** Results are IEEE 754 double-precision results: reproducible for the same
+    inputs, not "exact". Exact equality tests on computed values are fragile.
+16. **Intervention cost is outside the objective.** It counts against the budget only, so a
+    reported gain is not net of the intervention's price unless the model charges it itself.
 
 Also: the example models' Monte Carlo tables came from a private generator, not the engine, and are
 not quoted anywhere. They must be regenerated with the engine first.
@@ -230,8 +263,9 @@ not quoted anywhere. They must be regenerated with the engine first.
 
 ## 12. References
 
-Only sources whose status in `docs/research/REFERENCE_LIBRARY.md` is "Opened" are cited, and no more
-strongly than was read.
+Sources are cited no more strongly than they were read. "What was read" is stated for each; see
+`docs/research/REFERENCE_LIBRARY.md` and `docs/release/REFERENCE_VERIFICATION.md`. No model value
+comes from any source.
 
 - Kahn, A. B. (1962). "Topological sorting of large networks." *Communications of the ACM* 5(11).
   Abstract page only was read; cited for topological ordering.
@@ -241,9 +275,12 @@ strongly than was read.
   JSON used in the fingerprint.
 - Resing, J. (TU Eindhoven), course 2S540 notes, "Variance Reduction Techniques". The PDF was read;
   lecture notes, cited for common random numbers.
-- Hyndman and Fan (1996), sample quantiles (reference pending verification, see
-  `docs/release/REFERENCE_VERIFICATION.md`).
-- Wilson (1927), score interval (reference pending verification, see
-  `docs/release/REFERENCE_VERIFICATION.md`).
-- Little's law, queueing and system-dynamics textbooks (reference pending verification, see
-  `docs/release/REFERENCE_VERIFICATION.md`). They are not relied on for any computed result.
+- ECMAScript Language Specification (ECMA-262), section 6.1.6.1 "The Number Type". The section
+  was read; cited for JavaScript numbers being IEEE 754 binary64 values.
+- Appleby, A., MurmurHash3 source code (`fmix32`), and Noll, L. C., FNV source code (32-bit
+  FNV-1a). The source files were read; cited for the hash constants only.
+- Hyndman, R. J. and Fan, Y. (1996). "Sample Quantiles in Statistical Packages." *The American
+  Statistician* 50(4), 361-365. Wilson, E. B. (1927). "Probable Inference, the Law of Succession,
+  and Statistical Inference." *Journal of the American Statistical Association* 22(158), 209-212.
+  **Only the Crossref bibliographic records were opened; neither paper was read.** They are named
+  because the methods carry their authors' names.

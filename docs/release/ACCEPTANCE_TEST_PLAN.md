@@ -67,7 +67,7 @@ Priority: **P0** blocks release; **P1** is reported but does not block.
 
 | ID | Type | Pri | Step | Expected |
 |---|---|---|---|---|
-| G4-1 | A | P0 | Known-answer vectors S1 to S6 | Exact match (all 34 vectors) |
+| G4-1 | A | P0 | All 34 known-answer vectors in `STATISTICAL_METHODS.md` section 1.5 (S1 to S6 plus the `u` values) | Exact match |
 | G4-2 | A/M | P0 | Same model, seed and run count, run twice (and after a page reload) | Identical results, digit for digit |
 | G4-3 | A | P0 | Quantiles S7; ordering on any study | p05 1.035, p50 5.1, p95 9.125; p05 ≤ p50 ≤ p95 |
 | G4-4 | A | P0 | Wilson interval S8, S9 | [0.0700, 0.1981]; exact 0 and 1 at the edges |
@@ -100,7 +100,7 @@ Priority: **P0** blocks release; **P1** is reported but does not block.
 |---|---|---|---|---|
 | G7-1 | M | P0 | Landing → example in one click → run → intervention → compare | Completes without a dead end |
 | G7-2 | M | P0 | Three on-screen numbers compared with the engine called directly (`npx tsx`) | Equal, apart from display rounding |
-| G7-3 | M | P0 | Ecommerce: doubled advertising for 14 days; peak advertising + temporary pickers | Engine reproduces 487,954 against baseline 626,964, and 686,590 **[only if the converted model is merged; otherwise `not run`]** |
+| G7-3 | M | P0 | Ecommerce: doubled advertising for 14 days; peak advertising + temporary pickers | Deterministic run at nominal values: engine reproduces 487,954 against baseline 626,964, and 686,590 **[only if the converted model is merged; otherwise `not run`]** |
 | G7-4 | M | P0 | Export, clear storage, import | Same model fingerprint and same results |
 | G7-5 | M | P0 | Click every visible control | None is a placeholder; none shows canned output |
 
