@@ -34,10 +34,10 @@ describe("simulation: Benchmark A1 (demand=10, cap=6, H=3)", () => {
   });
 
   it("A1: backlog = [4, 8, 12], served = [6, 6, 6], load = [10, 14, 18]", () => {
-    if (!vm.ok) return;
+    if (!vm.ok) throw new Error("expected ok, got " + JSON.stringify(vm.error));
     const result = simulate(vm.value);
     expect(result.ok).toBe(true);
-    if (!result.ok) return;
+    if (!result.ok) throw new Error("expected ok, got " + JSON.stringify(result.error));
 
     // load(1) = backlog0 + demand = 0 + 10 = 10
     // served(1) = min(10, 6) = 6
@@ -54,9 +54,9 @@ describe("simulation: Benchmark A1 (demand=10, cap=6, H=3)", () => {
   });
 
   it("A4: conservation: Σ demand(30) = Σ served(18) + backlog_H(12) - backlog_0(0)", () => {
-    if (!vm.ok) return;
+    if (!vm.ok) throw new Error("expected ok, got " + JSON.stringify(vm.error));
     const result = simulate(vm.value);
-    if (!result.ok) return;
+    if (!result.ok) throw new Error("expected ok, got " + JSON.stringify(result.error));
     const sumDemand = aggregateMetric(result.value.series["demand"]!, "sum"); // 30
     const sumServed = aggregateMetric(result.value.series["served"]!, "sum"); // 18
     const finalBacklog = result.value.series["backlog"]![2]; // 12
@@ -65,17 +65,17 @@ describe("simulation: Benchmark A1 (demand=10, cap=6, H=3)", () => {
   });
 
   it("A5: backlog-time = 4 + 8 + 12 = 24 request-ticks", () => {
-    if (!vm.ok) return;
+    if (!vm.ok) throw new Error("expected ok, got " + JSON.stringify(vm.error));
     const result = simulate(vm.value);
-    if (!result.ok) return;
+    if (!result.ok) throw new Error("expected ok, got " + JSON.stringify(result.error));
     const backlogTime = aggregateMetric(result.value.series["backlog"]!, "sum");
     expect(backlogTime).toBe(24);
   });
 
   it("produces ticks [1, 2, 3] and initial for states only", () => {
-    if (!vm.ok) return;
+    if (!vm.ok) throw new Error("expected ok, got " + JSON.stringify(vm.error));
     const result = simulate(vm.value);
-    if (!result.ok) return;
+    if (!result.ok) throw new Error("expected ok, got " + JSON.stringify(result.error));
     expect(result.value.ticks).toEqual([1, 2, 3]);
     expect(result.value.initial["backlog"]).toBe(0);
     expect(result.value.initial["load"]).toBeUndefined();
@@ -88,10 +88,10 @@ describe("simulation: Benchmark A2 (demand=10, cap=10, H=3)", () => {
     // Use the scale_to_10 intervention which sets capacity=10 for the whole horizon
     const vm = loadModel("benchmark-a");
     expect(vm.ok).toBe(true);
-    if (!vm.ok) return;
+    if (!vm.ok) throw new Error("expected ok, got " + JSON.stringify(vm.error));
     const result = simulate(vm.value, { selection: ["scale_to_10"] });
     expect(result.ok).toBe(true);
-    if (!result.ok) return;
+    if (!result.ok) throw new Error("expected ok, got " + JSON.stringify(result.error));
     expect(result.value.series["backlog"]).toEqual([0, 0, 0]);
     expect(result.value.series["served"]).toEqual([10, 10, 10]);
   });
@@ -160,10 +160,10 @@ describe("simulation: Benchmark A6 (drain: backlog=12, demand=6, cap=10, H=3)", 
 
     const vm = validateModel(rawA6);
     expect(vm.ok).toBe(true);
-    if (!vm.ok) return;
+    if (!vm.ok) throw new Error("expected ok, got " + JSON.stringify(vm.error));
     const result = simulate(vm.value);
     expect(result.ok).toBe(true);
-    if (!result.ok) return;
+    if (!result.ok) throw new Error("expected ok, got " + JSON.stringify(result.error));
     // load(1)=12+6=18; served=min(18,10)=10; backlog=18-10=8
     // load(2)=8+6=14; served=min(14,10)=10; backlog=14-10=4
     // load(3)=4+6=10; served=min(10,10)=10; backlog=10-10=0
@@ -175,10 +175,10 @@ describe("simulation: Benchmark B (delayed autoscaling)", () => {
   it("B: backlog [4,8,8,4,0,0,0,0], replicas [3,5,7,7,7,7,7,7]", () => {
     const vm = loadModel("benchmark-b");
     expect(vm.ok).toBe(true);
-    if (!vm.ok) return;
+    if (!vm.ok) throw new Error("expected ok, got " + JSON.stringify(vm.error));
     const result = simulate(vm.value);
     expect(result.ok).toBe(true);
-    if (!result.ok) return;
+    if (!result.ok) throw new Error("expected ok, got " + JSON.stringify(result.error));
     expect(result.value.series["backlog"]).toEqual([4, 8, 8, 4, 0, 0, 0, 0]);
     expect(result.value.series["replicas"]).toEqual([3, 5, 7, 7, 7, 7, 7, 7]);
     // overshoot: 7 replicas where 5 suffice
@@ -186,9 +186,9 @@ describe("simulation: Benchmark B (delayed autoscaling)", () => {
 
   it("B: conservation Σ demand 80 = Σ served 80 + 0 - 0", () => {
     const vm = loadModel("benchmark-b");
-    if (!vm.ok) return;
+    if (!vm.ok) throw new Error("expected ok, got " + JSON.stringify(vm.error));
     const result = simulate(vm.value);
-    if (!result.ok) return;
+    if (!result.ok) throw new Error("expected ok, got " + JSON.stringify(result.error));
     const sumDemand = aggregateMetric(result.value.series["demand"]!, "sum");
     const sumServed = aggregateMetric(result.value.series["served"]!, "sum");
     expect(sumDemand).toBe(sumServed); // initial backlog 0, final backlog 0
@@ -203,10 +203,10 @@ describe("simulation: Benchmark C (retry storm)", () => {
     // t4: offered=10+2*14=38, served=8, failed=30
     const vm = loadModel("benchmark-c");
     expect(vm.ok).toBe(true);
-    if (!vm.ok) return;
+    if (!vm.ok) throw new Error("expected ok, got " + JSON.stringify(vm.error));
     const result = simulate(vm.value);
     expect(result.ok).toBe(true);
-    if (!result.ok) return;
+    if (!result.ok) throw new Error("expected ok, got " + JSON.stringify(result.error));
     expect(result.value.series["failed"]).toEqual([2, 6, 14, 30]);
   });
 });
@@ -219,10 +219,10 @@ describe("simulation: Benchmark CB (circuit breaker, period-2)", () => {
     // t4: open=gt(2,5)=0; offered=14; served=8; failed=6
     const vm = loadModel("benchmark-cb");
     expect(vm.ok).toBe(true);
-    if (!vm.ok) return;
+    if (!vm.ok) throw new Error("expected ok, got " + JSON.stringify(vm.error));
     const result = simulate(vm.value);
     expect(result.ok).toBe(true);
-    if (!result.ok) return;
+    if (!result.ok) throw new Error("expected ok, got " + JSON.stringify(result.error));
     expect(result.value.series["open"]).toEqual([0, 0, 1, 0]);
     expect(result.value.series["failed"]).toEqual([2, 6, 2, 6]);
   });
@@ -237,10 +237,10 @@ describe("simulation: Benchmark D (goal-seeking autoscaler)", () => {
     // t4: x = 9 + 0.5*(10-9) = 9 + 0.5 = 9.5
     const vm = loadModel("benchmark-d");
     expect(vm.ok).toBe(true);
-    if (!vm.ok) return;
+    if (!vm.ok) throw new Error("expected ok, got " + JSON.stringify(vm.error));
     const result = simulate(vm.value);
     expect(result.ok).toBe(true);
-    if (!result.ok) return;
+    if (!result.ok) throw new Error("expected ok, got " + JSON.stringify(result.error));
     expect(result.value.series["replicas"]).toEqual([6, 8, 9, 9.5]);
   });
 
@@ -248,9 +248,9 @@ describe("simulation: Benchmark D (goal-seeking autoscaler)", () => {
     const raw: Model = JSON.parse(readFileSync(resolve(__dirname, "fixtures", "benchmark-d.json"), "utf-8"));
     const extended = { ...raw, horizon: 20 } as Model;
     const vm = validateModel(extended);
-    if (!vm.ok) return;
+    if (!vm.ok) throw new Error("expected ok, got " + JSON.stringify(vm.error));
     const result = simulate(vm.value);
-    if (!result.ok) return;
+    if (!result.ok) throw new Error("expected ok, got " + JSON.stringify(result.error));
     const target = 10;
     const x0 = 2;
     const gain = 0.5;
@@ -269,11 +269,11 @@ describe("simulation: timeStep change leaves series bit-identical", () => {
 
     const vm1 = validateModel(raw1);
     const vm2 = validateModel(raw2);
-    if (!vm1.ok || !vm2.ok) return;
+    if (!vm1.ok || !vm2.ok) throw new Error("expected both results to be ok");
 
     const r1 = simulate(vm1.value);
     const r2 = simulate(vm2.value);
-    if (!r1.ok || !r2.ok) return;
+    if (!r1.ok || !r2.ok) throw new Error("expected both results to be ok");
 
     expect(r1.value.series["backlog"]).toEqual(r2.value.series["backlog"]);
   });
@@ -282,10 +282,10 @@ describe("simulation: timeStep change leaves series bit-identical", () => {
 describe("simulation: determinism", () => {
   it("two runs produce identical series", () => {
     const vm = loadModel("benchmark-a");
-    if (!vm.ok) return;
+    if (!vm.ok) throw new Error("expected ok, got " + JSON.stringify(vm.error));
     const r1 = simulate(vm.value);
     const r2 = simulate(vm.value);
-    if (!r1.ok || !r2.ok) return;
+    if (!r1.ok || !r2.ok) throw new Error("expected both results to be ok");
     expect(r1.value.series).toEqual(r2.value.series);
   });
 });
@@ -297,11 +297,11 @@ describe("simulation: declaration order independence", () => {
 
     const vm1 = validateModel(raw);
     const vm2 = validateModel(reversed);
-    if (!vm1.ok || !vm2.ok) return;
+    if (!vm1.ok || !vm2.ok) throw new Error("expected both results to be ok");
 
     const r1 = simulate(vm1.value);
     const r2 = simulate(vm2.value);
-    if (!r1.ok || !r2.ok) return;
+    if (!r1.ok || !r2.ok) throw new Error("expected both results to be ok");
 
     expect(r1.value.series["backlog"]).toEqual(r2.value.series["backlog"]);
     expect(r1.value.series["served"]).toEqual(r2.value.series["served"]);

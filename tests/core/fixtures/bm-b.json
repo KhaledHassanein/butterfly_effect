@@ -1,0 +1,272 @@
+{
+  "schemaVersion": "1.0",
+  "id": "bm_b",
+  "name": "BM-B tandem bottleneck",
+  "timeStep": {
+    "value": 1,
+    "unit": "tick"
+  },
+  "horizon": 3,
+  "variables": [
+    {
+      "id": "demand",
+      "type": "parameter",
+      "label": "Incoming demand",
+      "unit": "requests/tick",
+      "source": {
+        "kind": "assumption",
+        "note": "Synthetic fixture"
+      },
+      "bounds": {
+        "min": 0
+      },
+      "distribution": {
+        "kind": "fixed",
+        "value": 10
+      }
+    },
+    {
+      "id": "c1",
+      "type": "parameter",
+      "label": "Stage 1 capacity",
+      "unit": "requests/tick",
+      "source": {
+        "kind": "assumption",
+        "note": "Synthetic fixture"
+      },
+      "bounds": {
+        "min": 0
+      },
+      "distribution": {
+        "kind": "fixed",
+        "value": 6
+      }
+    },
+    {
+      "id": "c2",
+      "type": "parameter",
+      "label": "Stage 2 capacity",
+      "unit": "requests/tick",
+      "source": {
+        "kind": "assumption",
+        "note": "Synthetic fixture"
+      },
+      "bounds": {
+        "min": 0
+      },
+      "distribution": {
+        "kind": "fixed",
+        "value": 6
+      }
+    },
+    {
+      "id": "shed",
+      "type": "parameter",
+      "label": "Shed demand",
+      "unit": "requests/tick",
+      "source": {
+        "kind": "assumption",
+        "note": "Synthetic fixture"
+      },
+      "bounds": {
+        "min": 0
+      },
+      "distribution": {
+        "kind": "fixed",
+        "value": 0
+      }
+    },
+    {
+      "id": "load1",
+      "type": "derived",
+      "label": "Stage 1 load",
+      "unit": "requests",
+      "source": {
+        "kind": "assumption",
+        "note": "carry-over plus arrivals"
+      },
+      "expr": {
+        "op": "add",
+        "args": [
+          {
+            "op": "prev",
+            "id": "backlog1"
+          },
+          {
+            "op": "sub",
+            "args": [
+              {
+                "op": "ref",
+                "id": "demand"
+              },
+              {
+                "op": "ref",
+                "id": "shed"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "served1",
+      "type": "derived",
+      "label": "Stage 1 served",
+      "unit": "requests/tick",
+      "source": {
+        "kind": "assumption",
+        "note": "capacity-limited"
+      },
+      "expr": {
+        "op": "min",
+        "args": [
+          {
+            "op": "ref",
+            "id": "load1"
+          },
+          {
+            "op": "ref",
+            "id": "c1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "backlog1",
+      "type": "state",
+      "label": "Stage 1 backlog",
+      "unit": "requests",
+      "source": {
+        "kind": "assumption",
+        "note": "unserved wait"
+      },
+      "bounds": {
+        "min": 0
+      },
+      "initial": 0,
+      "expr": {
+        "op": "sub",
+        "args": [
+          {
+            "op": "ref",
+            "id": "load1"
+          },
+          {
+            "op": "ref",
+            "id": "served1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "load2",
+      "type": "derived",
+      "label": "Stage 2 load",
+      "unit": "requests",
+      "source": {
+        "kind": "assumption",
+        "note": "stage 1 departures arrive"
+      },
+      "expr": {
+        "op": "add",
+        "args": [
+          {
+            "op": "prev",
+            "id": "backlog2"
+          },
+          {
+            "op": "ref",
+            "id": "served1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "served2",
+      "type": "derived",
+      "label": "Stage 2 served",
+      "unit": "requests/tick",
+      "source": {
+        "kind": "assumption",
+        "note": "capacity-limited"
+      },
+      "expr": {
+        "op": "min",
+        "args": [
+          {
+            "op": "ref",
+            "id": "load2"
+          },
+          {
+            "op": "ref",
+            "id": "c2"
+          }
+        ]
+      }
+    },
+    {
+      "id": "backlog2",
+      "type": "state",
+      "label": "Stage 2 backlog",
+      "unit": "requests",
+      "source": {
+        "kind": "assumption",
+        "note": "unserved wait"
+      },
+      "bounds": {
+        "min": 0
+      },
+      "initial": 0,
+      "expr": {
+        "op": "sub",
+        "args": [
+          {
+            "op": "ref",
+            "id": "load2"
+          },
+          {
+            "op": "ref",
+            "id": "served2"
+          }
+        ]
+      }
+    }
+  ],
+  "interventions": [
+    {
+      "id": "downstream_capacity",
+      "label": "Downstream capacity",
+      "target": "c2",
+      "value": 10,
+      "costCents": 40000
+    },
+    {
+      "id": "shed_load",
+      "label": "Shed load",
+      "target": "shed",
+      "value": 2,
+      "costCents": 10000
+    },
+    {
+      "id": "upstream_capacity",
+      "label": "Upstream capacity",
+      "target": "c1",
+      "value": 10,
+      "costCents": 40000
+    }
+  ],
+  "objectives": [
+    {
+      "id": "completed",
+      "variable": "served2",
+      "aggregate": "sum",
+      "direction": "maximize"
+    }
+  ],
+  "constraints": [
+    {
+      "kind": "budget",
+      "maxCents": 80000
+    }
+  ]
+}

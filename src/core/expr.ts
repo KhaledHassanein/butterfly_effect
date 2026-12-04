@@ -16,7 +16,7 @@
  */
 
 import type { Expr } from "./types.ts";
-import type { Diagnostic } from "./errors.ts";
+import type { Diagnostic, ErrorCode } from "./errors.ts";
 import { CoreFailure } from "./errors.ts";
 import { LIMITS } from "./limits.ts";
 
@@ -90,7 +90,7 @@ export interface EvalContext {
   tick: number;
   /** Variable being evaluated (for diagnostics). */
   variableId: string;
-  /** Path into the AST for error messages. */
+  /** Path of the root expression, e.g. `/variables/<id>/expr`; extended to the failing node on error. */
   path: string;
   /** W_LARGE_MAGNITUDE tracker: variable -> true if already warned. */
   largeMagnitudeWarned: Record<string, boolean>;
@@ -99,18 +99,58 @@ export interface EvalContext {
 }
 
 /**
+ * Internal signal that evaluation failed at a particular node. It carries the node itself, not
+ * its path: building a path string for every node on every tick was the largest avoidable cost of
+ * a study, so the path is worked out only when a failure actually happens (see `evaluate`).
+ */
+class EvalAbort {
+  readonly code: ErrorCode;
+  readonly node: Expr;
+  readonly extra: Readonly<Record<string, unknown>>;
+  constructor(code: ErrorCode, node: Expr, extra: Readonly<Record<string, unknown>> = {}) {
+    this.code = code;
+    this.node = node;
+    this.extra = extra;
+  }
+}
+
+/** Locate `target` (by identity) inside `root` and return its path, or null if it is not there. */
+function pathTo(root: Expr, target: Expr, path: string): string | null {
+  if (root === target) return path;
+  if ("args" in root) {
+    for (let i = 0; i < root.args.length; i++) {
+      const found = pathTo(root.args[i], target, `${path}/args/${i}`);
+      if (found !== null) return found;
+    }
+  }
+  return null;
+}
+
+/**
  * Safely evaluate an expression in a tick context.
  *
  * @param expr - Root expression.
  * @param ctx - Evaluation context.
  * @returns Finite numeric result.
- * @throws CoreFailure on E_DIV_ZERO, E_CLAMP_RANGE, E_NON_FINITE.
+ * @throws CoreFailure on E_DIV_ZERO, E_CLAMP_RANGE, E_NON_FINITE (and E_UNKNOWN_REF or E_SCHEMA,
+ *   which validation makes unreachable). The payload names the variable, the tick and the path
+ *   of the node at fault (for a division, the divisor).
  */
 export function evaluate(expr: Expr, ctx: EvalContext): number {
-  return evalNode(expr, ctx, ctx.path);
+  try {
+    return evalNode(expr, ctx);
+  } catch (e) {
+    if (!(e instanceof EvalAbort)) throw e;
+    const path = pathTo(expr, e.node, ctx.path) ?? ctx.path;
+    const details =
+      e.code === "E_UNKNOWN_REF" || e.code === "E_SCHEMA"
+        ? { variable: ctx.variableId, ...e.extra, path }
+        : { variable: ctx.variableId, tick: ctx.tick, path };
+    throw new CoreFailure({ code: e.code, details });
+  }
 }
 
-function evalNode(expr: Expr, ctx: EvalContext, path: string): number {
+function evalNode(expr: Expr, ctx: EvalContext): number {
   let result: number;
 
   switch (expr.op) {
@@ -120,24 +160,15 @@ function evalNode(expr: Expr, ctx: EvalContext, path: string): number {
 
     case "ref": {
       const v = ctx.current[expr.id];
-      if (v === undefined) {
-        throw new CoreFailure({
-          code: "E_UNKNOWN_REF" as never, // should not reach here after validation
-          details: { variable: ctx.variableId, ref: expr.id, path },
-        });
-      }
+      // Unreachable after validation; raised, never defaulted.
+      if (v === undefined) throw new EvalAbort("E_UNKNOWN_REF", expr, { ref: expr.id });
       result = v;
       break;
     }
 
     case "prev": {
       const v = ctx.previous[expr.id];
-      if (v === undefined) {
-        throw new CoreFailure({
-          code: "E_UNKNOWN_REF" as never,
-          details: { variable: ctx.variableId, ref: expr.id, path },
-        });
-      }
+      if (v === undefined) throw new EvalAbort("E_UNKNOWN_REF", expr, { ref: expr.id });
       result = v;
       break;
     }
@@ -147,117 +178,109 @@ function evalNode(expr: Expr, ctx: EvalContext, path: string): number {
       break;
 
     case "add": {
-      result = evalNode(expr.args[0], ctx, path + "/args/0");
-      for (let i = 1; i < expr.args.length; i++) {
-        result += evalNode(expr.args[i], ctx, `${path}/args/${i}`);
-      }
+      result = evalNode(expr.args[0], ctx);
+      for (let i = 1; i < expr.args.length; i++) result += evalNode(expr.args[i], ctx);
       break;
     }
 
     case "sub": {
-      const a = evalNode(expr.args[0], ctx, path + "/args/0");
-      const b = evalNode(expr.args[1], ctx, path + "/args/1");
+      const a = evalNode(expr.args[0], ctx);
+      const b = evalNode(expr.args[1], ctx);
       result = a - b;
       break;
     }
 
     case "mul": {
-      result = evalNode(expr.args[0], ctx, path + "/args/0");
-      for (let i = 1; i < expr.args.length; i++) {
-        result *= evalNode(expr.args[i], ctx, `${path}/args/${i}`);
-      }
+      result = evalNode(expr.args[0], ctx);
+      for (let i = 1; i < expr.args.length; i++) result *= evalNode(expr.args[i], ctx);
       break;
     }
 
     case "div": {
-      const a = evalNode(expr.args[0], ctx, path + "/args/0");
-      const b = evalNode(expr.args[1], ctx, path + "/args/1");
-      if (b === 0 || Object.is(b, -0)) {
-        throw new CoreFailure({
-          code: "E_DIV_ZERO",
-          details: { variable: ctx.variableId, tick: ctx.tick, path: path + "/args/1" },
-        });
-      }
+      const a = evalNode(expr.args[0], ctx);
+      const b = evalNode(expr.args[1], ctx);
+      // `b === 0` is also true for -0.
+      if (b === 0) throw new EvalAbort("E_DIV_ZERO", expr.args[1]);
       result = a / b;
       break;
     }
 
     case "min": {
-      result = evalNode(expr.args[0], ctx, path + "/args/0");
+      result = evalNode(expr.args[0], ctx);
       for (let i = 1; i < expr.args.length; i++) {
-        const v = evalNode(expr.args[i], ctx, `${path}/args/${i}`);
+        const v = evalNode(expr.args[i], ctx);
         if (v < result) result = v;
       }
       break;
     }
 
     case "max": {
-      result = evalNode(expr.args[0], ctx, path + "/args/0");
+      result = evalNode(expr.args[0], ctx);
       for (let i = 1; i < expr.args.length; i++) {
-        const v = evalNode(expr.args[i], ctx, `${path}/args/${i}`);
+        const v = evalNode(expr.args[i], ctx);
         if (v > result) result = v;
       }
       break;
     }
 
     case "clamp": {
-      const lo = evalNode(expr.args[0], ctx, path + "/args/0");
-      const x = evalNode(expr.args[1], ctx, path + "/args/1");
-      const hi = evalNode(expr.args[2], ctx, path + "/args/2");
-      if (lo > hi) {
-        throw new CoreFailure({
-          code: "E_CLAMP_RANGE",
-          details: { variable: ctx.variableId, tick: ctx.tick, path },
-        });
-      }
+      const lo = evalNode(expr.args[0], ctx);
+      const x = evalNode(expr.args[1], ctx);
+      const hi = evalNode(expr.args[2], ctx);
+      if (lo > hi) throw new EvalAbort("E_CLAMP_RANGE", expr);
       result = Math.min(Math.max(x, lo), hi);
       break;
     }
 
-    case "lt":
-      result = evalNode(expr.args[0], ctx, path + "/args/0") < evalNode(expr.args[1], ctx, path + "/args/1") ? 1 : 0;
+    // Comparisons: both sides are always evaluated, left then right; exact IEEE-754; 1 or 0.
+    case "lt": {
+      const a = evalNode(expr.args[0], ctx);
+      result = a < evalNode(expr.args[1], ctx) ? 1 : 0;
       break;
-    case "le":
-      result = evalNode(expr.args[0], ctx, path + "/args/0") <= evalNode(expr.args[1], ctx, path + "/args/1") ? 1 : 0;
+    }
+    case "le": {
+      const a = evalNode(expr.args[0], ctx);
+      result = a <= evalNode(expr.args[1], ctx) ? 1 : 0;
       break;
-    case "gt":
-      result = evalNode(expr.args[0], ctx, path + "/args/0") > evalNode(expr.args[1], ctx, path + "/args/1") ? 1 : 0;
+    }
+    case "gt": {
+      const a = evalNode(expr.args[0], ctx);
+      result = a > evalNode(expr.args[1], ctx) ? 1 : 0;
       break;
-    case "ge":
-      result = evalNode(expr.args[0], ctx, path + "/args/0") >= evalNode(expr.args[1], ctx, path + "/args/1") ? 1 : 0;
+    }
+    case "ge": {
+      const a = evalNode(expr.args[0], ctx);
+      result = a >= evalNode(expr.args[1], ctx) ? 1 : 0;
       break;
-    case "eq":
-      result = evalNode(expr.args[0], ctx, path + "/args/0") === evalNode(expr.args[1], ctx, path + "/args/1") ? 1 : 0;
+    }
+    case "eq": {
+      const a = evalNode(expr.args[0], ctx);
+      result = a === evalNode(expr.args[1], ctx) ? 1 : 0;
       break;
-    case "ne":
-      result = evalNode(expr.args[0], ctx, path + "/args/0") !== evalNode(expr.args[1], ctx, path + "/args/1") ? 1 : 0;
+    }
+    case "ne": {
+      const a = evalNode(expr.args[0], ctx);
+      result = a !== evalNode(expr.args[1], ctx) ? 1 : 0;
       break;
+    }
 
     case "if": {
-      const cond = evalNode(expr.args[0], ctx, path + "/args/0");
-      // Lazy: only evaluate the taken branch
-      result = cond !== 0 ? evalNode(expr.args[1], ctx, path + "/args/1") : evalNode(expr.args[2], ctx, path + "/args/2");
+      const cond = evalNode(expr.args[0], ctx);
+      // Lazy: only the taken branch is evaluated.
+      result = cond !== 0 ? evalNode(expr.args[1], ctx) : evalNode(expr.args[2], ctx);
       break;
     }
 
     default: {
-      const _never: never = expr;
-      throw new CoreFailure({
-        code: "E_SCHEMA",
-        details: { variable: ctx.variableId, op: (_never as Expr).op, path },
-      });
+      const unknownNode: never = expr;
+      throw new EvalAbort("E_SCHEMA", unknownNode as Expr, { op: (unknownNode as Expr).op });
     }
   }
 
-  // Check finiteness after every node
-  if (!Number.isFinite(result)) {
-    throw new CoreFailure({
-      code: "E_NON_FINITE",
-      details: { variable: ctx.variableId, tick: ctx.tick, path },
-    });
-  }
+  // Check finiteness after every node.
+  if (!Number.isFinite(result)) throw new EvalAbort("E_NON_FINITE", expr);
 
-  // W_LARGE_MAGNITUDE once per variable
+  // W_LARGE_MAGNITUDE once per variable.
   if (Math.abs(result) > LIMITS.LITERAL_MAX_MAGNITUDE && !ctx.largeMagnitudeWarned[ctx.variableId]) {
     ctx.largeMagnitudeWarned[ctx.variableId] = true;
     ctx.warnings.push({

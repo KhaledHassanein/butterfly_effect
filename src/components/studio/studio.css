@@ -1,0 +1,64 @@
+/*
+ * Studio shell parts: the document bar and the engine badge. Tokens only; logical properties only.
+ * Why: the header slot is a single no-wrap line by default; the bar needs to wrap on narrow
+ * screens rather than hide the validation status.
+ */
+.be-shell__model:has(.studio-docbar) {
+  overflow: visible;
+  white-space: normal;
+}
+
+.studio-docbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  min-inline-size: 0;
+}
+
+.studio-docbar__name {
+  color: var(--color-text);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}
+
+.studio-docbar__source {
+  display: none;
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+}
+
+.studio-docbar__fingerprint {
+  display: none;
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.studio-docbar__actions {
+  display: inline-flex;
+  gap: var(--space-1);
+  margin-inline-start: auto;
+}
+
+.studio-docbar__note {
+  flex-basis: 100%;
+  min-block-size: 0;
+  color: var(--color-recovery);
+  font-size: var(--text-xs);
+}
+
+.studio-docbar__note:empty {
+  display: none;
+}
+
+@media (min-width: 48rem) {
+  .studio-docbar__source,
+  .studio-docbar__fingerprint {
+    display: inline;
+  }
+}
+
+.studio-engine {
+  display: inline-flex;
+}

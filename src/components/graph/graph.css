@@ -1,0 +1,174 @@
+/*
+ * Dependency graph chrome: toolbar, canvas frame, legend, hidden-type notice and the text list.
+ * Colours come only from tokens.css; layout uses logical properties so it is RTL safe.
+ * Imported by the graph components, so no change to src/styles/index.css is needed.
+ */
+.graph-view {
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-panel);
+  background: var(--color-panel);
+  box-shadow: var(--shadow-panel);
+  color: var(--color-text);
+}
+
+.graph-toolbar {
+  display: flex;
+  gap: var(--space-1);
+  justify-content: flex-end;
+}
+
+.graph-button {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: var(--target-min);
+  min-block-size: var(--target-min);
+  padding: 0;
+  border: 1px solid var(--color-hairline-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-panel-raised);
+  color: var(--color-text);
+  cursor: pointer;
+}
+
+.graph-button svg {
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+
+.graph-button:hover {
+  background: var(--tint-violet);
+}
+
+.graph-button:focus-visible,
+.graph-canvas:focus-visible,
+.graph-list__button:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.graph-canvas {
+  inline-size: 100%;
+  block-size: min(32rem, 70vh);
+  min-block-size: 18rem;
+  border-radius: var(--radius-md);
+  background: var(--color-panel-sunken);
+}
+
+.graph-hidden,
+.graph-note {
+  margin: 0;
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+  line-height: var(--leading-body);
+}
+
+/* ---- Legend ---- */
+.graph-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.graph-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.graph-node-sample {
+  flex: none;
+  display: inline-block;
+  box-sizing: border-box;
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+  border: 2px solid var(--color-text);
+}
+
+.graph-node-sample--parameter {
+  background: var(--chart-axis);
+  transform: rotate(45deg) scale(0.85);
+}
+
+.graph-node-sample--state {
+  border-radius: var(--radius-sm);
+  background: var(--color-violet);
+}
+
+.graph-node-sample--derived {
+  border-color: var(--color-violet);
+  border-radius: var(--radius-pill);
+  background: var(--color-panel-raised);
+}
+
+.graph-node-sample--changed {
+  border: 4px double var(--color-amber);
+  border-radius: var(--radius-pill);
+  background: var(--color-panel-raised);
+}
+
+.graph-edge-sample {
+  flex: none;
+  inline-size: 2.5rem;
+  block-size: 0.875rem;
+  overflow: visible;
+}
+
+.graph-edge-sample__line {
+  fill: none;
+  stroke: var(--chart-axis);
+  stroke-width: 2;
+}
+
+.graph-edge-sample__head {
+  fill: var(--chart-axis);
+}
+
+.graph-edge-sample--previous .graph-edge-sample__line {
+  stroke: var(--color-violet);
+  stroke-dasharray: 5 3;
+}
+
+.graph-edge-sample--previous .graph-edge-sample__head {
+  fill: var(--color-violet);
+}
+
+/* ---- Text list (the accessible twin of the canvas) ---- */
+.graph-list {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.graph-list__button {
+  inline-size: 100%;
+  min-block-size: var(--target-min);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-md);
+  background: var(--color-panel-sunken);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: start;
+  cursor: pointer;
+}
+
+.graph-list__button:hover {
+  background: var(--tint-violet);
+}
+
+.graph-list__button[aria-pressed='true'] {
+  border-color: var(--color-amber);
+  background: var(--tint-amber);
+}

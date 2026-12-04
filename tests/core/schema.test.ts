@@ -15,7 +15,7 @@ describe("schema validation", () => {
   it("benchmark A validates", () => {
     const result = validateModel(benchmarkA);
     expect(result.ok).toBe(true);
-    if (!result.ok) return;
+    if (!result.ok) throw new Error("expected ok, got " + JSON.stringify(result.error));
 
     expect(result.value.model.id).toBe("queue_benchmark");
     expect(result.value.model.horizon).toBe(3);
@@ -28,7 +28,7 @@ describe("schema validation", () => {
     const huge = JSON.stringify(benchmarkA) + "x".repeat(1_100_000);
     const result = parseModel(huge);
     expect(result.ok).toBe(false);
-    if (result.ok) return;
+    if (result.ok) throw new Error("expected an error, got ok");
     expect(result.error.code).toBe("E_LIMIT_EXCEEDED");
     expect(result.error.details.limit).toBe("modelJsonBytes");
   });
@@ -36,7 +36,7 @@ describe("schema validation", () => {
   it("parseModel rejects invalid JSON", () => {
     const result = parseModel("{not json");
     expect(result.ok).toBe(false);
-    if (result.ok) return;
+    if (result.ok) throw new Error("expected an error, got ok");
     expect(result.error.code).toBe("E_SCHEMA");
   });
 
@@ -44,15 +44,15 @@ describe("schema validation", () => {
     const model = { ...benchmarkA, schemaVersion: "2.0" };
     const result = validateModel(model);
     expect(result.ok).toBe(false);
-    if (result.ok) return;
-    expect(result.error.code).toBe("E_SCHEMA");
+    if (result.ok) throw new Error("expected an error, got ok");
+    expect(result.error.code).toBe("E_SCHEMA_VERSION");
   });
 
   it("rejects duplicate variable id", () => {
     const model = { ...benchmarkA, variables: [...benchmarkA.variables, benchmarkA.variables[0]] };
     const result = validateModel(model);
     expect(result.ok).toBe(false);
-    if (result.ok) return;
+    if (result.ok) throw new Error("expected an error, got ok");
     expect(result.error.code).toBe("E_DUPLICATE_ID");
   });
 
@@ -61,8 +61,8 @@ describe("schema validation", () => {
     model.variables[0].id = "9invalid";
     const result = validateModel(model);
     expect(result.ok).toBe(false);
-    if (result.ok) return;
-    expect(result.error.code).toBe("E_SCHEMA");
+    if (result.ok) throw new Error("expected an error, got ok");
+    expect(result.error.code).toBe("E_INVALID_ID");
   });
 
   it("rejects unknown reference", () => {
@@ -70,7 +70,7 @@ describe("schema validation", () => {
     model.variables[2].expr.args[1] = { op: "ref", id: "nonexistent" };
     const result = validateModel(model);
     expect(result.ok).toBe(false);
-    if (result.ok) return;
+    if (result.ok) throw new Error("expected an error, got ok");
     expect(result.error.code).toBe("E_UNKNOWN_REF");
   });
 
@@ -79,7 +79,7 @@ describe("schema validation", () => {
     model.variables[2].expr.args[1] = { op: "prev", id: "demand" };
     const result = validateModel(model);
     expect(result.ok).toBe(false);
-    if (result.ok) return;
+    if (result.ok) throw new Error("expected an error, got ok");
     expect(result.error.code).toBe("E_PREV_NOT_STATE");
   });
 
@@ -88,7 +88,7 @@ describe("schema validation", () => {
     model.variables[0].bounds = { min: 10, max: 5 };
     const result = validateModel(model);
     expect(result.ok).toBe(false);
-    if (result.ok) return;
+    if (result.ok) throw new Error("expected an error, got ok");
     expect(result.error.code).toBe("E_INVALID_BOUNDS");
   });
 
@@ -97,7 +97,7 @@ describe("schema validation", () => {
     model.variables[0].distribution = { kind: "uniform", min: 5, max: 5 };
     const result = validateModel(model);
     expect(result.ok).toBe(false);
-    if (result.ok) return;
+    if (result.ok) throw new Error("expected an error, got ok");
     expect(result.error.code).toBe("E_INVALID_DISTRIBUTION");
   });
 
@@ -106,7 +106,7 @@ describe("schema validation", () => {
     model.variables[0].distribution = { kind: "triangular", min: 5, mode: 15, max: 10 };
     const result = validateModel(model);
     expect(result.ok).toBe(false);
-    if (result.ok) return;
+    if (result.ok) throw new Error("expected an error, got ok");
     expect(result.error.code).toBe("E_INVALID_DISTRIBUTION");
   });
 
@@ -115,8 +115,8 @@ describe("schema validation", () => {
     model.variables[2].expr.args[0] = { op: "lit", value: NaN };
     const result = validateModel(model);
     expect(result.ok).toBe(false);
-    if (result.ok) return;
-    expect(result.error.code).toBe("E_SCHEMA");
+    if (result.ok) throw new Error("expected an error, got ok");
+    expect(result.error.code).toBe("E_NON_FINITE_INPUT");
   });
 
   it("rejects parameter nominal value outside bounds", () => {
@@ -124,7 +124,7 @@ describe("schema validation", () => {
     model.variables[0].bounds = { min: 20 }; // capacity = 6 < 20
     const result = validateModel(model);
     expect(result.ok).toBe(false);
-    if (result.ok) return;
+    if (result.ok) throw new Error("expected an error, got ok");
     expect(result.error.code).toBe("E_PARAM_OUT_OF_BOUNDS");
   });
 
@@ -142,7 +142,7 @@ describe("schema validation", () => {
     }
     const result = validateModel(model);
     expect(result.ok).toBe(false);
-    if (result.ok) return;
+    if (result.ok) throw new Error("expected an error, got ok");
     expect(result.error.code).toBe("E_LIMIT_EXCEEDED");
     expect(result.error.details.limit).toBe("variables");
   });
@@ -151,7 +151,7 @@ describe("schema validation", () => {
     const model = { ...benchmarkA, horizon: 0 };
     const result = validateModel(model);
     expect(result.ok).toBe(false);
-    if (result.ok) return;
+    if (result.ok) throw new Error("expected an error, got ok");
     expect(result.error.code).toBe("E_SCHEMA");
   });
 
@@ -159,8 +159,8 @@ describe("schema validation", () => {
     const model = { ...benchmarkA, horizon: 1001 };
     const result = validateModel(model);
     expect(result.ok).toBe(false);
-    if (result.ok) return;
-    expect(result.error.code).toBe("E_SCHEMA");
+    if (result.ok) throw new Error("expected an error, got ok");
+    expect(result.error.code).toBe("E_LIMIT_EXCEEDED");
   });
 
   it("rejects intervention targeting non-parameter", () => {
@@ -168,7 +168,7 @@ describe("schema validation", () => {
     model.interventions[0].target = "backlog";
     const result = validateModel(model);
     expect(result.ok).toBe(false);
-    if (result.ok) return;
+    if (result.ok) throw new Error("expected an error, got ok");
     expect(result.error.code).toBe("E_INTERVENTION_TARGET");
   });
 
@@ -177,7 +177,7 @@ describe("schema validation", () => {
     model.interventions[0].value = -5;
     const result = validateModel(model);
     expect(result.ok).toBe(false);
-    if (result.ok) return;
+    if (result.ok) throw new Error("expected an error, got ok");
     expect(result.error.code).toBe("E_INTERVENTION_OUT_OF_BOUNDS");
   });
 
@@ -186,8 +186,8 @@ describe("schema validation", () => {
     model.interventions[0].costCents = 12.5;
     const result = validateModel(model);
     expect(result.ok).toBe(false);
-    if (result.ok) return;
-    expect(result.error.code).toBe("E_SCHEMA"); // Zod int() catches this
+    if (result.ok) throw new Error("expected an error, got ok");
+    expect(result.error.code).toBe("E_INVALID_COST"); // MS AC5.5
   });
 
   it("rejects invalid cost: -1", () => {
@@ -195,8 +195,8 @@ describe("schema validation", () => {
     model.interventions[0].costCents = -1;
     const result = validateModel(model);
     expect(result.ok).toBe(false);
-    if (result.ok) return;
-    expect(result.error.code).toBe("E_SCHEMA"); // Zod nonnegative() catches this
+    if (result.ok) throw new Error("expected an error, got ok");
+    expect(result.error.code).toBe("E_INVALID_COST"); // MS AC5.5
   });
 
   it("rejects start < 1", () => {
@@ -204,8 +204,8 @@ describe("schema validation", () => {
     model.interventions[0].start = 0;
     const result = validateModel(model);
     expect(result.ok).toBe(false);
-    if (result.ok) return;
-    expect(result.error.code).toBe("E_SCHEMA");
+    if (result.ok) throw new Error("expected an error, got ok");
+    expect(result.error.code).toBe("E_INTERVENTION_WINDOW");
   });
 
   it("rejects start > horizon", () => {
@@ -213,7 +213,7 @@ describe("schema validation", () => {
     model.interventions[0].start = 10;
     const result = validateModel(model);
     expect(result.ok).toBe(false);
-    if (result.ok) return;
+    if (result.ok) throw new Error("expected an error, got ok");
     expect(result.error.code).toBe("E_INTERVENTION_WINDOW");
   });
 
@@ -222,8 +222,8 @@ describe("schema validation", () => {
     model.interventions[0].duration = 0;
     const result = validateModel(model);
     expect(result.ok).toBe(false);
-    if (result.ok) return;
-    expect(result.error.code).toBe("E_SCHEMA");
+    if (result.ok) throw new Error("expected an error, got ok");
+    expect(result.error.code).toBe("E_INTERVENTION_WINDOW");
   });
 
   it("accepts two interventions on same parameter with overlapping windows (rejected per selection, not at load)", () => {
@@ -253,7 +253,7 @@ describe("schema validation", () => {
     });
     const result = validateModel(model);
     expect(result.ok).toBe(true);
-    if (!result.ok) return;
+    if (!result.ok) throw new Error("expected ok, got " + JSON.stringify(result.error));
     const warnings = result.value.diagnostics.filter((d) => d.code === "W_UNUSED_VARIABLE");
     expect(warnings).toHaveLength(1);
     expect(warnings[0].variable).toBe("unused");

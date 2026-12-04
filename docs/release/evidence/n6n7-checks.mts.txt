@@ -1,0 +1,37 @@
+/** Confirms or refutes security findings N6 and N7 by running them. Black box, public exports only. */
+import { readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+const core = await import(pathToFileURL(process.argv[2]).href);
+const raw = JSON.parse(readFileSync(process.argv[3], "utf8"));
+const short = (r: any) => (r.ok ? "ok" : `${r.error.code} ${JSON.stringify(r.error.details).slice(0, 200)}`);
+
+console.log("uncertain inputs:", raw.variables.filter((v: any) => v.distribution && v.distribution.kind !== "fixed").map((v: any) => `${v.id} (${v.label}) ${JSON.stringify(v.distribution)}`));
+
+// N6: objectives are not capped, and omitted metrics default to all objectives.
+for (const n of [33, 2000]) {
+  const m = structuredClone(raw);
+  m.objectives = Array.from({ length: n }, (_, i) => ({ id: "obj_" + i, variable: "cum_profit", aggregate: "final", direction: "maximize" }));
+  const p = core.parseModel(JSON.stringify(m));
+  if (!p.ok) { console.log(`N6 n=${n}: model refused`, short(p)); continue; }
+  const before = process.memoryUsage().arrayBuffers;
+  const t = Date.now();
+  let out: string;
+  try {
+    const s = core.createMonteCarloStudy(p.value, { seed: 1, runs: 1000 });
+    const mem = process.memoryUsage().arrayBuffers - before;
+    out = s.ok ? `study created, tracked metrics would be ${n}, array memory +${(mem / 1e6).toFixed(1)} MB` : short(s);
+  } catch (e) { out = "THROWN " + String(e).slice(0, 120); }
+  console.log(`N6 n=${n}: ${out} (${Date.now() - t} ms)`);
+}
+
+// N7: a model with parameters only has zero expression nodes, so the work estimate is zero.
+const params = Array.from({ length: 200 }, (_, i) => ({ id: "p" + i, label: "P" + i, type: "parameter", unit: "x", source: { kind: "assumption", note: "synthetic" }, distribution: { kind: "uniform", min: 0, max: 1 } }));
+const pm = { schemaVersion: raw.schemaVersion, id: "params_only", name: "Params only", timeStep: raw.timeStep, horizon: 1000, variables: params, interventions: [], objectives: [{ id: "o", variable: "p0", aggregate: "final", direction: "maximize" }], constraints: [] };
+const pp = core.parseModel(JSON.stringify(pm));
+if (!pp.ok) console.log("N7: model refused", short(pp));
+else {
+  console.log("N7: totalAstNodes =", pp.value.totalAstNodes);
+  const t = Date.now();
+  const r = core.runMonteCarlo(pp.value, { seed: 1, runs: 1000 });
+  console.log(`N7: 1 scenario, 1000 runs, horizon 1000, 200 parameters: ${short(r)} in ${Date.now() - t} ms`);
+}

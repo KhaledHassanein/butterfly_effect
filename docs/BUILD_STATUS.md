@@ -4,8 +4,18 @@ Single resume file and master task list. Update it in every change. Nothing here
 a command was actually run; anything not checked is written as `not verified`.
 
 **Deadline:** Sat 5 Dec 2026 00:00 Cairo (Fri 4 Dec 22:00 UTC). Internal stop 23:00 Cairo.
-**Last updated:** 4 Dec 2026, end of K2A CP1 (deterministic engine Tasks 1–7), on branch `main`.
+**Last updated:** 4 Dec 2026, release integration (engine + studio + release documents), branch `claude/release-integration`.
 **Sequence:** C0 → G0 → R1 → K1 → S1 → K2 → C1 → C2 → K3 → C3 → QA → RELEASE.
+
+## Release integration (4 Dec 2026, about 20:00 UTC)
+
+- Branch `claude/release-integration` = completed engine (`b04c50a`) + studio (`966f9e1`) + release documents (`ec8cf1d`).
+- `npm run check`: 41 test files, 787 tests passed; production build passed.
+- Browser tests: 116; last run 115 passed, 1 failed (keyboard file chooser, intermittent in the harness, cause unknown; it passed on the run before).
+- Browser verified: Monte Carlo (Thousand Futures) and the search (Fate Weaver), nominal and under uncertainty, show engine results; the nominal first place matches the engine run in Node (686,590 cents at cost 1,000.00).
+- Example labelled as operating profit; three intervention fees disclosed as charged separately.
+- Open: root `LICENSE` (copyright holder not confirmed), Pages setting (owner), video, Devpost submission (owner).
+- Milestone table below is historical; C1, C2, C3 work is delivered by this integration.
 
 ## Milestones
 

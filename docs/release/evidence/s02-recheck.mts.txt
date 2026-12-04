@@ -1,0 +1,34 @@
+/** Red-team S02/S05 checks: restock arrival under sampling, cost convention, fresh-seed recheck. Public exports only. */
+import { readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+const core = await import(pathToFileURL(process.argv[2]).href);
+const text = readFileSync(process.argv[3], "utf8");
+const raw = JSON.parse(text);
+const model = core.parseModel(text).value;
+const v = (id: string) => raw.variables.find((x: any) => x.id === id);
+console.log("variables:", raw.variables.length, "| ids with 'receipt|restock|profit|cost':", raw.variables.map((x: any) => x.id).filter((id: string) => /receipt|restock|profit|cost|onboard/.test(id)).join(", "));
+for (const id of ["receipts", "restock_arrival", "profit", "daily_profit", "cum_profit"]) if (v(id)) console.log(id, "=>", JSON.stringify(v(id).expr ?? v(id)).slice(0, 600));
+const refs = (id: string) => raw.variables.filter((x: any) => JSON.stringify(x.expr ?? x.next ?? "").includes(`"${id}"`)).map((x: any) => x.id);
+for (const id of ["ad_spend", "temp_pickers", "restock_lead", "restock_qty"]) console.log(`${id} is referenced by:`, refs(id).join(", "));
+
+const PROFIT = { variable: "cum_profit", aggregate: "final" };
+const A = ["iv_ads_peak", "iv_temps"]; const B = ["iv_ads_peak", "iv_expedite", "iv_restock_qty", "iv_temps"];
+const rid = v("receipts") ? "receipts" : null;
+for (const [seed, runs] of [[42, 1000], [43, 1000], [7, 1000], [43, 300]] as const) {
+  const r = core.runMonteCarlo(model, { seed, runs, scenarios: [{ id: "a_nominal_winner", selection: A }, { id: "b_four_part", selection: B }], metrics: [PROFIT],
+    thresholds: rid ? [{ id: "no_restock", variable: rid, aggregate: "sum", op: "le", value: 0 }] : [] });
+  if (!r.ok) { console.log(seed, runs, r.error); continue; }
+  for (const s of r.value.scenarios) {
+    const m = s.metrics[0];
+    console.log(`seed ${seed} runs ${runs} ${s.scenarioId}: mean ${Math.round(m.mean)} p05 ${Math.round(m.quantiles.p05)} p50 ${Math.round(m.quantiles.p50)} p95 ${Math.round(m.quantiles.p95)}` +
+      (m.pairedDifference ? ` | paired diff ${Math.round(m.pairedDifference.mean)} (se ${Math.round(m.pairedDifference.se)})` : "") +
+      (s.breaches[0] ? ` | runs with no restock received: ${s.breaches[0].breaches}/${s.breaches[0].validRuns}` : ""));
+  }
+}
+for (const [seed, runs] of [[42, 300], [43, 300], [7, 300]] as const) {
+  const o = core.optimize(model, { objectiveId: "obj_profit", budgetCents: 300000, uncertainty: { seed, runs } });
+  if (!o.ok) { console.log("opt", seed, o.error.code, JSON.stringify(o.error.details)); continue; }
+  const top = o.value.ranking.slice(0, 3).map((i: number) => o.value.candidates[i].interventionIds.join("+") + "=" + Math.round(o.value.candidates[i].objective));
+  const rank = (ids: string[]) => o.value.ranking.findIndex((i: number) => o.value.candidates[i].interventionIds.join() === [...ids].sort().join()) + 1;
+  console.log(`search seed ${seed} runs ${runs}: top3 ${top.join(" | ")} ; rank of do-nothing ${rank([])} of ${o.value.ranking.length}, nominal winner rank ${rank(A)}; distinguishable ${o.value.runnerUp?.distinguishable}`);
+}

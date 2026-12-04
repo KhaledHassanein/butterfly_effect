@@ -6,6 +6,8 @@
  * Lone surrogates rejected (required by RFC 8785 and by MS §7.3).
  */
 
+import { loneSurrogateIndex } from "./text.ts";
+
 /**
  * Serialize a JSON-compatible value to its RFC 8785 canonical form.
  *
@@ -53,20 +55,10 @@ function serializeNumber(n: number): string {
  * JSON string with escape sequences, checking for lone surrogates.
  */
 function serializeString(s: string): string {
-  // Check for lone surrogates (RFC 8785 requires valid Unicode)
-  for (let i = 0; i < s.length; i++) {
-    const c = s.charCodeAt(i);
-    if (c >= 0xd800 && c <= 0xdbff) {
-      // High surrogate: must be followed by a low surrogate
-      const next = s.charCodeAt(i + 1);
-      if (next < 0xdc00 || next > 0xdfff) {
-        throw new TypeError("canonicalJson: lone high surrogate at index " + i);
-      }
-      i++; // skip the low surrogate
-    } else if (c >= 0xdc00 && c <= 0xdfff) {
-      throw new TypeError("canonicalJson: lone low surrogate at index " + i);
-    }
-  }
+  // RFC 8785 requires valid Unicode. validateModel rejects such strings earlier with
+  // E_SCHEMA; this guard protects direct callers.
+  const lone = loneSurrogateIndex(s);
+  if (lone !== -1) throw new TypeError("canonicalJson: lone surrogate at index " + lone);
 
   let result = '"';
   for (let i = 0; i < s.length; i++) {

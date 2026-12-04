@@ -1,0 +1,55 @@
+# DRAFT - not active. GitHub only runs workflows in .github/workflows/, so this file does nothing
+# here. To use it: copy to .github/workflows/deploy.yml in a separate pull request, after the
+# operator has set Settings -> Pages -> Source to "GitHub Actions".
+#
+# What it does: builds the static site from the chosen branch or tag with the same gate as CI
+# (npm ci + npm run check) and publishes dist/ to GitHub Pages.
+# Why manual only: project rule 7 says nothing is deployed without the operator's go-ahead, and a
+# manual trigger means later pushes cannot change the site the judges are looking at.
+#
+# Action versions follow GitHub's own starter workflow for static Pages sites
+# (actions/starter-workflows, pages/static.yml, read 4 Dec 2026). Not yet run on this repository.
+name: Deploy to GitHub Pages
+
+on:
+  workflow_dispatch:
+
+# Least privilege: read the code, write the Pages deployment, and the identity token Pages needs.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time; never cancel one that is in progress.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      # Typecheck, lint, tests and production build. A red gate stops the deployment.
+      - run: npm run check
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

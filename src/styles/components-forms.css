@@ -1,0 +1,132 @@
+/*
+ * Component styles, part 3: empty and unavailable states, form fields and the
+ * coarse-pointer rule that lifts every control to the 44px touch target.
+ */
+/* ---- Empty and unavailable states ---- */
+.be-state {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-5) var(--space-4);
+  border: 1px dashed var(--color-hairline-strong);
+  border-radius: var(--radius-panel);
+  background: var(--color-panel-sunken);
+  text-align: center;
+}
+
+.be-state__icon {
+  color: var(--color-violet);
+}
+
+.be-state__title {
+  font-size: var(--text-lg);
+}
+
+.be-state__body,
+.be-state__reason {
+  max-inline-size: 34rem;
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.be-state__detail {
+  max-inline-size: 34rem;
+  margin: 0;
+  color: var(--color-text-subtle);
+  font-size: var(--text-sm);
+}
+
+.be-state__art {
+  inline-size: min(100%, 18rem);
+  block-size: auto;
+  opacity: 0.7;
+}
+
+/* Unavailable is calm and neutral (violet), never rose: nothing has failed. */
+.be-state--unavailable {
+  border-style: solid;
+  border-color: var(--color-hairline);
+  background: var(--tint-violet);
+}
+
+/* ---- Form fields ---- */
+.be-field {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.be-field__label {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.be-field__hint {
+  margin: 0;
+  color: var(--color-text-subtle);
+  font-size: var(--text-xs);
+}
+
+.be-field__error {
+  margin: 0;
+  color: var(--color-risk);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+}
+
+.be-input {
+  inline-size: 100%;
+  min-block-size: 2.5rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-md);
+  background: var(--color-panel-sunken);
+  color: var(--color-text);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.be-input:hover {
+  border-color: var(--color-violet);
+}
+
+.be-input[aria-invalid='true'] {
+  border-color: var(--color-risk);
+}
+
+.be-input:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.be-input-group {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.be-input-group__unit {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+/* ---- Coarse pointers: every control reaches the 44px touch target ---- */
+@media (pointer: coarse) {
+  .be-button,
+  .be-button--sm,
+  .be-icon-button,
+  .be-input,
+  .be-tabs__tab,
+  .be-toggle__control,
+  .be-table__row--selectable {
+    min-block-size: var(--target-min);
+  }
+
+  .be-icon-button {
+    min-inline-size: var(--target-min);
+  }
+
+  .be-button--sm {
+    padding-inline: var(--space-3);
+  }
+}

@@ -3,6 +3,8 @@
  *
  * Both runs use identical nominal parameter values (or same sampled values for MC).
  * Returns per-tick delta (scenario - baseline) for every variable and objective aggregates.
+ * Both runs come from the same model, so they hold the same variables and tick count; no
+ * value is ever substituted for a missing one.
  */
 
 import type { ValidatedModel } from "./schema.ts";
@@ -10,7 +12,7 @@ import type { SimulationResult, SimulateOptions } from "./simulate.ts";
 import type { Result } from "./errors.ts";
 import { ok } from "./errors.ts";
 import { simulate } from "./simulate.ts";
-import { aggregateMetric } from "./metrics.ts";
+import { computeMetric } from "./metrics.ts";
 
 /** Comparison result. */
 export interface ComparisonResult {
@@ -32,7 +34,7 @@ export interface ComparisonResult {
  * @param model - Validated model.
  * @param selection - Intervention ids to activate in the scenario.
  * @param options - Shared parameter values (for MC runs).
- * @returns ComparisonResult or error.
+ * @returns ComparisonResult, or any error `simulate` returns for the baseline or the scenario.
  */
 export function compareScenarios(
   model: ValidatedModel,
@@ -57,13 +59,13 @@ export function compareScenarios(
   for (const id of Object.keys(baseline.series)) {
     const bArr = baseline.series[id];
     const sArr = scenario.series[id];
-    delta[id] = bArr.map((b, i) => (sArr[i] ?? b) - b);
+    delta[id] = bArr.map((b, i) => sArr[i] - b);
   }
 
   // Aggregate objectives
   const objectives = model.model.objectives.map((obj) => {
-    const bVal = aggregateMetric(baseline.series[obj.variable] ?? [], obj.aggregate);
-    const sVal = aggregateMetric(scenario.series[obj.variable] ?? [], obj.aggregate);
+    const bVal = computeMetric(baseline, obj);
+    const sVal = computeMetric(scenario, obj);
     return {
       objectiveId: obj.id,
       baseline: bVal,

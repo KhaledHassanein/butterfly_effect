@@ -116,7 +116,10 @@ These settle every point where the specialist documents disagreed or left a choi
 28. **Tie-break:** objective rounded to an integer key `round(J / 1e-6)`, then lower cost, then
     fewer interventions, then the sorted id list compared by character code.
 29. **Caps:** at most 4096 candidates (12 on/off interventions) and
-    candidates × runs × horizon × AST nodes ≤ 5×10^7. Above a cap the optimiser refuses with a
+    candidates × runs × horizon × AST nodes ≤ 5×10^7. *(As built, 4 Dec 2026, director-authorised
+    security correction: "AST nodes" is replaced by work per tick = max(AST nodes, variables, 8),
+    which equals the node count for ordinary models; a model has at most 32 objectives and 32
+    constraints, and a study or search at most 200,000 simulated runs. Reason and measurements: `docs/ENGINE_HANDOVER.md`.)* Above a cap the optimiser refuses with a
     diagnostic; it never samples silently. The work cap is an **unmeasured assumption** to be timed
     on the real engine.
 30. The result includes the Pareto frontier on (cost, objective) and, under uncertainty, the paired

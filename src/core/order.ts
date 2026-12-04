@@ -84,9 +84,10 @@ export function topologicalOrder(variables: readonly Variable[]): Result<readonl
 
   if (order.length < (inDegree.size)) {
     // Cycle detected among remaining nodes
+    const placed = new Set(order);
     const remaining = new Set<string>();
     for (const [id] of inDegree) {
-      if (!order.includes(id)) remaining.add(id);
+      if (!placed.has(id)) remaining.add(id);
     }
     const cycle = findCycle(remaining, buildPredecessorMap(variables, remaining));
     return err("E_CYCLE", { cycle });
@@ -118,53 +119,40 @@ function buildPredecessorMap(variables: readonly Variable[], nodes: Set<string>)
 }
 
 /**
- * Find a cycle among remaining nodes using the MS §2.2 `findCycle` algorithm.
- * Start at smallest id; follow smallest-id predecessor; stop when repeating; rotate to smallest id.
- * Returns the cycle in edge direction (following successors, not predecessors as stated in MS).
+ * Name one cycle among the nodes Kahn's sort could not place (MS §2.2 `findCycle`).
+ *
+ * Every remaining node still has a predecessor among the remaining nodes (that is why it was
+ * never ready), but it need not have a successor there: a variable that merely reads from a loop
+ * is left over too. So the walk goes backwards along predecessors, which cannot dead-end, starting
+ * at the smallest id and always taking the smallest-id predecessor. The first node met twice
+ * closes a real cycle; the stretch between its two visits is reversed into edge direction and
+ * rotated to start at its smallest id.
+ *
+ * (The earlier version walked successors and, on a dead end, reported a made-up self-loop of a
+ * variable that was not in any loop; browser QA defect D-01.)
  */
 function findCycle(remaining: Set<string>, preds: Map<string, string[]>): string[] {
-  // Build successor map from preds (reverse direction)
-  const succs = new Map<string, string[]>(Array.from(remaining).map((id) => [id, []]));
-  for (const [node, predList] of preds) {
-    for (const pred of predList) {
-      succs.get(pred)!.push(node);
-    }
-  }
-
-  // Start at the smallest id
   const start = Array.from(remaining).sort(codeUnitCompare)[0];
-
-  const path: string[] = [start];
-  const seen = new Map<string, number>();
-  seen.set(start, 0);
+  const walk: string[] = [start];
+  const visitedAt = new Map<string, number>([[start, 0]]);
 
   let current = start;
   for (;;) {
-    // Follow the smallest-id successor that is still in remaining
-    const candidates = (succs.get(current) ?? []).filter((s) => remaining.has(s)).sort(codeUnitCompare);
-    const next = candidates[0];
-
+    const next = (preds.get(current) ?? []).slice().sort(codeUnitCompare)[0];
     if (next === undefined) {
-      // Should not happen in a true cycle; fallback
-      break;
+      // Unreachable: a leftover node always has a leftover predecessor. Fail loudly, not quietly.
+      throw new Error("order.findCycle: leftover node without a leftover predecessor: " + current);
     }
-
-    if (seen.has(next)) {
-      // Found the cycle: segment between first and second occurrence of next
-      const start_idx = seen.get(next)!;
-      const cycle = path.slice(start_idx);
-      cycle.push(next); // close the loop
-      // Rotate to start at the smallest id
-      return rotateCycle(cycle);
+    const firstVisit = visitedAt.get(next);
+    if (firstVisit !== undefined) {
+      // walk[firstVisit..] lists the loop against the edge direction; reverse it, then close it.
+      const ring = walk.slice(firstVisit).reverse();
+      return rotateCycle([...ring, ring[0]]);
     }
-
-    seen.set(next, path.length);
-    path.push(next);
+    visitedAt.set(next, walk.length);
+    walk.push(next);
     current = next;
   }
-
-  // Fallback: return a 2-element self-reference as sentinel
-  return [start, start];
 }
 
 /**

@@ -1,0 +1,292 @@
+{
+  "schemaVersion": "1.0",
+  "id": "bm_c",
+  "name": "BM-C tie-break on every key",
+  "timeStep": {
+    "value": 1,
+    "unit": "tick"
+  },
+  "horizon": 3,
+  "variables": [
+    {
+      "id": "demand",
+      "type": "parameter",
+      "label": "Incoming demand",
+      "unit": "requests/tick",
+      "source": {
+        "kind": "assumption",
+        "note": "Synthetic fixture"
+      },
+      "bounds": {
+        "min": 0
+      },
+      "distribution": {
+        "kind": "fixed",
+        "value": 10
+      }
+    },
+    {
+      "id": "replicas",
+      "type": "parameter",
+      "label": "Replicas",
+      "unit": "instances",
+      "source": {
+        "kind": "assumption",
+        "note": "Synthetic fixture"
+      },
+      "bounds": {
+        "min": 0
+      },
+      "distribution": {
+        "kind": "fixed",
+        "value": 2
+      }
+    },
+    {
+      "id": "per_instance",
+      "type": "parameter",
+      "label": "Capacity per instance",
+      "unit": "requests/tick",
+      "source": {
+        "kind": "assumption",
+        "note": "Synthetic fixture"
+      },
+      "bounds": {
+        "min": 0
+      },
+      "distribution": {
+        "kind": "fixed",
+        "value": 3
+      }
+    },
+    {
+      "id": "e_a",
+      "type": "parameter",
+      "label": "Extra A",
+      "unit": "requests/tick",
+      "source": {
+        "kind": "assumption",
+        "note": "Synthetic fixture"
+      },
+      "bounds": {
+        "min": 0
+      },
+      "distribution": {
+        "kind": "fixed",
+        "value": 0
+      }
+    },
+    {
+      "id": "e_b",
+      "type": "parameter",
+      "label": "Extra B",
+      "unit": "requests/tick",
+      "source": {
+        "kind": "assumption",
+        "note": "Synthetic fixture"
+      },
+      "bounds": {
+        "min": 0
+      },
+      "distribution": {
+        "kind": "fixed",
+        "value": 0
+      }
+    },
+    {
+      "id": "e_c",
+      "type": "parameter",
+      "label": "Extra C",
+      "unit": "requests/tick",
+      "source": {
+        "kind": "assumption",
+        "note": "Synthetic fixture"
+      },
+      "bounds": {
+        "min": 0
+      },
+      "distribution": {
+        "kind": "fixed",
+        "value": 0
+      }
+    },
+    {
+      "id": "e_d",
+      "type": "parameter",
+      "label": "Extra D",
+      "unit": "requests/tick",
+      "source": {
+        "kind": "assumption",
+        "note": "Synthetic fixture"
+      },
+      "bounds": {
+        "min": 0
+      },
+      "distribution": {
+        "kind": "fixed",
+        "value": 0
+      }
+    },
+    {
+      "id": "capacity",
+      "type": "derived",
+      "label": "Service capacity",
+      "unit": "requests/tick",
+      "source": {
+        "kind": "assumption",
+        "note": "base plus extras"
+      },
+      "expr": {
+        "op": "add",
+        "args": [
+          {
+            "op": "mul",
+            "args": [
+              {
+                "op": "ref",
+                "id": "replicas"
+              },
+              {
+                "op": "ref",
+                "id": "per_instance"
+              }
+            ]
+          },
+          {
+            "op": "ref",
+            "id": "e_a"
+          },
+          {
+            "op": "ref",
+            "id": "e_b"
+          },
+          {
+            "op": "ref",
+            "id": "e_c"
+          },
+          {
+            "op": "ref",
+            "id": "e_d"
+          }
+        ]
+      }
+    },
+    {
+      "id": "load",
+      "type": "derived",
+      "label": "Available load",
+      "unit": "requests",
+      "source": {
+        "kind": "assumption",
+        "note": "carry-over plus arrivals"
+      },
+      "expr": {
+        "op": "add",
+        "args": [
+          {
+            "op": "prev",
+            "id": "backlog"
+          },
+          {
+            "op": "ref",
+            "id": "demand"
+          }
+        ]
+      }
+    },
+    {
+      "id": "served",
+      "type": "derived",
+      "label": "Served requests",
+      "unit": "requests/tick",
+      "source": {
+        "kind": "assumption",
+        "note": "capacity-limited"
+      },
+      "expr": {
+        "op": "min",
+        "args": [
+          {
+            "op": "ref",
+            "id": "load"
+          },
+          {
+            "op": "ref",
+            "id": "capacity"
+          }
+        ]
+      }
+    },
+    {
+      "id": "backlog",
+      "type": "state",
+      "label": "End-of-tick backlog",
+      "unit": "requests",
+      "source": {
+        "kind": "assumption",
+        "note": "unserved wait"
+      },
+      "bounds": {
+        "min": 0
+      },
+      "initial": 0,
+      "expr": {
+        "op": "sub",
+        "args": [
+          {
+            "op": "ref",
+            "id": "load"
+          },
+          {
+            "op": "ref",
+            "id": "served"
+          }
+        ]
+      }
+    }
+  ],
+  "interventions": [
+    {
+      "id": "beta_extra",
+      "label": "Beta extra",
+      "target": "e_b",
+      "value": 2,
+      "costCents": 30000
+    },
+    {
+      "id": "alpha_extra",
+      "label": "Alpha extra",
+      "target": "e_a",
+      "value": 2,
+      "costCents": 30000
+    },
+    {
+      "id": "gamma_extra",
+      "label": "Gamma extra",
+      "target": "e_c",
+      "value": 1,
+      "costCents": 15000
+    },
+    {
+      "id": "delta_extra",
+      "label": "Delta extra",
+      "target": "e_d",
+      "value": 1,
+      "costCents": 15000
+    }
+  ],
+  "objectives": [
+    {
+      "id": "final_backlog",
+      "variable": "backlog",
+      "aggregate": "final",
+      "direction": "minimize"
+    }
+  ],
+  "constraints": [
+    {
+      "kind": "budget",
+      "maxCents": 30000
+    }
+  ]
+}
