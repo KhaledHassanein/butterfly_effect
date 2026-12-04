@@ -10,8 +10,7 @@ on/off combinations of interventions that fit a budget.
 It is a **scenario explorer conditional on modelled assumptions**. It is not a predictor, and its
 bundled example (an invented shop, "Pumpkin & Co.") is not calibrated to real data.
 
-- Live app: https://khaledhassanein.github.io/butterfly_effect/ (see `docs/release/README.md` for
-  the verification status of the public address)
+- Live app: https://khaledhassanein.github.io/butterfly_effect/
 - Method and limits: [`docs/release/METHODOLOGY_DRAFT.md`](docs/release/METHODOLOGY_DRAFT.md)
 - Current state: [`docs/BUILD_STATUS.md`](docs/BUILD_STATUS.md)
 
@@ -27,7 +26,7 @@ bundled example (an invented shop, "Pumpkin & Co.") is not calibrated to real da
 | The Ledger | Method, assumptions, engine capability table, exports | - |
 
 Every number, graph edge and chart comes from the engine in `src/core` at run time. Nothing is
-canned. There is no login, no server and no network request after the page loads; data is synthetic.
+canned. There is no login, no server and no network request after the page loads. The bundled example uses synthetic data.
 
 ## Honest limits
 
@@ -37,8 +36,11 @@ canned. There is no login, no server and no network request after the page loads
   from the profit figure.
 - The first-ranked combination can differ between a single nominal run and the average over sampled
   assumptions. The app reports both as computed; no explanation of the difference is claimed.
-- Long runs are time-sliced on the main thread with progress and Cancel; there is no web worker.
-- Workload limits are listed in `.kiro/specs/computational-core/requirements.md` (release addendum).
+- Long runs are time-sliced on the main thread with progress and Cancel; there is no web worker. Cancel was
+  not manually exercised in the final browser verification.
+- Workload limits are listed in `.kiro/specs/computational-core/requirements.md` (release addendum):
+  12 interventions and 4,096 candidates per search, 100 to 1,000 runs per study, 200,000 simulated
+  runs per study or search, and a work budget of 50,000,000 units.
 - One browser test (keyboard file chooser) fails intermittently in the test harness; cause unknown.
 - English interface only. The text is keyed (`src/app/strings/`) so it can be translated.
 

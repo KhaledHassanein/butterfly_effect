@@ -16,7 +16,7 @@ Decisions about connected systems (a shop, a service, a clinic) are usually argu
 
 ## What it does
 
-It is a static browser app with no login, no server and no external requests. All data is synthetic. It has six stages:
+It is a static browser app with no login, no server and no external requests. The bundled example uses synthetic data; you can also import your own model. It has six stages:
 
 1. **The Oracle.** Load and check a model file (JSON), or open the bundled invented example, "Pumpkin & Co. Halloween flash sale". Malformed models and same-step circular references are refused.
 2. **Web of Fate.** A dependency graph derived from the equations. An arrow means one equation uses another quantity. It shows how the model is wired. It is not proof of causation.
@@ -25,7 +25,7 @@ It is a static browser app with no login, no server and no external requests. Al
 5. **Fate Weaver.** An exhaustive search over on/off combinations of up to 12 interventions (up to 4,096 candidates) within a budget. It can score each combination under uncertainty. It shows a cost-versus-objective frontier and a runner-up comparison. Results are the best among the enumerated candidates. This is not a global optimum.
 6. **The Ledger.** The method, the assumptions, a table of what the engine can do, and exports.
 
-Long runs show progress and can be cancelled.
+Long runs show progress and have a Cancel button. Progress and cancellation are implemented, but cancellation was not manually exercised in the final browser verification.
 
 Figures from the example (engine outputs, deterministic):
 
@@ -62,11 +62,11 @@ Checks: 418 core tests. The whole repository has 787 unit and property tests in 
 ## Limitations
 
 - A scenario explorer. Results hold only under the model's stated assumptions. It is not calibrated to real data and does not tell you what will happen.
-- One invented example model. All data is synthetic.
+- One invented example model. The bundled example uses synthetic data.
 - A dependency graph shows which quantities appear in which equations. It is not causal inference.
 - Monte Carlo ranges are simulated under the model's assumptions. They are not real-world probabilities.
-- Limits: 12 interventions, 4,096 candidates, 1,000 runs per study.
-- Long runs are stepped on the main browser thread (no web worker), so the page can be less responsive during them. Progress and Cancel exist.
+- Limits: 12 interventions and 4,096 candidates per search; 100 to 1,000 runs per study; 200,000 simulated runs per study or search; a work budget of 50,000,000 units (scenarios or candidates x runs x time steps x work per step); models up to 200 variables, 1,000 time steps and 1,000,000 bytes of text. These are engineering safeguards, not performance guarantees.
+- Long runs are stepped on the main browser thread (no web worker), so the page can be less responsive during them. Progress and Cancel are implemented; Cancel was not manually exercised in the final browser verification.
 - A plan ranked first at one nominal run need not rank first once the uncertain inputs are sampled. In the example the two rankings differ. We have not established why.
 - Intervention fees count against the budget only. They are not subtracted from the profit shown.
 - Plans are ranked by the mean over one seed's runs. Uncertain inputs are treated as independent, with invented ranges.
@@ -87,8 +87,8 @@ The three steering files held the rules that mattered most: no `eval`, one engin
 
 No Kiro hooks, MCP or powers were used. Claude Code running inside any editor is not counted as Kiro. Claude Code did the later work: corrections to the deterministic engine, Monte Carlo, the search, workload and input safeguards, and the whole studio interface.
 
-- Kiro credits used: [FOUNDER TO CONFIRM]
-- Kiro surface used (IDE, CLI or Web): [FOUNDER TO CONFIRM]
+- Kiro credits used: not verified
+- Kiro surface used: Kiro IDE
 
 ## AI-assisted development disclosure
 
@@ -100,7 +100,7 @@ No Kiro hooks, MCP or powers were used. Claude Code running inside any editor is
 ## Links
 
 - Repository: https://github.com/KhaledHassanein/butterfly_effect
-- Live app: [LIVE URL - TO BE INSERTED AFTER VERIFICATION]
+- Live app: https://khaledhassanein.github.io/butterfly_effect/
 - Video: [FOUNDER TO ADD YOUTUBE URL]
 
 ## Built with

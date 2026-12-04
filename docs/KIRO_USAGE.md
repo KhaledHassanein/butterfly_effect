@@ -77,3 +77,8 @@ final = `43f819a`. Kiro wrote none of tasks 8 to 11.
 | Genuine Kiro contribution | Deterministic engine, tasks 1 to 7, as Kiro committed it | `8a2dc24` |
 | Recovered unfinished Kiro work | `selection.ts`, its test, and edits to `simulate.ts`, uncommitted when Kiro hit its limit; preserved byte for byte, never verified by Kiro | `bf24b08` (`kiro/k2a-recovery-snapshot`) |
 | Claude Code implementation | Corrections to the above, tasks 8 to 11, audits, final targeted corrections | `13c44ff`, `da5d4c2`, `6af8f32`, `65e88af` and the final checkpoint on `claude/core-completion` |
+
+## Kiro surface and credits (founder's statement, 4 Dec 2026)
+
+- Kiro surface used: **Kiro IDE**.
+- Kiro credit amount: **not verified**; no figure is published.

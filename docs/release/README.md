@@ -142,3 +142,7 @@ Commit `cb011d0` on this branch was pushed by a session on the director's PC whi
 session was also writing here; the two were merged without conflict (`ae02680`). From now on this
 cloud session fetches and fast-forwards before every commit and assumes it is the only writer. If
 another session must write under `docs/release/`, it should say so through the director first.
+
+## Public release verification (4 Dec 2026, 20:22 UTC)
+
+https://khaledhassanein.github.io/butterfly_effect/ was loaded in a headless Chromium browser from the release session: the example opened, a nominal search showed 686,590 (the engine's first place), a Monte Carlo study showed its percentile ranges, no image failed to load, every request went to `khaledhassanein.github.io`, and there were no console errors or HTTP errors. Cancel was not manually exercised. Kiro surface: Kiro IDE (founder's statement); Kiro credit amount not verified.
