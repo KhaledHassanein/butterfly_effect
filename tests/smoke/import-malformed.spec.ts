@@ -130,8 +130,7 @@ test.describe('import: malformed input is refused readably', () => {
   })
 
   test('a dependency cycle is named E_CYCLE and names the variables in the loop', async ({ page }) => {
-    // D-01: the engine reports the cycle as ["accepted","accepted"], a variable that is not in the loop.
-    test.fail(true, 'D-01 engine (src/core/order.ts findCycle) names the wrong variables in E_CYCLE details')
+    // D-01 (wrong variables named in the cycle) was fixed in the completed engine.
     await openOracle(page)
     await importFile(page, 'cycle.json', cyclicModel())
     const report = page.locator('.oracle-report')
@@ -186,12 +185,13 @@ test.describe('import: malformed input is refused readably', () => {
   /** A copy of the example whose season_factor equation is nested `depth` levels deep. */
   const deepEquationModel = (depth: number): string => {
     const model = JSON.parse(pumpkinModelText()) as { variables: { id: string; expr?: unknown }[] }
-    let expr: unknown = { op: 'lit', value: 1 }
-    for (let level = 0; level < depth; level += 1) expr = { op: 'add', args: [expr, { op: 'lit', value: 1 }] }
     const target = model.variables.find((entry) => entry.id === 'season_factor')
     if (!target) throw new Error('example model changed: season_factor is missing')
-    target.expr = expr
-    return JSON.stringify(model)
+    // Built as text: JSON.stringify itself overflows the stack on a 5,000-level object.
+    target.expr = '__DEEP_EXPR__'
+    let text = '{"op":"lit","value":1}'
+    for (let level = 0; level < depth; level += 1) text = `{"op":"add","args":[${text},{"op":"lit","value":1}]}`
+    return JSON.stringify(model).replace('"__DEEP_EXPR__"', () => text)
   }
 
   for (const [depth, accepted] of [
@@ -211,8 +211,7 @@ test.describe('import: malformed input is refused readably', () => {
   }
 
   test('an equation nested 5000 levels deep gets a coded engine verdict, not an internal failure', async ({ page }) => {
-    // D-02: the engine throws "Maximum call stack size exceeded" instead of returning E_LIMIT_EXCEEDED.
-    test.fail(true, 'D-02 engine (src/core) throws on very deep expressions instead of returning a coded error')
+    // D-02 (a throw on very deep expressions) was fixed in the completed engine: it returns a coded error.
     await openOracle(page)
     await importFile(page, 'deep-expr.json', deepEquationModel(5000))
     await expectRefusedReadably(page, /E_LIMIT_EXCEEDED|E_SCHEMA/)

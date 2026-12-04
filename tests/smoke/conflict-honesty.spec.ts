@@ -1,10 +1,10 @@
 /**
- * Conflict handling and honest "not available yet" states.
+ * Conflict handling and honest empty states before an analysis is run.
  *
  * What: two interventions that set the same parameter must be refused with E_INTERVENTION_CONFLICT
- * and show no objective numbers; Monte Carlo and optimisation, which the engine does not publish
- * yet, must show an unavailable state with no numbers and no chart; the engine badge must say
- * the engine is only partly ready.
+ * and show no objective numbers; Monte Carlo and optimisation
+ * (now published by the core) must show no numbers and no chart before a run, and real engine
+ * results after one.
  * Why: a studio that fabricated results for unfinished analyses, or showed stale numbers next to
  * an error, would break the project's core rule "computed, never canned".
  */
@@ -35,34 +35,41 @@ test.describe('conflict and honesty', () => {
     await expect(page.getByText('E_INTERVENTION_CONFLICT')).toHaveCount(0)
   })
 
-  for (const [stage, title] of [
-    ['futures', 'The uncertainty study is not available yet'],
-    ['weaver', 'The search is not available yet'],
+  for (const [stage, button, empty] of [
+    ['futures', 'Run the study', 'No study has been run'],
+    ['weaver', 'Search', 'No search has been run'],
   ] as const) {
-    test(`${stage} shows an honest unavailable state with no numbers and no chart`, async ({ page }) => {
+    test(`${stage} shows no numbers and no chart until the analysis is actually run`, async ({ page }) => {
       await openExample(page)
       await goStage(page, stage)
-      await expect(page.getByRole('heading', { name: title })).toBeVisible()
-      await expect(page.getByText('No numbers or charts are shown here because none have been calculated.')).toBeVisible()
+      // The completed engine is bound, so the run button is usable, but nothing is shown before a run.
+      await expect(page.locator('main').getByText(empty).first()).toBeVisible()
       await expect(page.locator('.chart-host')).toHaveCount(0)
-      await expect(page.locator('section.be-objective')).toHaveCount(0)
-      // The run button must not be usable while the engine cannot do the analysis.
-      const run = page.getByRole('button', { name: stage === 'futures' ? 'Run the study' : 'Search', exact: true })
-      await expect(run).toBeDisabled()
+      await expect(page.locator('main button.be-button--primary', { hasText: button }).first()).toBeEnabled()
     })
   }
 
-  test('the engine badge says the engine is partly ready, and the Ledger lists what is missing', async ({ page }) => {
+  test('the Ledger lists Monte Carlo and the search as available once the engine publishes them', async ({ page }) => {
     await openExample(page)
-    await expect(page.locator('.studio-engine').getByText('Engine partly ready', { exact: true })).toBeVisible()
-    await expect(page.locator('.studio-engine')).toContainText('Seeded Monte Carlo')
-    await expect(page.locator('.studio-engine')).toContainText('Budget-constrained search')
     await goStage(page, 'method')
     const table = page.getByRole('table', { name: 'Engine capabilities of this build' })
     await expect(table).toBeVisible()
-    await expect(table.getByRole('row', { name: /Seeded Monte Carlo.*Not available/ })).toBeVisible()
-    await expect(table.getByRole('row', { name: /Budget-constrained search.*Not available/ })).toBeVisible()
+    await expect(table.getByRole('row', { name: /Seeded Monte Carlo.*Available/ })).toBeVisible()
+    await expect(table.getByRole('row', { name: /Budget-constrained search.*Available/ })).toBeVisible()
     await expect(table.getByRole('row', { name: /Dependency graph.*Available/ })).toBeVisible()
     await expect(docBar(page)).toBeVisible()
+  })
+
+  test('Thousand Futures and Fate Weaver show engine results after a real run', async ({ page }) => {
+    await openExample(page)
+    await goStage(page, 'futures')
+    await page.locator('main button.be-button--primary', { hasText: 'Run the study' }).first().click()
+    await expect(page.locator('main')).toContainText('Simulated 5th to 95th percentile range under the model\'s assumptions', { timeout: 60_000 })
+    await expect(page.locator('main')).toContainText('They are not predictions.')
+    await goStage(page, 'weaver')
+    await page.locator('main button.be-button--primary', { hasText: 'Search' }).first().click()
+    await expect(page.locator('main')).toContainText('best among the enumerated candidates', { timeout: 60_000 })
+    // Nominal search on the shipped example: the engine's first place is peak advertising plus temporary pickers.
+    await expect(page.locator('main')).toContainText('686,590')
   })
 })

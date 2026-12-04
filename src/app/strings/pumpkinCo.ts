@@ -11,7 +11,7 @@ export const PUMPKIN_CO_STRINGS = {
   'example.pumpkin.decision':
     'With a limited budget, which small set of moves gives the highest 14-day cumulative profit in this model, and does any obvious move make it worse?',
   'example.pumpkin.fictionNotice':
-    'Pumpkin & Co. is an invented shop. Every number in this model is an illustrative assumption that is not calibrated to real data. Results are conditional on those assumptions and say nothing about any real business.',
+    'Pumpkin & Co. is an invented shop. Every number in this model is an illustrative assumption that is not calibrated to real data. Results are conditional on those assumptions and say nothing about any real business. The profit shown is an operating profit inside the model: it counts advertising spend and picker wages, but not the one-off fees of the temporary pickers, the expedited restock or the larger restock order. Those fees are charged separately, as the cost of an intervention against the budget, and are not subtracted from the profit figure.',
   'example.pumpkin.selection.doubled_ads_14d':
     'Double advertising for all 14 days, with no extra warehouse capacity.',
   'example.pumpkin.selection.peak_ads_and_temps':
