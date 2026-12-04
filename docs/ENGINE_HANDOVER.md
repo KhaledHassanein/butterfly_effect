@@ -145,15 +145,6 @@ Notes for the frontend:
 - `runnerUp` exists only under uncertainty with at least two feasible candidates. `distinguishable`
   refers to Monte Carlo sampling error for this seed and run count only.
 
-## Open items
-
-- Director decisions: (1) keep or lower the 5x10^7 work cap given the measured speed; (2) whether
-  an optimisation with no budget anywhere should run unlimited (now) or be refused.
-- Not done: sensitivity analysis (task 12, P1) and the extra property suite of task 13.
-- Not verified: bit-identical results across browsers (expected, never tested); behaviour inside
-  the frontend worker (owned by the frontend session).
-- `series` keys stay in declaration order (audit item D12), because the interface relies on it.
-- Kiro's K2A credit figure must be read from the Kiro interface by the director.
 ## Independent audit of the optimiser (`docs/ENGINE_OPTIMISER_AUDIT.md`)
 
 Done by a separate auditor-role subagent (Claude Opus, AI-simulated role) that did not write the
@@ -191,4 +182,67 @@ and after the `simulate.ts` rewrite; earlier defects D1 to D13, D-01 and F2 are 
 | A9 label length counts UTF-16 units; U+202E and U+009B accepted | Not changed; the interface must render labels as plain text. Director decision |
 | A10 some loose test tolerances | Not changed |
 
-Final test count: 22 test files, 380 tests (`npm run check` green, synthetic fixtures).
+## Final checkpoint: director's rulings and targeted corrections (4 Dec 2026)
+
+The director accepted checkpoints 1 to 3 and ruled: keep the 5x10^7 work cap provisionally
+(subject to browser responsiveness and cancellation tests); allow optimisation with no budget;
+reject dangerous directional and control characters; Kiro's credit figure stays "unverified" until
+confirmed; sensitivity analysis is deferred until after the P0 release.
+
+Evidence: `npm run check`: 24 test files, 404 tests, build green (synthetic fixtures).
+
+| Correction | Behaviour now | Contract change for the frontend |
+|---|---|---|
+| Limits on metrics and thresholds | More than 32 metrics or 32 thresholds in one study: `E_LIMIT_EXCEEDED {limit: "metrics" or "thresholds", value, max}` | None unless the screen sends more than 32 |
+| No jointly valid paired runs | The scenario metric carries `pairedDifferenceUnavailable: "noJointlyValidRuns"` instead of `pairedDifference` | **Additive field.** The paired table should show an "unavailable" row; today it would silently drop the scenario |
+| Share of flagged runs | `flaggedRuns.share` = flagged / valid | Additive field |
+| Runner-up workload | `caps.workUnits` counts two extra candidates under uncertainty when at least two reach simulation, so the cap covers the real work | None; a search very near the cap may now be refused |
+| Cancelled optimisation (R10.15) | `E_CANCELLED` details also carry `candidates`: every row with its status so far, unevaluated rows marked `not_evaluated`, no winner, no ranking | Additive detail; may be ignored |
+| Unsafe text | Model text containing U+202A to U+202E, U+2066 to U+2069 is refused (`E_SCHEMA`, `reason: "directionalControl"`); C1 controls U+0080 to U+009F, and U+2028 / U+2029 in single-line text, are refused (`reason: "controlCharacter"`). Arabic and other right-to-left text, U+200E, U+200F and U+061C are accepted | A model file that used such characters no longer loads |
+| Property tests | `tests/core/properties/`: 11 fast-check properties (same input same output, declaration-order independence, intervention equal to base changes nothing, window causality, fingerprint invariance, queue conservation, Monte Carlo counts and quantile order, unrelated parameter) | None |
+
+Final regression review (read only, separate auditor role): no critical or major finding. Its five
+minor points were handled: scenario and threshold ids now get the same text safety rules as labels;
+tests added for joiners, emoji and multi-line separators staying accepted, for the single-candidate
+work figure and for the 1024-scenario limit; one test header corrected.
+
+Authorship: corrections by the lead session (Claude Fable 5.2); property tests by a QA-role
+subagent (Claude Sonnet); API contract review by an architect-role subagent (Claude Opus, read
+only); final regression review by an auditor-role subagent (Claude Opus, read only). All roles are
+AI-simulated.
+
+### Final public API (`src/core/index.ts`)
+
+- Model: `parseModel`, `validateModel`, `computeFingerprint`, `canonicalJson`, `deriveGraph`, `LIMITS`, `ERROR_CODES`.
+- Scenarios: `checkSelection`, `simulate`, `nominalParameterValues`, `computeMetric`, `compareScenarios`,
+  `selectionCost`, `metricAbsoluteDiff`, `metricRelativePct`, `interpretChange`, `compareMetric`, `compareObjective`.
+- Uncertainty: `createMonteCarloStudy`, `runMonteCarlo`, `RNG_VERSION`.
+- Optimisation: `createOptimization`, `optimize`.
+- Every function returns a `Result`; sessions expose `advance`, `cancel`, `result`.
+
+### Notes from the contract review, for the frontend session
+
+- No call or field the interface uses today fails against the core. The review read the frontend
+  worktree, not a pushed commit, and ran nothing.
+- `src/app/engine/contract.ts` copies the core's types by hand; re-exporting them from
+  `src/core/index.ts` would let the compiler catch drift such as the new optional fields above.
+- R9.7 asks the interface to show a notice whenever `failedRuns.total > 0`.
+- The optimiser runs on the main thread there; under uncertainty one candidate can be a long step,
+  so `advance(1)` or a worker is advisable. This is what the provisional work cap depends on.
+- No budget anywhere: `budgetCents` is `Number.MAX_SAFE_INTEGER`; show "No budget constraint".
+
+### Remaining limitations
+
+- Not done by ruling: sensitivity analysis (task 12).
+- Not verified: behaviour and speed in a browser or worker; bit-identical results across browsers.
+- Speed measured once in Node only: 6.4 to 10.5 s per 5x10^7 work units on the development laptop.
+- Not implemented, judged optional (in specialist documents, not in the requirements or foundation):
+  share of runs in which the scenario is better (ST 5.4), `tieResolution` and score-statistic
+  fields in the optimiser result (OPT 3.2).
+- Maximising J and minimising -J can rank differently at exact half-resolution ties (follows OPT 3.1).
+- `canonicalJson` and `computeFingerprint` can throw on hand-built objects (never on parsed JSON).
+- Text length limits count UTF-16 units, not visible characters.
+- `series` keys stay in declaration order (the interface relies on it).
+- Kiro's K2A credit figure: unverified.
+- `docs/BUILD_STATUS.md` and `docs/DECISIONS.md` were outside this session's permitted paths and
+  do not yet record this milestone or the rulings above.

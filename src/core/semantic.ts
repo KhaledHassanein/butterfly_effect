@@ -18,7 +18,7 @@ import type { StructuredModel } from "./structure.ts";
 import type { Result, Diagnostic } from "./errors.ts";
 import { err, ok } from "./errors.ts";
 import { LIMITS } from "./limits.ts";
-import { controlCharacterIndex } from "./text.ts";
+import { controlCharacterIndex, directionalControlIndex } from "./text.ts";
 import { nominalValue } from "./distributions.ts";
 import { fnv1a32 } from "./rng.ts";
 import { topologicalOrder } from "./order.ts";
@@ -55,6 +55,7 @@ function checkText(text: string, path: string, multiLine: boolean): Result<void>
   const max = multiLine ? LIMITS.NOTE_MAX_LENGTH : LIMITS.LABEL_MAX_LENGTH;
   if (text.length > max) return err("E_LIMIT_EXCEEDED", { limit: "textLength", path, value: text.length, max });
   if (controlCharacterIndex(text, multiLine) !== -1) return err("E_SCHEMA", { path, reason: "controlCharacter" });
+  if (directionalControlIndex(text) !== -1) return err("E_SCHEMA", { path, reason: "directionalControl" });
   return ok(undefined);
 }
 

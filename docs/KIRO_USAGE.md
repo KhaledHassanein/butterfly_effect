@@ -7,7 +7,7 @@ such and is not treated as a confirmed billing figure. Nothing is entered in adv
 | Date/time (Cairo) | Milestone | What Kiro produced (files) | Credits used | Evidence (commit, test output) |
 |---|---|---|---|---|
 | 4 Dec 2026 | K1 | Six files at their original paths: `SCIENTIFIC_FOUNDATION.md`, `.kiro/specs/core-computational-engine.md`, `.kiro/tasks.md`, `.kiro/steering/core-engine.md`, `.kiro/steering/scientific-integrity.md`, `.kiro/steering/agent-ownership.md` | about 4.44 (Kiro's reported estimate; not an independently confirmed billing figure) | commit `df40a98` |
-| 4 Dec 2026 | K2A CP1 | 14 source files in `src/core/`, 9 test files in `tests/core/`, 5 fixture JSON files in `tests/core/fixtures/`, `src/core/index.ts` | TBD (read from Kiro interface after session) | CP1 commit on `main`; `npm run check` passed: 117 tests, 0 errors, build green |
+| 4 Dec 2026 | K2A CP1 | 14 source files in `src/core/`, 9 test files in `tests/core/`, 5 fixture JSON files in `tests/core/fixtures/`, `src/core/index.ts` | **Unverified** (not confirmed from the Kiro interface; do not quote a number) | CP1 commit on `main`; `npm run check` passed: 117 tests, 0 errors, build green |
 
 ## Work on Kiro-owned paths done by another agent
 
@@ -48,8 +48,8 @@ files and this file). Details and evidence: `docs/ENGINE_HANDOVER.md`.
 **What is Kiro's:** everything in commit `8a2dc24` (deterministic engine, tasks 1 to 7), and the
 uncommitted work preserved unchanged in commit `bf24b08` on branch `kiro/k2a-recovery-snapshot`
 (`src/core/selection.ts`, `tests/core/selection.test.ts`, and edits to `src/core/simulate.ts`).
-Kiro's credit figure for K2A is still not known to this session (the row above says TBD); it must
-be read from the Kiro interface by the director.
+Kiro's credit figure for K2A is unverified (director's ruling, 4 Dec 2026: record it only when
+confirmed from the Kiro interface; until then it stays marked unverified).
 
 **What is Claude Code's** (model Claude Fable 5.2 unless a row says otherwise; roles AI-simulated):
 
@@ -62,6 +62,16 @@ be read from the Kiro interface by the director.
 | 4 Dec 2026 | `src/core/expr.ts`, `simulate.ts` (speed: error paths built only on failure) | Claude Code | Measured study time at the work cap | `6af8f32` |
 | 4 Dec 2026 | `src/core/enumerate.ts`, `rank.ts`, `optimize.ts`, `optimize-eval.ts`, tests `enumerate`, `rank`, `optimize`, fixtures `bm-a..d.json` (new) | Claude Code, operations research role (Claude Opus subagent), reviewed by the lead session | Task 11 | checkpoint 3 |
 | 4 Dec 2026 | `tests/core/optimize-montecarlo.test.ts` (new); `src/core/index.ts` (optimiser exports); `.kiro/specs/computational-core/design.md` section 13 and `tasks.md` status | Claude Code | Cross-check R10.9; as-built record | checkpoint 3 |
+| 4 Dec 2026 | `src/core/limits.ts`, `text.ts`, `semantic.ts`, `montecarlo-config.ts`, `montecarlo.ts`, `enumerate.ts`, `optimize.ts`, `session.ts`, `simulate.ts` (edited); `tests/core/audit-regressions.test.ts` (new) | Claude Code | Director's final targeted corrections | final checkpoint |
+| 4 Dec 2026 | `tests/core/properties/` (new) | Claude Code, QA role (Claude Sonnet subagent) | Property tests, task 13.1 | final checkpoint |
 
 Checkpoint commits on `claude/core-completion`: 1 = `13c44ff`, 2 = `da5d4c2`, 3 = the commit that
 adds this line. Kiro wrote none of tasks 8 to 11.
+
+### Three kinds of work, kept apart
+
+| Kind | What | Where |
+|---|---|---|
+| Genuine Kiro contribution | Deterministic engine, tasks 1 to 7, as Kiro committed it | `8a2dc24` |
+| Recovered unfinished Kiro work | `selection.ts`, its test, and edits to `simulate.ts`, uncommitted when Kiro hit its limit; preserved byte for byte, never verified by Kiro | `bf24b08` (`kiro/k2a-recovery-snapshot`) |
+| Claude Code implementation | Corrections to the above, tasks 8 to 11, audits, final targeted corrections | `13c44ff`, `da5d4c2`, `6af8f32`, `65e88af` and the final checkpoint on `claude/core-completion` |

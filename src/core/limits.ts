@@ -31,4 +31,8 @@ export const LIMITS = {
   NOTE_MAX_LENGTH: 2000, // description, source note: may span lines
   SELECTION_LENGTH: 1024,
   FAILURE_SAMPLE: 100, // first failed runs listed per scenario (design §3.5)
+  // Metrics and thresholds are outside the work formula, so their number is capped instead
+  // (completion audit A6). 32 is far above what one screen can show.
+  STUDY_METRICS: 32,
+  STUDY_THRESHOLDS: 32,
 } as const;

@@ -82,7 +82,11 @@ export function utf8ByteLength(text: string): number {
 export function controlCharacterIndex(text: string, allowLineBreaks: boolean): number {
   for (let i = 0; i < text.length; i++) {
     const unit = text.charCodeAt(i);
-    if (unit > 0x1f && unit !== 0x7f) continue;
+    // C0 controls, DEL, and the C1 block (U+0080 to U+009F, which includes the terminal escape
+    // introducer U+009B); the line and paragraph separators are treated as line breaks.
+    const lineSeparator = unit === 0x2028 || unit === 0x2029;
+    if (unit > 0x1f && unit !== 0x7f && !(unit >= 0x80 && unit <= 0x9f) && !lineSeparator) continue;
+    if (allowLineBreaks && lineSeparator) continue;
     if (allowLineBreaks && (unit === 0x09 || unit === 0x0a || unit === 0x0d)) continue;
     return i;
   }
@@ -99,4 +103,23 @@ export function codeUnitCompare(a: string, b: string): number {
   if (a < b) return -1;
   if (a > b) return 1;
   return 0;
+}
+
+/**
+ * Find a Unicode directional embedding, override or isolate control in a text.
+ *
+ * Why: U+202A to U+202E and U+2066 to U+2069 can make a label display in a different order from
+ * the one stored ("Trojan Source" style spoofing). Ordinary right-to-left text (Arabic, Hebrew)
+ * never needs them: its direction comes from the letters themselves. The plain marks U+200E,
+ * U+200F and U+061C are harmless and stay allowed.
+ *
+ * @param text - Any string.
+ * @returns Index of the first such character, or -1 when there is none.
+ */
+export function directionalControlIndex(text: string): number {
+  for (let i = 0; i < text.length; i++) {
+    const unit = text.charCodeAt(i);
+    if ((unit >= 0x202a && unit <= 0x202e) || (unit >= 0x2066 && unit <= 0x2069)) return i;
+  }
+  return -1;
 }

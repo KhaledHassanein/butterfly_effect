@@ -532,12 +532,16 @@ section, this section describes the code.
 | Public exports | adds `compareObjective`, `nominalParameterValues`, `canonicalJson`, `computeFingerprint`, `RunnerUp`; `ok`, `err`, `CoreFailure`, `topologicalOrder`, `extractEdges` are internal | Smallest surface the interface needs |
 | `MonteCarloConfig` | `scenarios` and `metrics` optional (baseline only; the model's objectives) | Sensible defaults; the baseline is always scenario 0 with id `baseline` |
 | Metric overflow | a run whose metric is not finite counts as a failed run (`E_NON_FINITE`) | Never report NaN statistics |
-| Optimiser budget | `budgetCents` wins; else the smallest `budget` constraint; with none the budget is unlimited and reported as `Number.MAX_SAFE_INTEGER` | Documents were silent; open for the director |
-| Optimiser runner-up | winner and runner-up are re-simulated at the end (two extra candidates of work, not counted in the cap); interval uses 1.96 as OPT section 6.4 writes it | Avoids holding every candidate's runs in memory |
+| Optimiser budget | `budgetCents` wins; else the smallest `budget` constraint; with none the budget is unlimited and reported as `Number.MAX_SAFE_INTEGER` | Director's ruling, 4 Dec 2026 |
+| Optimiser runner-up | winner and runner-up are re-simulated at the end (two extra candidates of work, counted in `workUnits` and the cap); interval uses 1.96 as OPT section 6.4 writes it | Avoids holding every candidate's runs in memory |
 | Rejected `bound_violated` rows | keep `objective` and `boundValues`; only feasible rows have `scoreKey` | BM-D shows J for those rows |
+| Cancelled optimisation | `E_CANCELLED` details carry `candidates` (rows so far, `not_evaluated` marked), no winner | R10.15; section 4 said only `E_CANCELLED` |
+| Study limits | at most 32 metrics and 32 thresholds | They are outside the work formula |
+| Paired difference | `pairedDifferenceUnavailable: "noJointlyValidRuns"` when nothing can be paired; `flaggedRuns.share` added | Explicit, never silently absent; R9.9 |
+| Unsafe text | directional embedding, override and isolate controls and C1 controls refused in model text | Display-order spoofing; ordinary right-to-left text unaffected |
 | Session before completion | `result()` returns `E_CANCELLED` with `reason: "notFinished"` | One code for "no result yet" |
 
 **Timing (section 11), measured once, not a benchmark suite:** development laptop (i7-10750H,
 Node 26), synthetic fixtures stretched to horizon 1000, 1000 runs, baseline only: 6.4 to 10.5 s
-per 5x10^7 work units. The targets in section 11 assumed 1 to 3 s. The cap is unchanged; lowering
-it, or keeping it because studies run in a worker with progress and cancel, is a director decision.
+per 5x10^7 work units. The targets in section 11 assumed 1 to 3 s. The cap is kept provisionally (director's ruling, 4 Dec 2026), subject to browser
+responsiveness and cancellation tests.

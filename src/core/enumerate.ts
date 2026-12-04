@@ -106,7 +106,10 @@ export function selectCandidatePool(model: ValidatedModel, candidateIds: unknown
  * @param runs - Runs per candidate (1 in deterministic mode).
  * @param horizon - Model horizon H.
  * @param totalAstNodes - Expression nodes of the whole model.
- * @returns The diagnostics; `workUnits` = evaluated x runs x H x nodes (F29, S1-b).
+ * @param comparisonCandidates - Candidates simulated a second time for the runner-up comparison
+ *   (2 under uncertainty when at least two candidates reach simulation, else 0), so that work is
+ *   inside the cap too (optimiser audit OA-3).
+ * @returns The diagnostics; `workUnits` = (evaluated + comparison) x runs x H x nodes (F29, S1-b).
  */
 export function capDiagnostics(
   interventionCount: number,
@@ -114,13 +117,14 @@ export function capDiagnostics(
   runs: number,
   horizon: number,
   totalAstNodes: number,
+  comparisonCandidates = 0,
 ): CapDiagnostics {
   return {
     interventionCount,
     candidateCount: 2 ** interventionCount,
     candidateCap: LIMITS.OPTIMIZER_CANDIDATES,
     evaluatedCount,
-    workUnits: evaluatedCount * runs * horizon * totalAstNodes,
+    workUnits: (evaluatedCount + comparisonCandidates) * runs * horizon * totalAstNodes,
     workCap: LIMITS.WORK_BUDGET,
     workCapMeasured: false,
   };

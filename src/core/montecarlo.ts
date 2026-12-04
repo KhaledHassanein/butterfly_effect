@@ -50,6 +50,11 @@ export interface MetricSummary {
   readonly quantiles: QuantileSummary;
   /** Scenario minus baseline over runs valid in both (not present on the baseline itself). */
   readonly pairedDifference?: { readonly mean: number; readonly se: number | null; readonly pairedRuns: number };
+  /**
+   * Present, instead of `pairedDifference`, on a scenario metric when no run was valid in both the
+   * scenario and the baseline, so there is nothing to pair. Never present on the baseline.
+   */
+  readonly pairedDifferenceUnavailable?: "noJointlyValidRuns";
 }
 
 /** Share of valid runs in which a threshold was breached, with its sampling-error interval. */
@@ -77,7 +82,12 @@ export interface ScenarioStudy {
     readonly firstFailures: readonly { readonly run: number; readonly code: ErrorCode }[];
   };
   /** Valid runs in which a computed value left its declared bounds; kept in the statistics. */
-  readonly flaggedRuns: { readonly total: number; readonly runs: readonly number[] };
+  readonly flaggedRuns: {
+    readonly total: number;
+    readonly runs: readonly number[];
+    /** total / validRuns (R9.9), so no caller has to divide. */
+    readonly share: number;
+  };
   readonly metrics: readonly MetricSummary[];
   readonly breaches: readonly BreachEstimate[];
 }
@@ -190,7 +200,7 @@ function assemble(model: ValidatedModel, plan: StudyPlan, stores: readonly Scena
       const differences = validRuns
         .filter((r) => baseline.failure[r] === null)
         .map((r) => store.values[k][r] - baseline.values[k][r]);
-      if (differences.length === 0) return summary;
+      if (differences.length === 0) return { ...summary, pairedDifferenceUnavailable: "noJointlyValidRuns" };
       const sd = sampleSd(differences);
       return {
         ...summary,
@@ -221,7 +231,7 @@ function assemble(model: ValidatedModel, plan: StudyPlan, stores: readonly Scena
       requestedRuns: plan.runs,
       validRuns: validRuns.length,
       failedRuns: failures[s],
-      flaggedRuns: { total: flagged.length, runs: flagged },
+      flaggedRuns: { total: flagged.length, runs: flagged, share: flagged.length / validRuns.length },
       metrics,
       breaches: breachEstimates,
     };

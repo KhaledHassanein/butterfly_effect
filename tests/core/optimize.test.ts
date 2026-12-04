@@ -335,7 +335,9 @@ describe("configuration and caps (R10.3, R10.4, R10.17, S1-e, S1-g)", () => {
       runs: 1000,
       horizon: 1000,
       totalAstNodes: m.totalAstNodes,
-      value: 13 * 1000 * 1000 * m.totalAstNodes,
+      // 13 evaluated candidates plus the winner and runner-up simulated again for their paired
+      // comparison (optimiser audit OA-3).
+      value: (13 + 2) * 1000 * 1000 * m.totalAstNodes,
     });
   });
 
@@ -419,7 +421,11 @@ describe("sessions (design §4, R10.15)", () => {
     const session = unwrap(createOptimization(m, config));
     expect(session.advance(3)).toEqual({ completed: 3, total: 16, done: false });
     session.cancel();
-    expect(unwrapError(session.result())).toEqual({ code: "E_CANCELLED", details: { completedCandidates: 3 } });
+    // The candidate table so far is also returned (R10.15); see audit-regressions.test.ts.
+    const error = unwrapError(session.result());
+    expect(error.code).toBe("E_CANCELLED");
+    expect(error.details.completedCandidates).toBe(3);
+    expect(Object.keys(error.details).sort()).toEqual(["candidates", "completedCandidates"]);
   });
 });
 

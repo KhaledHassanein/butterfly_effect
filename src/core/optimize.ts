@@ -162,7 +162,8 @@ function assemble(
 
 /**
  * Prepare an optimisation the caller advances in chunks (design §4). Units are candidates, in
- * index order; `result()` after `cancel()` gives `E_CANCELLED` with `completedCandidates`.
+ * index order; `result()` after `cancel()` gives `E_CANCELLED` with `completedCandidates` and
+ * `candidates` (the table so far, unranked, unevaluated rows marked "not_evaluated"; R10.15).
  *
  * @param model - Validated model.
  * @param config - Untrusted at run time (it may come from saved state); every field is checked.
@@ -202,7 +203,10 @@ export function createOptimization(
 
   const enumeration = enumerateCandidates(model, pool.value, budget.value);
   if (!enumeration.ok) return enumeration;
-  const caps = capDiagnostics(n, enumeration.value.evaluatedCount, runs, H, nodes);
+  // Under uncertainty the winner and runner-up are simulated once more for their paired
+  // comparison; counting them keeps the cap an upper bound on the real work.
+  const comparison = uncertainty.value !== null && enumeration.value.evaluatedCount >= 2 ? 2 : 0;
+  const caps = capDiagnostics(n, enumeration.value.evaluatedCount, runs, H, nodes, comparison);
   const workCap = checkWorkCap(caps, runs, H, nodes);
   if (!workCap.ok) return workCap;
 
@@ -233,7 +237,12 @@ export function createOptimization(
   const finish = (): Result<OptimizationResult> =>
     scaleFailure !== undefined ? { ok: false, error: scaleFailure } : ok(assemble(ctx, candidates, budget.value, caps, uncertainty.value));
 
-  return ok(createSession(candidates.length, step, finish, "completedCandidates"));
+  // R10.15: a cancelled search has no winner, but reports every candidate with its status so far
+  // ("feasible", "rejected" with its reason, or "not_evaluated"). Copies, so later work cannot
+  // change a table already handed out.
+  const partial = () => ({ candidates: candidates.map((c) => ({ ...c })) });
+
+  return ok(createSession(candidates.length, step, finish, "completedCandidates", partial));
 }
 
 /**

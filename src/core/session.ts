@@ -48,6 +48,8 @@ export interface StudySession<T> {
  *   record its outcome by unit index, so the final result is independent of chunking.
  * @param finish - Assembles the result after the last unit; called at most once, and cached.
  * @param completedKey - Payload key for `E_CANCELLED`, e.g. "completedRuns".
+ * @param partial - Optional: extra `E_CANCELLED` details describing what was finished before the
+ *   stop (the optimiser's candidate table, R10.15). Never statistics over an incomplete study.
  * @returns The session.
  */
 export function createSession<T>(
@@ -55,6 +57,7 @@ export function createSession<T>(
   step: (index: number) => void,
   finish: () => Result<T>,
   completedKey: string,
+  partial?: () => Readonly<Record<string, unknown>>,
 ): StudySession<T> {
   let completed = 0;
   let cancelled = false;
@@ -79,8 +82,10 @@ export function createSession<T>(
       if (completed < total) cancelled = true;
     },
     result(): Result<T> {
-      if (cancelled) return err("E_CANCELLED", { [completedKey]: completed });
-      if (completed < total) return err("E_CANCELLED", { [completedKey]: completed, reason: "notFinished" });
+      if (cancelled) return err("E_CANCELLED", { ...partial?.(), [completedKey]: completed });
+      if (completed < total) {
+        return err("E_CANCELLED", { ...partial?.(), [completedKey]: completed, reason: "notFinished" });
+      }
       cached ??= finish();
       return cached;
     },

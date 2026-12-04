@@ -22,7 +22,8 @@ edit the expected value.
 
 > Phase 2 note (4 Dec 2026): tasks 8 to 11 and CP2 were done by Claude Code, not Kiro (tasks 8, 9
 > by a Sonnet subagent, task 11 by an Opus subagent, task 10 and all review by the lead session).
-> Task 12 (sensitivity, P1) and task 13 (extra hardening suite) were not started.
+> Task 12 (sensitivity, P1) is deferred until after the P0 release by the director's ruling. Of
+> task 13, the property suite in `tests/core/properties/` was added (Claude Code); the rest is open.
 
 Conventions for every task: files open with a header comment; every export has a docstring
 (purpose, inputs, outputs, failure codes); files stay under about 300 lines; tests mirror modules
