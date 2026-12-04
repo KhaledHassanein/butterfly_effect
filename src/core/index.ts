@@ -57,6 +57,21 @@ export type { MetricSpec } from "./metrics.ts";
 export { compareScenarios } from "./compare.ts";
 export type { ComparisonResult } from "./compare.ts";
 
+// ── Study sessions (chunked execution, progress, cancellation) ───────────────
+export type { SessionProgress, StudySession } from "./session.ts";
+
+// ── Monte Carlo study ─────────────────────────────────────────────────────────
+export { RNG_VERSION } from "./rng.ts";
+export { createMonteCarloStudy, runMonteCarlo } from "./montecarlo.ts";
+export type {
+  QuantileSummary,
+  MetricSummary,
+  BreachEstimate,
+  ScenarioStudy,
+  MonteCarloResult,
+} from "./montecarlo.ts";
+export type { MonteCarloConfig, BreachThreshold } from "./montecarlo-config.ts";
+
 // ── Dependency graph ──────────────────────────────────────────────────────────
 export { deriveGraph } from "./graph.ts";
 export type { GraphNode, GraphEdge, DependencyGraph } from "./graph.ts";

@@ -79,3 +79,33 @@ and is not part of the suite, because the example belongs to the frontend branch
 - D12 (output key order): `series` keeps declaration order. The studio uses the first key as its
   default variable, so sorting keys today would change what it shows. Values are unaffected.
 - The 5×10^7 work cap is still an unmeasured assumption (F29).
+
+## Checkpoint 2: random streams, statistics and Monte Carlo (tasks 8, 9, 10)
+
+Written by Claude Code. `rng.ts`, `distributions.ts`, `stats.ts` and their tests were written by
+a statistician-role subagent (Claude Sonnet) and reviewed by the lead session; `session.ts`,
+`sampling.ts`, `montecarlo-config.ts`, `montecarlo.ts` and `montecarlo.test.ts` by the lead session
+(Claude Fable 5.2). None of this is Kiro's work.
+
+Evidence: `npm run check` on the checkpoint 2 tree: 17 test files, 319 tests.
+
+| Item | Where | Evidence (synthetic fixtures) |
+|---|---|---|
+| `fmix32-chain-v1` streams, seed validation | `rng.ts` | S1 to S6 and all 34 known-answer vectors of ST §1.5 as literals; 37 tests |
+| Fixed, uniform, triangular (inverse CDF, one `u`) | `distributions.ts` | S11 worked examples incl. degenerate modes, MS AC1.5; 16 tests |
+| Mean, two-pass sd, SE, type 7 quantiles, Wilson | `stats.ts` | S7 (1.035, 5.1, 9.125), S8 ([0.0700, 0.1981]), S9 for n = 1, 10, 100, 1000; 17 tests |
+| Common random numbers | `sampling.ts` | ST §4.4 table (10 runs, seed 42) reproduced run by run through the sampler and `simulate` |
+| Seeded Monte Carlo | `montecarlo.ts` | ST §4.4 at N = 1000, seed 42, through `runMonteCarlo`: p05 0, p50 0.2745, p95 8.3542, mean 2.1423, sd 2.9375; ST §5.2 paired difference −1.2154, SE 0.0426. All match to the printed digits |
+| Chunking, progress, cancellation | `session.ts` | Chunk sizes 1, 7, 100, N give byte-identical JSON; cancel gives `E_CANCELLED {completedRuns}`; a restart reproduces the full result |
+| Failed-run accounting | `montecarlo.ts` | Partly failing model: failures counted by code, first failures listed, statistics over valid runs only |
+| Zero valid runs | `montecarlo.ts` | `E_NO_VALID_RUNS` with per-scenario counts by code; no statistics returned |
+| Workload safeguard | `montecarlo-config.ts` | scenarios × runs × horizon × nodes above 5×10^7 refused before any run, every factor stated |
+
+Notes for the frontend:
+- `createMonteCarloStudy`, `runMonteCarlo`, `RNG_VERSION` and the types of design §3.5 are exported
+  with the exact field names of `src/app/engine/contract.ts`. `scenarios` and `metrics` are optional
+  in the engine's config type (defaults: baseline only; the model's objectives).
+- The baseline is always scenario 0 with id `baseline`; a configured scenario may not use that id.
+- `session.result()` before the last unit returns `E_CANCELLED` with `reason: "notFinished"`.
+- A run whose metric overflows to a non-finite number counts as a failed run (`E_NON_FINITE`).
+- Not verified: speed. The 5×10^7 cap is still the unmeasured assumption of F29.
