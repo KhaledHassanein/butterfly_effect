@@ -3,7 +3,7 @@
 **What this is:** the security and privacy checks to pass before the public release, plus the
 findings from a review of the repository as it stands today.
 **Status:** DRAFT, 4 Dec 2026. Section 2 was written on `origin/main` at `38df34d`, before any
-code existed. Section 2a (added about 13:00 UTC) is a second review of the real code: the completed
+code existed. Section 2a (added about 12:15 UTC) is a second review of the real code: the completed
 engine (`claude/core-completion` at `65e88af`) and the studio (`claude/c1-parallel-studio` at
 `966f9e1`), by reading only. The runtime checks in section 3 are still `not run`.
 **Review by:** security reviewer role (Sonnet, AI-simulated, read-only). Written up by the lead,

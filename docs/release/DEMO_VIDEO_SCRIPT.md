@@ -3,7 +3,7 @@
 **What this is:** the shot-by-shot script for the public demo video, built as one guided
 experiment in four moves: (1) ask a question, (2) see the actual consequences of an intervention,
 (3) explore the uncertainty, (4) search for a decision within a budget.
-**Status:** DRAFT, 4 Dec 2026, about 13:15 UTC. Nothing is recorded. Written by Claude Code
+**Status:** DRAFT, 4 Dec 2026, about 12:15 UTC. Nothing is recorded. Written by Claude Code
 (release lead); roles named in the project are AI-simulated.
 
 **What exists today, which decides what may be recorded:**

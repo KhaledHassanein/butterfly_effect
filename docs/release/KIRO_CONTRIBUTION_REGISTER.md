@@ -3,7 +3,7 @@
 **What this is:** an account of what the Kiro agent actually contributed to Butterfly Effect, kept
 apart from what Claude Code contributed, with the evidence for each entry. It is the source for
 the "How Kiro was used" text in the submission.
-**Status:** 4 Dec 2026, about 12:45 UTC, from `origin/main` at `8a2dc24`, the snapshot branch at
+**Status:** 4 Dec 2026, about 12:15 UTC, from `origin/main` at `8a2dc24`, the snapshot branch at
 `bf24b08` and the completed engine on `claude/core-completion` at `65e88af`. Kept on the release
 branch so that it does not collide with agents editing `docs/KIRO_USAGE.md`; section 8 gives the
 rows proposed for that file.

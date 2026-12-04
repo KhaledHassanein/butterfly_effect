@@ -2,7 +2,7 @@
 
 **What this is:** the release lead's own check of the full mathematical engine published on
 branch `claude/core-completion` at commit `65e88af`. It follows `CORE_CHECKPOINT_REVIEW_CP1.md`.
-**Status:** 4 Dec 2026, about 12:45 UTC. Done by Claude Code (release lead), which did not write
+**Status:** 4 Dec 2026, about 12:15 UTC. Done by Claude Code (release lead), which did not write
 the engine. It is a black-box check through the public interface plus a re-run of the suite, not
 a line-by-line audit. Roles named in the engine's own audit reports are AI-simulated.
 **Limits:** run in Node 22 on a Linux container, **not in a browser and not inside the studio**.

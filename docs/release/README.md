@@ -2,7 +2,7 @@
 
 **What this folder is:** release and scientific-assurance documents prepared in parallel with the
 engine (Kiro) and the studio UI (Claude Code, branch `claude/c1-parallel-studio`).
-**Status:** all DRAFT, 4 Dec 2026, branch `claude/release-preparation`. Updated about 13:30 UTC
+**Status:** all DRAFT, 4 Dec 2026, branch `claude/release-preparation`. Updated about 12:15 UTC
 for the **full engine published on `claude/core-completion`** (`65e88af`). Three levels are kept
 apart in every file: tested in the engine; seen in the app in a browser; released. Today the
 deterministic path is at the second level by the studio branch's own report, Monte Carlo and the

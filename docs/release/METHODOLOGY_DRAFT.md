@@ -272,7 +272,7 @@ not quoted anywhere. They must be regenerated with the engine first.
 
 ## 11. Verification status
 
-Update of 4 Dec 2026, about 12:30 UTC. Engine level: branch `claude/core-completion` at `65e88af`
+Update of 4 Dec 2026, about 12:15 UTC. Engine level: branch `claude/core-completion` at `65e88af`
 holds the full engine. `npm run check` there gives 380 tests in 22 files; the release lead re-ran
 typecheck, lint and the tests independently, plus 26 black-box checks through the public API
 (earlier faults CR-1 to CR-3 are fixed). Two AI-simulated auditor roles reviewed it

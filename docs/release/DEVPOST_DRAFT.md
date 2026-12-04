@@ -5,7 +5,7 @@ Status: DRAFT, 4 Dec 2026. Written by an AI-simulated technical documentation sp
 The official rules (https://kiroween.devpost.com/rules, sections 1 to 6) were read by the lead
 later the same day; the requirements are listed in `SUBMISSION_READINESS_CHECKLIST.md`. The rules
 say the project "must function as depicted in the video and/or expressed in the text description",
-so nothing below may be submitted until it is true of the deployed app. State on 4 Dec 2026, about 12:30 UTC: `main` holds only the
+so nothing below may be submitted until it is true of the deployed app. State on 4 Dec 2026, about 12:15 UTC: `main` holds only the
 deterministic engine (commit `8a2dc24`). The full engine (deterministic, Monte Carlo, statistics,
 optimiser) is implemented and tested at engine level on branch `claude/core-completion` at
 `65e88af` (380 tests in 22 files, re-run independently by the release lead), not yet on `main`.

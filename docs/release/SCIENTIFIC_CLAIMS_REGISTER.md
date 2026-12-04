@@ -5,7 +5,7 @@ must be disclosed, and the claims that are forbidden. It is the checklist the re
 release.
 **Status:** DRAFT, 4 Dec 2026. To be finalised in milestone C2 together with
 `docs/METHODOLOGY.md`, after each row is checked against the implemented engine.
-**Update, 4 Dec 2026, about 13:00 UTC: see section 0.** The full engine is published on branch
+**Update, 4 Dec 2026, about 12:15 UTC: see section 0.** The full engine is published on branch
 `claude/core-completion` (`65e88af`, not on `main`). Section 0 overrides the "Evidence today" and
 "Status" columns of section 1, which describe the day before any code existed.
 **Read this first:** this register was written before any engine code existed. "Evidence today"
