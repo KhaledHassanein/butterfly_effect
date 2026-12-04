@@ -5,7 +5,12 @@ must be disclosed, and the claims that are forbidden. It is the checklist the re
 release.
 **Status:** DRAFT, 4 Dec 2026. To be finalised in milestone C2 together with
 `docs/METHODOLOGY.md`, after each row is checked against the implemented engine.
-**Read this first:** on the branch this was written on, no engine code exists. "Evidence today"
+**Update, 4 Dec 2026, about 11:30 UTC:** the deterministic engine is now on `main` (commit
+`8a2dc24`). An independent re-run confirms claims C01 to C04, C13, C21 and C22 **at engine level**
+(`CORE_CHECKPOINT_REVIEW_CP1.md`); they still need the studio gates before public use. C05 holds
+for `src/core` by source scan. Claims about random numbers, Monte Carlo and the optimiser (C06 to
+C12, C14 to C20, C24) are unchanged: pending.
+**Read this first:** this register was written before any engine code existed. "Evidence today"
 means documents and scratch scripts only. Nothing here has been produced by the shipped engine.
 Results are conditional on the model's stated assumptions and are not real-world predictions.
 
@@ -104,7 +109,7 @@ the engine before quoting".
 | P24 | "statistically significant" | The standard error covers Monte Carlo noise only; no test is defined | "Difference of X with Monte Carlo standard error Y" |
 | P25 | "digital twin" | Implies a calibrated replica of a real system | "Illustrative model" |
 | P26 | "recommendation", "recommended decision", "best decision" | The tool ranks enumerated candidates of an assumed model | "Best among the enumerated candidates" |
-| P27 | "Kiro built" or "Kiro implemented the engine", unless `docs/KIRO_USAGE.md` says so | Honest-claims rule; the rules require truthful Kiro write-up | Quote the usage log |
+| P27 | "Kiro built the engine" without the limit "the deterministic engine"; any Kiro credit for Monte Carlo, the optimiser, the studio, hooks, MCP, powers or property-based tests; describing Claude Code run inside the Kiro IDE as Kiro | Honest-claims rule; the rules require a truthful Kiro write-up | Quote `KIRO_CONTRIBUTION_REGISTER.md` |
 | P28 | "independent audit" without "AI-simulated" | The auditor was an AI role, not a person or firm | "A separate AI-simulated audit role" |
 | P29 | "tested", "verified" for engine behaviour before its gate passes | No engine results exist yet | "Specified; pending verification" |
 | P30 | "turns text into a model", or any wording that suggests automatic model drafting | Models are written as JSON equations by a person | "Runs a model written as equations" |

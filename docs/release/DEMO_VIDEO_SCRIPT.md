@@ -3,8 +3,8 @@
 What this is: the shot-by-shot script for the public demo video. Status: DRAFT, 4 Dec 2026.
 Written by an AI-simulated technical documentation specialist role, not a human producer.
 
-Nothing below has been recorded. The app is not built yet on this branch (no engine, no studio
-UI), so every row is **[PENDING VERIFICATION]** until its gate passes and someone has watched the
+Nothing below has been recorded. On 4 Dec 2026, about 11:30 UTC, the deterministic engine is on
+`main` (commit `8a2dc24`); Monte Carlo, the optimiser and the studio are not. Every row is **[PENDING VERIFICATION]** until its gate passes and someone has watched the
 real app do it. Do not record a row whose gate has not passed.
 
 Rules source: https://kiroween.devpost.com/rules, read by the lead on 4 Dec 2026. The video
@@ -32,7 +32,7 @@ says "what problem is solved, who it's for, and why it matters".
 | 1:00-1:30 | Pick "double advertising"; baseline and intervention lines side by side; read the two profit figures off the screen | "Now an intervention: double advertising for all fourteen days. In the model, cumulative profit moves from [FILL: engine output] to [FILL: engine output]. [FILL only if visible on screen: what the backlog line does.] Under these assumptions, this particular change lowers profit. The engine reports it either way." | Baseline vs intervention comparison, cascade over time | G2, G7 |
 | 1:30-1:55 | Run Monte Carlo; seed visible; percentile band chart | "Some inputs are uncertain, so we run the model many times from one fixed seed, shown here. Same model, same seed, same answer. The chart shows the simulated 5th to 95th percentile range under the model's assumptions. It is not a real-world probability." | Seeded Monte Carlo, p05/p50/p95 | G4, G7 |
 | 1:55-2:20 | Set a budget; run the optimiser; show selected and rejected candidates | "Next, a budget. The optimiser tries every candidate set of interventions within the limit and reports the best among the enumerated candidates, with the rejected ones beside it." | Budget-constrained exhaustive search | G5, G7 |
-| 2:20-2:40 | Terminal or editor: `.kiro/specs/computational-core/`, `.kiro/steering/`, then `npm test` output. Hook only if it fired | "Kiro drafted the first specification and steering files; we reconciled them with our research. [FILL after K2, from KIRO_USAGE.md only: what Kiro implemented.] Here they are in the repository. [FILL: the test run, only if engine tests exist. FILL after K3: hook, only if it really fired.]" | Real Kiro evidence | K2, K3 (test run: G2) |
+| 2:20-2:40 | Terminal or editor: `.kiro/specs/computational-core/`, `.kiro/steering/`, then `npm test` output. Hook only if it fired | "Kiro drafted the first specification and steering files; we reconciled them with our research. Kiro then built the deterministic engine from that specification, with its tests. Here they are in the repository, and here is the test run. The uncertainty layer, the optimiser and this interface were written with Claude Code." | Real Kiro evidence | K2, K3 (test run: G2) |
 | 2:40-2:55 | Studio with the limitations notice visible, then logo | "Every model result you saw was computed in your browser by the engine. The data is synthetic, the results depend on the model's assumptions, and this is a scenario explorer, not a tool that tells you the future. Butterfly Effect: one decision, many modelled outcomes." | None (limitations, close) | G8 |
 
 Notes on the table:
@@ -43,9 +43,11 @@ Notes on the table:
 - The voice-over was edited after the red-team review; recount the words before recording.
 - The intervention shown must be the 14-day doubling. Do not generalise to "more advertising":
   in the research audit, doubling during the peak only raised profit.
-- Kiro line: say only what `docs/KIRO_USAGE.md` records on the day. Today it records one K1
-  session (spec and steering, about 4.44 credits by Kiro's own estimate) and no hook run.
-  Delete the clause "the test run" if no engine tests exist at recording time.
+- Kiro line: say only what `KIRO_CONTRIBUTION_REGISTER.md` records on the day. Today: the K1
+  specification and steering, and the deterministic engine with 109 tests (commit `8a2dc24`). No
+  hook has run, so none is shown. On screen: the `.kiro/` folder, the commit, and `npm test`
+  running for real. If recovered Kiro work is confirmed in the register, add one clause for it;
+  otherwise say nothing about it.
 
 ## Fallback cut, 90 seconds (use if the optimiser or Monte Carlo UI is not ready)
 

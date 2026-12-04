@@ -37,7 +37,9 @@ One-time operator set-up (about 2 minutes):
 1. GitHub → repository → **Settings → Pages → Build and deployment → Source: "GitHub Actions"**.
 2. Merge the workflow below to `main` by pull request (it is a config file, Claude Code's path).
 
-Proposed file `.github/workflows/deploy.yml` (**not added by this pull request**; shown for review):
+Proposed file `.github/workflows/deploy.yml`. The ready-to-copy draft is
+`docs/release/github-pages-deploy.workflow.draft.yml` (inactive where it sits; **nothing is added
+under `.github/` by this pull request**). Shown here for review:
 
 ```yaml
 # Manual deployment of the static build to GitHub Pages.
@@ -75,11 +77,13 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 ```
 
-Action version numbers (`@v3`, `@v4`) are the ones known to the author; **check the current major
-versions on each action's page before merging**.
+Action versions follow GitHub's own starter workflow for static Pages sites
+(`actions/starter-workflows`, `pages/static.yml`, read 4 Dec 2026): `checkout@v4`,
+`configure-pages@v5`, `upload-pages-artifact@v3`, `deploy-pages@v5`. The draft file also includes
+the `configure-pages` step. The workflow has **not been run** on this repository.
 
 Release-day sequence:
 

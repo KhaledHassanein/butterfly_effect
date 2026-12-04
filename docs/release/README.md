@@ -2,9 +2,11 @@
 
 **What this folder is:** release and scientific-assurance documents prepared in parallel with the
 engine (Kiro) and the studio UI (Claude Code, branch `claude/c1-parallel-studio`).
-**Status:** all DRAFT, 4 Dec 2026, branch `claude/release-preparation`. Written against
-`origin/main` at `38df34d`, where **no engine and no studio exist**. Nothing here reports a test
-result, a performance figure or a validation of the product. Nothing was deployed or submitted.
+**Status:** all DRAFT, 4 Dec 2026, branch `claude/release-preparation`. First written against
+`origin/main` at `38df34d` (no engine, no studio); updated about 11:30 UTC against `8a2dc24`, where
+the **deterministic engine is published** and Monte Carlo, the optimiser and the studio are not.
+The only test results reported are those re-run in `CORE_CHECKPOINT_REVIEW_CP1.md`. Nothing was
+deployed or submitted.
 Roles named in these files are AI-simulated, not human credentials.
 
 | # | File | What it gives you | Written by |
@@ -18,19 +20,31 @@ Roles named in these files are AI-simulated, not human credentials.
 | 7 | `DEVPOST_DRAFT.md` | Submission text with `[PENDING VERIFICATION]` and `[FILL]` slots | Documentation specialist (Sonnet) |
 | 8 | `DEMO_VIDEO_SCRIPT.md` | Under-three-minute script, 90-second fallback, recording checklist | Documentation specialist (Sonnet) |
 | 9 | `ACCEPTANCE_TEST_PLAN.md` | Gate-by-gate independent test plan, G1 to G9 | Lead |
+| 10 | `KIRO_CONTRIBUTION_REGISTER.md` | What Kiro really contributed, in five categories, against the rules | Lead |
+| 11 | `CORE_CHECKPOINT_REVIEW_CP1.md` | Independent re-run and 38 black-box checks of the published engine; three faults | Lead |
+| 12 | `LICENSE_DRAFT.txt`, `LICENSE_NOTES.md` | MIT licence text with one blank, and how to install it | Lead |
+| 13 | `github-pages-deploy.workflow.draft.yml` | Manual GitHub Pages deployment, inactive until copied to `.github/workflows/` | Lead |
 | — | `RED_TEAM_REVIEW.md` | The red-team findings and what was done about each | Red-team reviewer (Opus); record by the lead |
 
 ## What blocks the submission today (from these files)
 
-1. No engine, no studio, no deployment, no video (gates G2 to G9 not started on `main`).
-2. No `LICENSE` file. The rules require one that GitHub shows in the repository's About section.
-3. Kiro usage on record is one specification session. The rules disqualify "insufficient use of
-   Kiro"; K2 (engine) and K3 (hook) must really happen and be logged.
-4. Operator items: Devpost registration, eligibility confirmation, disclosure of the starter kit.
+1. Monte Carlo, optimiser and studio are not on `main`; no deployment, no video (gates G4, G5,
+   G7 to G9).
+2. No `LICENSE` file at the root. Draft ready; the copyright holder's name is needed.
+3. Kiro usage is real but narrow: specification, steering and the deterministic engine. Kiro has
+   reached its usage limit. The rules leave "insufficient use of Kiro" to the judges.
+4. Three engine faults from the independent review (CR-1 to CR-3), the first one worth fixing
+   before release.
+5. Operator items: Devpost registration, eligibility confirmation, disclosure of the starter kit,
+   Kiro credit figure and Kiro surface used.
 
 ## Decisions waiting for the director
 
-- Hosting: GitHub Pages as primary (`DEPLOYMENT_STRATEGY.md` section 8).
-- Pass security findings F2, F3, F4, F6 to Kiro for `src/core`.
+- Copyright holder for the licence.
+- Hosting: GitHub Pages as primary; approve copying the workflow draft into `.github/workflows/`.
+- Who fixes CR-1 to CR-3 and security findings F3, F4, F6 in `src/core`, now that Kiro has stopped.
+- Recovered Kiro work: commit it as found before completing it (register section 5), or count it
+  as Claude Code's.
 - The two red-team questions (brand line; picker onboarding cost).
-- Apply the proposed status updates to `docs/research/REFERENCE_LIBRARY.md` (not edited here).
+- Apply the proposed rows to `docs/KIRO_USAGE.md` and the statuses to
+  `docs/research/REFERENCE_LIBRARY.md` (not edited here).

@@ -2,8 +2,9 @@
 
 **What this is:** the security and privacy checks to pass before the public release, plus the
 findings from a review of the repository as it stands today.
-**Status:** DRAFT, 4 Dec 2026. Reviewed on `origin/main` at commit `38df34d`, where **no engine,
-storage, export or studio UI code exists**. Every runtime check below is therefore `not run`.
+**Status:** DRAFT, 4 Dec 2026. Reviewed on `origin/main` at commit `38df34d`, before any engine,
+storage, export or studio code existed; row F2a was added after the engine checkpoint `8a2dc24`
+was reviewed. The runtime checks in section 3 are still `not run`: the studio is not on `main`.
 **Review by:** security reviewer role (Sonnet, AI-simulated, read-only). Written up by the lead,
 who also ran the `git` scans the reviewer could not run. This is not a professional penetration
 test.
@@ -35,6 +36,7 @@ items for `src/core` are **requests to Kiro through the director**, not changes 
 |---|---|---|---|---|---|
 | F1 | Medium | `index.html` | No Content Security Policy (a browser rule limiting what the page may load or run) | Add the `<meta>` policy in section 5 once the real build exists, and test it | Claude Code |
 | F2 | Medium | `.kiro/specs/computational-core/design.md` (id pattern, id-keyed tables) | The id pattern `^[a-z][a-z0-9_]{0,63}$` blocks `__proto__` but allows `constructor`. If ids are used as keys of a plain object, a lookup can return an inherited member instead of "missing" | Use `Map` or `Object.create(null)` or `Object.hasOwn` for every id-keyed table; test with the id `constructor`; reject unknown JSON keys | Kiro |
+| F2a | Medium | `src/core/simulate.ts` at `8a2dc24` | **F2 confirmed in the published engine** (review finding CR-2): a variable named `constructor` loses its bound-violation warning. Also new, CR-1: an expression nested about 1,000 levels deep makes the model checker throw instead of returning an error | See `CORE_CHECKPOINT_REVIEW_CP1.md` section 4 | Core owner |
 | F3 | Low | Same file, 1 MB input limit | "1 MB" does not say bytes or characters, and the import screen must not read an unbounded file first | Check `File.size` before reading; count bytes | Kiro (parser), Claude Code (import UI) |
 | F4 | Low | Same file, depth limit 32 | Deeply nested JSON can make `JSON.parse` itself throw `RangeError` | Wrap the parse; return a coded error; test a very deep array | Kiro |
 | F5 | Low | Work cap 5×10^7 | Unmeasured (the spec says so). Too high a cap freezes a slow device | Time it (C2); run in a worker with Cancel; enforce in the engine | Kiro, Claude Code |

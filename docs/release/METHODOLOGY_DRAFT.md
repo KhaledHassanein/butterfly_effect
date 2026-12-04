@@ -4,7 +4,8 @@
 written for a technical judge who is not a mathematician.
 **Status:** DRAFT, 4 Dec 2026. To become `docs/METHODOLOGY.md` in milestone C2, after each section
 is checked against the implemented engine.
-**Read this first:** on the branch this draft was written on, no engine code exists. Everything
+**Read this first:** this draft was written before any engine code existed; the deterministic
+engine was published later the same day (see section 11 for what that changes). Everything
 below is the *specified* design from `docs/research/SCIENTIFIC_FOUNDATION.md` (the binding contract)
 and the documents it names. Every method is "Specified, implementation pending verification". No
 test result, speed figure or validation is claimed. Where a number is quoted it is marked with its
@@ -241,7 +242,14 @@ not quoted anywhere. They must be regenerated with the engine first.
 
 ## 11. Verification status
 
-"Implemented" and "Tested" are both pending for every row: no engine code exists on this branch.
+Update of 4 Dec 2026, about 11:30 UTC: the deterministic engine is on `main` at commit `8a2dc24`.
+Its 109 tests were re-run independently and the main benchmarks rebuilt from scratch
+(`CORE_CHECKPOINT_REVIEW_CP1.md`). So the rows for expression evaluation, the backlog fixture,
+ordering and cycle rejection, model validation, interventions, the dependency graph and the
+fingerprint are now **implemented and tested at engine level**, with three open faults (CR-1 to
+CR-3: a crash on very deep nesting, one dropped warning, unknown keys accepted). Every row from
+random streams to the optimiser remains pending: that code is not published. The table below
+shows the earlier state and is to be redrawn from the release commit.
 
 | Method | Specified | Implemented | Tested | Gate |
 |---|---|---|---|---|
