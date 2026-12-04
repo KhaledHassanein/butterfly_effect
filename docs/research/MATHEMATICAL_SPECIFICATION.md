@@ -5,7 +5,7 @@
 **Author role.** Applied mathematician / system-dynamics specialist — an AI-simulated role (Claude Opus 5.5), not a human credential.
 **Date.** 2026-12-04. **Status.** Proposed for P0; owners of `src/core` decide.
 
-**Verification statement.** Every number in every worked example below was recomputed by a throwaway plain-JavaScript script that iterates the equations directly (not an engine): `C:\Users\slash\AppData\Local\Temp\claude\e8c6fd95a9b79e02\752016fa-1b8a-4cf3-9cf8-eb44c3a3d61b\scratchpad\mathspec\verify.js`, run with Node on 2026-12-04, plus `topo.js` in the same folder for the two topological orders. All values in the tables match its output exactly.
+**Verification statement.** Every number in every worked example below was recomputed by a throwaway plain-JavaScript script that iterates the equations directly (not an engine): `scratch/mathspec\verify.js`, run with Node on 2026-12-04, plus `topo.js` in the same folder for the two topological orders. All values in the tables match its output exactly.
 
 **Scientific honesty.**
 - A dependency graph records which quantities an *equation* reads. It is not evidence of real-world causation.

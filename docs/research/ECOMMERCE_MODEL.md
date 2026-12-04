@@ -159,7 +159,7 @@ Monte Carlo (1000 runs, seed 12345):
 
 ## 7. Worked numerical example (all numbers from the throwaway script)
 
-Script: `C:\Users\slash\AppData\Local\Temp\claude\e8c6fd95a9b79e02\752016fa-1b8a-4cf3-9cf8-eb44c3a3d61b\scratchpad\ecom\sim.js` (equations written directly), plus `model.js` (builds the section-8 JSON). The script also runs a tiny AST interpreter over the JSON of section 8 and compares it with the direct equations for 12 scenarios x 14 ticks: **maximum absolute difference 0**. So the JSON in section 8 reproduces the numbers below. Nominal parameters are used (`delay_sens` 0.15, `restock_lead` 5, `season_peak` 1.8, `base_conv` 0.04).
+Script: `scratch/ecom\sim.js` (equations written directly), plus `model.js` (builds the section-8 JSON). The script also runs a tiny AST interpreter over the JSON of section 8 and compares it with the direct equations for 12 scenarios x 14 ticks: **maximum absolute difference 0**. So the JSON in section 8 reproduces the numbers below. Nominal parameters are used (`delay_sens` 0.15, `restock_lead` 5, `season_peak` 1.8, `base_conv` 0.04).
 
 ### 7.1 Baseline, ticks 1-5
 

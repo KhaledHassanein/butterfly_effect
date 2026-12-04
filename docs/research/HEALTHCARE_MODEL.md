@@ -109,7 +109,7 @@ Proof sketch: triage_queue(T) = triage_queue(0) + Σ arrivals - Σ triaged; cons
 
 ## 7. Worked numerical example (computed by a throwaway Node script)
 
-The numbers below come from a plain JavaScript script that iterates the equations directly (not a general engine): `scratchpad/health/sim.js`, output in `scratchpad/health/out.txt` (scratch folder, outside the repo). I also evaluated the JSON AST in section 8 with a tiny tree-walker (`model.js`); it reproduces the baseline totals exactly (patient-hours waiting 65.11, left without being seen 2.33). Deterministic baseline parameters: base 8, multiplier 1.6, consult_rate 3.2, renege_rate 0.3 (the distribution modes/means).
+The numbers below come from a plain JavaScript script that iterates the equations directly (not a general engine): `scratch/health/sim.js`, output in `scratch/health/out.txt` (scratch folder, outside the repo). I also evaluated the JSON AST in section 8 with a tiny tree-walker (`model.js`); it reproduces the baseline totals exactly (patient-hours waiting 65.11, left without being seen 2.33). Deterministic baseline parameters: base 8, multiplier 1.6, consult_rate 3.2, renege_rate 0.3 (the distribution modes/means).
 
 ### 7.1 Hand check, ticks 1 and 2 (baseline)
 
