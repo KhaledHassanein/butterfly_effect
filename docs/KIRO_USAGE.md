@@ -65,6 +65,7 @@ confirmed from the Kiro interface; until then it stays marked unverified).
 | 4 Dec 2026 | `src/core/limits.ts`, `text.ts`, `semantic.ts`, `montecarlo-config.ts`, `montecarlo.ts`, `enumerate.ts`, `optimize.ts`, `session.ts`, `simulate.ts` (edited); `tests/core/audit-regressions.test.ts` (new) | Claude Code | Director's final targeted corrections | final checkpoint |
 | 4 Dec 2026 | `tests/core/properties/` (new) | Claude Code, QA role (Claude Sonnet subagent) | Property tests, task 13.1 | final checkpoint |
 | 4 Dec 2026 | `src/core/workload.ts`, `tests/core/workload-safeguards.test.ts` (new); `limits.ts`, `semantic.ts`, `montecarlo-config.ts`, `enumerate.ts`, `optimize.ts` (edited); design section 13 | Claude Code: lead session (design, measurements, corrections after audit), TypeScript-engineer role (Claude Sonnet subagent), audited by an auditor role (Claude Opus subagent), timed by a performance-engineer role (Claude Sonnet subagent) | Release-blocking workload safeguards (release review N9, N10), authorised by the director on 4 Dec 2026 | security checkpoint |
+| 4 Dec 2026 | `.kiro/specs/computational-core/requirements.md` (release addendum: limits as finally implemented) | Claude Code | Director's final release takeover instruction: "Update .kiro/specs/computational-core/requirements.md to reflect the final implemented limits" | release integration |
 
 Checkpoint commits on `claude/core-completion`: 1 = `13c44ff`, 2 = `da5d4c2`, 3 = `65e88af`,
 final = `43f819a`. Kiro wrote none of tasks 8 to 11.

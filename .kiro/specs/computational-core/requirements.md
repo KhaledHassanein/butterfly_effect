@@ -649,3 +649,32 @@ Only genuinely open items (foundation section 7, plus gaps found in S1):
 | Q4 Conditionals | `if` is in P0 and is mandatorily lazy, with exact comparisons returning 1/0 (F-3.1.6). |
 | Q5 Time-varying interventions | `start`/`duration` are in P0; window `start <= t <= min(H, start + duration - 1)`, ticks from 1 (F-3.2.11). |
 | Q6 Stochastic state variables | Distributions on parameters only, sampled once per run; per-tick resampling and lagged `prev` are P1 (F-3.3.16, F-3.1.3). |
+
+## Release addendum: limits as finally implemented (4 Dec 2026)
+
+Added by Claude Code under the director's release authorisation (recorded in `docs/KIRO_USAGE.md`).
+Where a number here differs from a requirement above, this table states what the released engine
+enforces; the source of truth is `src/core/limits.ts`. Every limit is refused with
+`E_LIMIT_EXCEEDED` (or a schema error for malformed text) before any simulation starts.
+
+| Limit | Value | Applies to |
+|---|---|---|
+| Variables | 200 | model |
+| Horizon | integer 1 to 1,000 ticks | model |
+| Expression nodes | 256 per expression, depth 32, 10,000 in total | model |
+| Interventions declared | 32 | model |
+| Objectives, constraints | 32 each | model (they are evaluated per run, outside the work estimate) |
+| Model text | 1,000,000 UTF-8 bytes, 1,000,000 values, nesting depth 100 | input |
+| Text fields | names, labels, units 200 characters on one line; notes 2,000; ids 64 | input |
+| Refused characters | bidirectional controls and C1 control characters | input |
+| Literal magnitude | 1e15 | model |
+| Selection length | 1,024 intervention ids | comparison, study scenarios |
+| Monte Carlo runs | 100 to 1,000 per study | R9 |
+| Study metrics, thresholds | 32 each | R9 |
+| Optimiser | at most 12 on/off interventions per call, 4,096 candidates | R10 |
+| Work budget | 5e7 units; units = scenarios or simulated candidates x runs x horizon x work per tick | R9.1, R10.4 |
+| Work per tick | max(expression nodes, variables, 8) | work estimate |
+| Simulated runs | 200,000 per study or search | R9, R10 |
+
+The work budget and the simulated-run cap are engineering safeguards measured on one machine, not
+performance guarantees.

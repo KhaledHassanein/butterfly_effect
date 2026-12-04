@@ -1,0 +1,52 @@
+# Deployment: builds the static site with the same gate as CI (npm ci + npm run check) and
+# publishes dist/ to GitHub Pages at https://khaledhassanein.github.io/butterfly_effect/.
+# Needs one repository setting, made once by the owner: Settings -> Pages -> Source = "GitHub Actions".
+# Until that is set, the deploy job fails and nothing is published; the build job still runs the gate.
+# Action versions follow GitHub's starter workflow for static Pages sites (read 4 Dec 2026).
+name: Deploy to GitHub Pages
+
+on:
+  # Runs when main changes (the director approved GitHub Pages as the release channel) and on demand.
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Least privilege: read the code, write the Pages deployment, and the identity token Pages needs.
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time; never cancel one that is in progress.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      # Typecheck, lint, tests and production build. A red gate stops the deployment.
+      - run: npm run check
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
