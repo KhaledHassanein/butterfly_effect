@@ -4,20 +4,25 @@ Single resume file and master task list. Update it in every change. Nothing here
 a command was actually run; anything not checked is written as `not verified`.
 
 **Deadline:** Sat 5 Dec 2026 00:00 Cairo (Fri 4 Dec 22:00 UTC). Internal stop 23:00 Cairo.
-**Last updated:** 4 Dec 2026, K1 specification milestone complete (Kiro).
+**Last updated:** 4 Dec 2026, end of S1 (specification reconciliation), on branch `claude/s1-spec-reconciliation`, awaiting review.
+**Sequence:** C0 → G0 → R1 → K1 → S1 → K2 → C1 → C2 → K3 → C3 → QA → RELEASE.
 
 ## Milestones
 
 | # | Milestone | Owner | Status |
 |---|---|---|---|
 | C0 | Scaffold, dependencies, folders, asset check, first commit | Claude Code | **Done** |
-| C0b | Publish to GitHub, sync and branch policy, cloud session setup | Claude Code | **Done** |
-| K1 | Requirements-first spec + steering in `.kiro/` | Kiro | **Done** |
-| K2 | Core engine + tests in `src/core`, `tests/core` | Kiro | **Next** |
+| G0 | Publish to GitHub, sync and branch policy, cloud session setup | Claude Code | **Done** |
+| R1 | Scientific foundation: specialist agents, research documents, independent audit | Claude Code (research agents) | **Done** (offered as pull request #1, never merged; superseded by the S1 pull request) |
+| K1 | Requirements-first spec + steering in `.kiro/` | Kiro | **Done, superseded in part - see S1** (ran on `main` before the research was merged; commit `df40a98`) |
+| S1 | Reconcile the Kiro K1 files with the audited research foundation | Claude Code (specialist roles) | **Done, in review** (pull request open; not merged) |
+| K2 | Core engine + tests in `src/core`, `tests/core` | Kiro | **Next**, only after the S1 pull request is merged (prompt: `docs/research/KIRO_K2_PROMPT.md`) |
 | C1 | Full P0 studio UI on top of the Kiro core | Claude Code | Not started |
 | C2 | End-to-end hardening, METHODOLOGY, README | Claude Code | Not started |
 | K3 | Spec review, extra property test, real Kiro hook, optional CLI | Kiro | Not started |
 | C3 | Release candidate, license, Devpost draft, deploy instructions | Claude Code | Not started |
+| QA | Independent gate-by-gate verification (QA engineer, red team, security roles) | Claude Code | Not started |
+| RELEASE | Deploy, video, Devpost submission | Operator | Not started |
 
 ## Ownership (no concurrent edits on the same paths)
 
@@ -49,15 +54,37 @@ Cloud readiness: `.claude/settings.json` runs `scripts/cloud-setup.sh` (`npm ci`
 start. Whether a cloud session actually starts cleanly is `not verified` until the operator opens
 one at claude.ai/code and connects the GitHub repository.
 
-## Completed in K1 (4 Dec 2026)
+## R1 scientific foundation (4 Dec 2026)
 
-Kiro produced the Requirements-First specification milestone for the shared computational core.
+Ran locally on the operator's PC, not in a cloud session (`CLAUDE_CODE_REMOTE` unset). Cloud
+start-up is still `not verified`.
+
+- **Specialist definitions:** 23 roles in `.claude/agents/` (7 Opus, 16 Sonnet). AI-simulated roles.
+- **Activated in R1 (6):** applied mathematician (Opus), operations research expert (Opus),
+  statistician (Sonnet), ecommerce operations (Sonnet), healthcare operations (Sonnet), then the
+  independent mathematical auditor (Opus) after the others finished. Each wrote one file.
+- **Deliverables:** nine documents in `docs/research/` plus `KIRO_K1_PROMPT.md` (never used; marked
+  superseded). `docs/research/SCIENTIFIC_FOUNDATION.md` is the binding contract and overrides the others.
+- **Audit result:** every deterministic benchmark, all 34 random-stream vectors and all four
+  optimiser benchmarks were recomputed independently and matched. The audit raised 5 critical and
+  13 major findings, all about contradictions between documents or wrong claims, none about a wrong
+  benchmark number in the engine fixtures. All are resolved in `SCIENTIFIC_FOUNDATION.md` section 3;
+  the specialist documents themselves were not edited (errata in its section 6).
+- **Primary scenario:** fictional Halloween flash-sale shop (ecommerce). ADR-008.
+- **Verification of this branch:** `npm run check` passes (8 tests, asset checks only). No engine
+  code exists; nothing in `src/core`, `tests/core` or `.kiro` was created.
+- **CI:** `.github/workflows/ci.yml` runs `npm ci` and `npm run check` on pull requests and on
+  pushes to `main`.
+
+## K1 as originally completed by Kiro (historical; superseded in part by S1)
+
+4 Dec 2026. Kiro produced the Requirements-First specification milestone directly on `main` (commit `df40a98`). It could not see the research documents, which were in an unmerged pull request, so many of its scientific choices differ from the binding contract. The paths below are the original paths; several no longer exist (see the S1 section). This section records what Kiro wrote, not what is binding now.
 
 ### Files created
 
 | File | Purpose |
 |---|---|
-| `SCIENTIFIC_FOUNDATION.md` | Binding mathematical contract: temporal semantics, expression DSL, RNG, backlog fixture, optimizer formalism. Overrides conflicting specialist documents. |
+| `SCIENTIFIC_FOUNDATION.md` (repository root) | Kiro's own mathematical foundation: temporal semantics, expression DSL, RNG, backlog fixture, optimizer formalism. It called itself binding; it is **not** (superseded, now a pointer; ADR-010). |
 | `.kiro/specs/core-computational-engine.md` | Full Requirements-First spec: schema, acceptance tests, example model, open questions, implementation priority. |
 | `.kiro/steering/core-engine.md` | Binding coding and testing constraints for K2 implementation. |
 | `.kiro/steering/scientific-integrity.md` | Zero-valid-runs rule, failed-run reporting, expected-value vs feasibility labeling, optimizer disclosure. |
@@ -108,7 +135,48 @@ Kiro produced the Requirements-First specification milestone for the shared comp
 
 ### Kiro credit consumption (K1)
 
-Recorded in `docs/KIRO_USAGE.md` after session ends. Actual session credit count to be read from Kiro interface.
+About 4.44 credits. This is Kiro's own reported estimate, not an independently confirmed billing figure. Recorded in `docs/KIRO_USAGE.md`.
+
+## S1 specification reconciliation (4 Dec 2026)
+
+Branch `claude/s1-spec-reconciliation`, started from current `main`. The project director
+authorised Claude Code to edit the Kiro-owned specification and steering files for this
+reconciliation only (ADR-011). All roles are AI-simulated.
+
+**What was done**
+
+- The R1 files (`docs/research/`, `.claude/agents/`, `.github/workflows/ci.yml`, `CLAUDE.md`,
+  `docs/DECISIONS.md`) were brought over as file content, not by merging the R1 branch, so its
+  first commit (with a local scratch-folder path) stays out of `main` (ADR-012).
+- Kiro's specification and task list were moved with `git mv` into
+  `.kiro/specs/computational-core/` and rewritten against the 32 resolutions and clarifications
+  S1-a to S1-h of the binding foundation. `design.md` is new.
+- The three steering files were edited. The root `SCIENTIFIC_FOUNDATION.md` became a pointer
+  (ADR-010).
+- Every difference between Kiro's K1 text and the contract is listed in
+  `docs/research/SPEC_RECONCILIATION.md`.
+- New prompt for Kiro: `docs/research/KIRO_K2_PROMPT.md`. `docs/research/KIRO_K1_PROMPT.md` is
+  marked superseded (never used).
+- Pull request #1 is superseded by the S1 pull request and is to be closed without merging.
+
+**Files**
+
+| File | Change |
+|---|---|
+| `.kiro/specs/computational-core/requirements.md` | moved from `.kiro/specs/core-computational-engine.md`, rewritten (applied mathematician role, Opus) |
+| `.kiro/specs/computational-core/design.md` | new (principal software architect role, Opus) |
+| `.kiro/specs/computational-core/tasks.md` | moved from `.kiro/tasks.md`, rewritten (principal software architect role, Opus) |
+| `.kiro/steering/core-engine.md`, `agent-ownership.md` | edited (principal software architect role, Opus) |
+| `.kiro/steering/scientific-integrity.md` | edited (statistician role, Sonnet) |
+| `SCIENTIFIC_FOUNDATION.md` (root) | replaced by a pointer |
+| `docs/research/SPEC_RECONCILIATION.md` | new conflict matrix |
+| `docs/research/SCIENTIFIC_FOUNDATION.md` | section 3.6 added (clarifications S1-a to S1-h) |
+| `docs/research/KIRO_K2_PROMPT.md` | new; `KIRO_K1_PROMPT.md` marked superseded |
+| `docs/DECISIONS.md`, `docs/KIRO_USAGE.md`, `docs/BUILD_STATUS.md` | updated (ADR-010 to ADR-013) |
+
+**Verification:** `npm run check` passes on this branch (typecheck, lint, 8 tests, production build). The 8 tests are asset checks; there is still no engine code. Independent audit of the
+reconciled specification (`docs/research/SPEC_RECONCILIATION_AUDIT.md`): first pass "pass with required fixes" (no critical finding, 4 major and 15 minor wording conflicts between the spec files); all fixes applied by a different specialist; re-check verdict **PASS**, no open finding. Document audit only: no code exists and nothing was executed.
+No engine code exists; nothing in `src/core` or `tests/core` was created.
 
 ## Completed in C0 (verified 4 Dec 2026)
 
@@ -138,8 +206,18 @@ Recorded in `docs/KIRO_USAGE.md` after session ends. Actual session credit count
 
 ## Outstanding work
 
-- [x] K1: Kiro spec and steering (operator pastes prompt K1 in Kiro). **Done — see section below.**
-- [ ] K2: Kiro core and tests.
+- [x] K1: Kiro spec and steering. Done 4 Dec 2026 (superseded in part by S1).
+- [ ] Director: review and merge the S1 pull request; then close PR #1 without merging and delete
+      its branch; confirm ecommerce as primary scenario (ADR-008).
+- [ ] K2: Kiro core and tests, using `docs/research/KIRO_K2_PROMPT.md`, only after the S1 pull
+      request is merged (check first that the inputs exist on `main`, ADR-013).
+- [ ] C1: convert the ecommerce model JSON to the normative schema, fix `receipts` for sampled lead
+      times, regenerate its Monte Carlo figures with the engine, then re-audit.
+- [ ] C1 or P1: same conversion for the clinic model; use the audit's corrected optimum (6.20).
+- [ ] C2: time the optimiser on the real engine and set the work cap from measurement.
+- [ ] C2: publish a fingerprint test vector; check results are identical in two browsers.
+- [ ] C3: open the "not verified" references that the README or methodology relies on, or reword.
+- [ ] Not run in R1: the property-test catalogues (they become Kiro's tests in K2).
 - [ ] C1: studio UI, persistence, smoke test (`npx playwright install chromium` first).
 - [ ] C2: hardening, negative-result example, `docs/METHODOLOGY.md`, full README.
 - [ ] K3: Kiro hook with recorded evidence, `docs/KIRO_USAGE.md` filled from real records.
@@ -164,8 +242,8 @@ Recorded in `docs/KIRO_USAGE.md` after session ends. Actual session credit count
 
 ## Kiro credits
 
-Budget about 50. Used so far: `not recorded` (operator fills in after each Kiro milestone in
-`docs/KIRO_USAGE.md`).
+Budget about 50. Used so far: K1 about 4.44 (Kiro's reported estimate, not independently
+confirmed). Recorded in `docs/KIRO_USAGE.md`.
 
 ## Known issues / notes
 
