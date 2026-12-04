@@ -37,6 +37,7 @@ function simulation(selection: string[], scale: number): SimulationResult {
       sold: [10, 10, 10, 10, 10].map((value) => value * scale),
     },
     diagnostics: [],
+    boundsViolated: false,
   }
 }
 

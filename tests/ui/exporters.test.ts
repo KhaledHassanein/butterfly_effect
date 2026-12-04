@@ -33,6 +33,7 @@ function sim(values: number[], selection: string[]): SimulationResult {
     initial: {},
     series: { profit: values },
     diagnostics: [],
+    boundsViolated: false,
   }
 }
 

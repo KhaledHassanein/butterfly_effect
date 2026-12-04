@@ -1,188 +1,69 @@
 /**
- * Engine contract: the TYPES of the computational core's public API.
+ * Engine contract: the types the studio shares with the computational core.
  *
- * What: a types-only transcription of `.kiro/specs/computational-core/design.md`
- * sections 3 (data models) and 4 (public API). There is no logic in this file.
+ * What: everything the core already publishes (`src/core/index.ts`) is
+ * RE-EXPORTED from it here, so the compiler catches any drift between the
+ * studio and the real engine. The parts of the design contract the core has
+ * not published yet (Monte Carlo, optimisation, sessions; design.md sections
+ * 3.5, 3.6 and 4) remain a types-only transcription, clearly marked below, and
+ * become re-exports as each lands.
  *
- * Why: the core (`src/core`, owned by Kiro) is being built in parallel and is
- * not part of this branch yet. The studio is written against these types so
- * that the day the core lands, the UI binds to it without a rewrite.
- *
- * TEMPORARY MIRROR. At integration this file becomes re-exports from
- * `src/core/index.ts`, so the compiler catches any drift between the design
- * document and the real engine (see docs/product/ARCHITECTURE.md).
+ * Why: views and state import engine types from this one file, so the day a
+ * core module is published only this file changes. There is no logic here.
  */
+import type {
+  ComparisonResult,
+  ErrorCode,
+  Model,
+  Result,
+  SimulationResult,
+  ValidatedModel,
+  Variable,
+  VariableBase,
+} from '../../core/index.ts'
+import type { compareScenarios, deriveGraph, nominalParameterValues, parseModel, simulate, validateModel } from '../../core/index.ts'
 
-/** Stable variable or intervention id. Pattern: ^[a-z][a-z0-9_]{0,63}$ */
-export type Id = string
+// ------------------------------------------ published by the core (re-exports)
 
-/** Safe expression tree node (the model language). `op`-tagged, no strings to parse. */
-export type Expr =
-  | { readonly op: 'lit'; readonly value: number }
-  | { readonly op: 'ref'; readonly id: Id }
-  | { readonly op: 'prev'; readonly id: Id }
-  | { readonly op: 'time' }
-  | { readonly op: 'add' | 'mul' | 'min' | 'max'; readonly args: readonly Expr[] }
-  | { readonly op: 'sub' | 'div'; readonly args: readonly [Expr, Expr] }
-  | { readonly op: 'clamp'; readonly args: readonly [Expr, Expr, Expr] } // (lo, x, hi)
-  | { readonly op: 'lt' | 'le' | 'gt' | 'ge' | 'eq' | 'ne'; readonly args: readonly [Expr, Expr] }
-  | { readonly op: 'if'; readonly args: readonly [Expr, Expr, Expr] } // (cond, then, else)
+export type {
+  Aggregate,
+  ComparisonResult,
+  Constraint,
+  CoreError,
+  DependencyGraph,
+  DerivedVar,
+  Diagnostic,
+  Distribution,
+  ErrorCode,
+  Expr,
+  GraphEdge,
+  GraphNode,
+  Id,
+  Intervention,
+  Model,
+  Objective,
+  ParameterVar,
+  Result,
+  ScenarioConfig,
+  SimulateOptions,
+  SimulationResult,
+  StateVar,
+  ValidatedModel,
+  Variable,
+  VariableBase,
+  WarningCode,
+} from '../../core/index.ts'
 
-/** How an uncertain parameter is described by the modeller. */
-export type Distribution =
-  | { readonly kind: 'fixed'; readonly value: number }
-  | { readonly kind: 'uniform'; readonly min: number; readonly max: number }
-  | { readonly kind: 'triangular'; readonly min: number; readonly mode: number; readonly max: number }
-
-/** Where a number in the model comes from. */
-export type SourceKind = 'assumption' | 'data' | 'literature' | 'expert'
-
-/** Fields shared by every variable. */
-export interface VariableBase {
-  readonly id: Id
-  readonly label: string
-  readonly unit: string
-  readonly description?: string
-  readonly source: { readonly kind: SourceKind; readonly note: string }
-  readonly bounds?: { readonly min?: number; readonly max?: number }
-}
-
-/** Exogenous input; may be uncertain; has no expression. */
-export interface ParameterVar extends VariableBase {
-  readonly type: 'parameter'
-  readonly distribution: Distribution
-}
-
-/** A level carried from tick to tick; `expr` gives its end-of-tick value. */
-export interface StateVar extends VariableBase {
-  readonly type: 'state'
-  readonly initial: number
-  readonly expr: Expr
-}
-
-/** A flow or auxiliary computed within a tick. */
-export interface DerivedVar extends VariableBase {
-  readonly type: 'derived'
-  readonly expr: Expr
-}
-
-export type Variable = ParameterVar | StateVar | DerivedVar
+/** Names derived from the core's types, for readability in the views. */
 export type VariableType = Variable['type']
+export type SourceKind = VariableBase['source']['kind']
+export type TimeUnit = Model['timeStep']['unit']
+export type ObjectiveComparison = ComparisonResult['objectives'][number]
 
-/** On/off override of one parameter over a tick window. */
-export interface Intervention {
-  readonly id: Id
-  readonly label: string
-  readonly target: Id
-  readonly value: number
-  readonly start?: number
-  readonly duration?: number
-  readonly costCents: number
-}
+type Id = string
+type Aggregate = 'final' | 'sum' | 'max' | 'mean'
 
-export type Aggregate = 'final' | 'sum' | 'max' | 'mean'
-
-export interface Objective {
-  readonly id: Id
-  readonly variable: Id
-  readonly aggregate: Aggregate
-  readonly direction: 'minimize' | 'maximize'
-}
-
-export type Constraint =
-  | { readonly kind: 'budget'; readonly maxCents: number }
-  | {
-      readonly kind: 'metricBound'
-      readonly variable: Id
-      readonly aggregate: Aggregate
-      readonly max?: number
-      readonly min?: number
-    }
-
-export type TimeUnit = 'second' | 'minute' | 'hour' | 'day' | 'week' | 'month' | 'tick'
-
-/** Top-level model document (normative schema, MS section 11). */
-export interface Model {
-  readonly schemaVersion: '1.0'
-  readonly id: Id
-  readonly name: string
-  readonly timeStep: { readonly value: number; readonly unit: TimeUnit }
-  readonly horizon: number
-  readonly variables: readonly Variable[]
-  readonly interventions: readonly Intervention[]
-  readonly objectives: readonly Objective[]
-  readonly constraints: readonly Constraint[]
-}
-
-// ---------------------------------------------------------------- errors
-
-export type ErrorCode =
-  | 'E_SCHEMA'
-  | 'E_SCHEMA_VERSION'
-  | 'E_DUPLICATE_ID'
-  | 'E_INVALID_ID'
-  | 'E_UNKNOWN_REF'
-  | 'E_PREV_NOT_STATE'
-  | 'E_CYCLE'
-  | 'E_INVALID_BOUNDS'
-  | 'E_INVALID_DISTRIBUTION'
-  | 'E_NON_FINITE_INPUT'
-  | 'E_PARAM_OUT_OF_BOUNDS'
-  | 'E_LIMIT_EXCEEDED'
-  | 'E_INTERVENTION_TARGET'
-  | 'E_INTERVENTION_WINDOW'
-  | 'E_INTERVENTION_OUT_OF_BOUNDS'
-  | 'E_INVALID_COST'
-  | 'E_STREAM_COLLISION'
-  | 'E_INTERVENTION_CONFLICT'
-  | 'E_UNKNOWN_INTERVENTION'
-  | 'E_DIV_ZERO'
-  | 'E_CLAMP_RANGE'
-  | 'E_NON_FINITE'
-  | 'E_CANCELLED'
-  | 'E_INVALID_SEED'
-  | 'E_INVALID_RUNS'
-  | 'E_NO_VALID_RUNS'
-  | 'E_UNKNOWN_OBJECTIVE'
-  | 'E_INVALID_BUDGET'
-  | 'E_OBJECTIVE_SCALE'
-
-export type WarningCode = 'W_BOUND_VIOLATION' | 'W_LARGE_MAGNITUDE' | 'W_UNUSED_VARIABLE'
-
-/** A failure that aborted an operation. `details` is structured data, never prose. */
-export interface CoreError {
-  readonly code: ErrorCode
-  readonly details: Readonly<Record<string, unknown>>
-}
-
-/** A warning that never aborts. */
-export interface Diagnostic {
-  readonly code: WarningCode
-  readonly variable: Id
-  readonly tick?: number
-  readonly details: Readonly<Record<string, unknown>>
-}
-
-/** Every engine call returns this; the public API does not throw. */
-export type Result<T> =
-  | { readonly ok: true; readonly value: T }
-  | { readonly ok: false; readonly error: CoreError }
-
-// ------------------------------------------------------- validated model
-
-/** Opaque, deep-frozen result of validation. Every other engine call takes this. */
-export interface ValidatedModel {
-  readonly model: Readonly<Model>
-  readonly fingerprint: string
-  readonly order: readonly Id[]
-  readonly parameterIds: readonly Id[]
-  readonly stateIds: readonly Id[]
-  readonly interventionIds: readonly Id[]
-  readonly streamIds: Readonly<Record<Id, number>>
-  readonly totalAstNodes: number
-  readonly diagnostics: readonly Diagnostic[]
-  readonly __brand: 'ValidatedModel'
-}
+// ------------------ NOT YET PUBLISHED by the core: transcribed from design.md
 
 // ------------------------------------------------------------ run inputs
 
@@ -201,48 +82,6 @@ export interface BreachThreshold {
   readonly aggregate: Aggregate
   readonly op: 'gt' | 'ge' | 'lt' | 'le'
   readonly value: number
-}
-
-export interface SimulateOptions {
-  readonly selection?: Selection
-  readonly parameterValues?: Readonly<Record<Id, number>>
-}
-
-// ------------------------------------------- simulation and comparison
-
-export interface ScenarioConfig {
-  readonly selection: readonly Id[]
-  readonly parameterValues: Readonly<Record<Id, number>>
-  readonly seed?: number
-  readonly runIndex?: number
-}
-
-export interface SimulationResult {
-  readonly modelFingerprint: string
-  readonly scenario: ScenarioConfig
-  /** [1..H] */
-  readonly ticks: readonly number[]
-  /** States only, t = 0. */
-  readonly initial: Readonly<Record<Id, number>>
-  /** Every variable, length H, index i is tick i + 1. */
-  readonly series: Readonly<Record<Id, readonly number[]>>
-  readonly diagnostics: readonly Diagnostic[]
-}
-
-export interface ObjectiveComparison {
-  readonly objectiveId: Id
-  readonly baseline: number
-  readonly scenario: number
-  readonly difference: number
-}
-
-export interface ComparisonResult {
-  readonly modelFingerprint: string
-  readonly baseline: SimulationResult
-  readonly scenario: SimulationResult
-  /** scenario minus baseline, per tick. */
-  readonly delta: Readonly<Record<Id, readonly number[]>>
-  readonly objectives: readonly ObjectiveComparison[]
 }
 
 // ----------------------------------------------------------- Monte Carlo
@@ -382,27 +221,6 @@ export interface OptimizationResult {
   readonly caps: CapDiagnostics
 }
 
-// ----------------------------------------------------------------- graph
-
-export interface GraphNode {
-  readonly id: Id
-  readonly type: VariableType
-  readonly label: string
-  readonly unit: string
-}
-
-/** `current`: same-tick reference. `previous`: reads last tick's value (feedback through time). */
-export interface GraphEdge {
-  readonly from: Id
-  readonly to: Id
-  readonly kind: 'current' | 'previous'
-}
-
-export interface DependencyGraph {
-  readonly nodes: readonly GraphNode[]
-  readonly edges: readonly GraphEdge[]
-}
-
 // -------------------------------------------------------------- sessions
 
 export interface SessionProgress {
@@ -422,19 +240,20 @@ export interface StudySession<T> {
 // ------------------------------------------------------------ public API
 
 /**
- * Every function the design document exports from `src/core/index.ts`
- * (section 4). All synchronous and pure. Sensitivity (P1) is left out until
- * the core defines its types.
+ * The engine functions the studio can call. Published ones take their exact
+ * type from the core; the rest follow design.md section 4 until the core
+ * publishes them.
  */
 export interface EngineApi {
-  parseModel(jsonText: string): Result<ValidatedModel>
-  validateModel(input: unknown): Result<ValidatedModel>
+  parseModel: typeof parseModel
+  validateModel: typeof validateModel
+  simulate: typeof simulate
+  compareScenarios: typeof compareScenarios
+  nominalParameterValues: typeof nominalParameterValues
+  deriveGraph: typeof deriveGraph
+  // Not yet published by the core:
   checkSelection(model: ValidatedModel, selection: Selection): Result<readonly Id[]>
-  simulate(model: ValidatedModel, options?: SimulateOptions): Result<SimulationResult>
   computeMetric(result: SimulationResult, metric: MetricSpec): number
-  compareScenarios(model: ValidatedModel, selection: Selection): Result<ComparisonResult>
-  nominalParameterValues(model: ValidatedModel): Readonly<Record<Id, number>>
-  deriveGraph(model: ValidatedModel): DependencyGraph
   createMonteCarloStudy(model: ValidatedModel, config: MonteCarloConfig): Result<StudySession<MonteCarloResult>>
   createOptimization(model: ValidatedModel, config: OptimizationConfig): Result<StudySession<OptimizationResult>>
 }
