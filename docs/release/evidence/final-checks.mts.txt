@@ -1,0 +1,136 @@
+/**
+ * Release lead's black-box checks of the engine at 43f819a (final checkpoint).
+ * Calls only exports of src/core/index.ts. Written without reading the engine's tests.
+ * Usage: npx tsx final-checks.ts <path to src/core/index.ts as file URL> <path to pumpkin model json>
+ */
+import { readFileSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+
+const core = await import(pathToFileURL(process.argv[2]).href);
+const text = readFileSync(process.argv[3], "utf8");
+const { parseModel, simulate, computeMetric, runMonteCarlo, optimize, createOptimization, createMonteCarloStudy } = core;
+
+const rows: { id: string; pass: boolean; note: string }[] = [];
+const check = (id: string, pass: boolean, note: unknown) =>
+  rows.push({ id, pass, note: typeof note === "string" ? note : JSON.stringify(note) });
+const short = (r: any) => (r.ok ? "ok" : `${r.error.code} ${JSON.stringify(r.error.details).slice(0, 160)}`);
+
+const parsed = parseModel(text);
+if (!parsed.ok) throw new Error("example does not load: " + short(parsed));
+const model = parsed.value;
+const fp: string = model.fingerprint ?? core.computeFingerprint(model.model ?? model);
+const PROFIT = { variable: "cum_profit", aggregate: "final" };
+const profit = (selection: string[]) => {
+  const r = simulate(model, { selection });
+  if (!r.ok) throw new Error(short(r));
+  return computeMetric(r.value, PROFIT);
+};
+
+// ── A. Shop example, nominal inputs ──────────────────────────────────────────
+const sim0 = simulate(model, {});
+check("A1 fingerprint", String(sim0.value.modelFingerprint).startsWith("sha256:efb1b603ae0d"), sim0.value.modelFingerprint);
+check("A2 baseline profit", profit([]) === 626964, profit([]));
+check("A3 ads always", Math.abs(profit(["iv_ads_always"]) - 487953.76) < 0.005, profit(["iv_ads_always"]));
+check("A4 ads peak", Math.abs(profit(["iv_ads_peak"]) - 630734.76) < 0.005, profit(["iv_ads_peak"]));
+check("A5 temps", profit(["iv_temps"]) === 584724, profit(["iv_temps"]));
+const backlogMax = (sel: string[]) => computeMetric(simulate(model, { selection: sel }).value, { variable: "backlog", aggregate: "max" });
+check("A6 peak backlog baseline / ads always", true, { baseline: backlogMax([]), adsAlways: backlogMax(["iv_ads_always"]) });
+
+const opt = optimize(model, { objectiveId: "obj_profit", budgetCents: 300000 });
+if (!opt.ok) throw new Error(short(opt));
+const o = opt.value;
+const feasible = o.candidates.filter((c: any) => c.status === "feasible").length;
+check("A7 search counts", o.candidates.length === 128 && feasible === 76 && o.rejectedCounts.over_budget === 52, {
+  candidates: o.candidates.length, feasible, rejected: o.rejectedCounts,
+});
+check("A8 first-ranked set", JSON.stringify(o.selected.interventionIds) === JSON.stringify(["iv_ads_peak", "iv_temps"]) && Math.abs(o.selected.objective - 686589.6) < 0.005, {
+  ids: o.selected.interventionIds, objective: o.selected.objective, cost: o.selected.costCents,
+});
+// own scan: every feasible candidate against a direct simulate call; winner by objective then cost
+let allEqual = true;
+let best: any = null;
+for (const c of o.candidates) {
+  if (c.status !== "feasible") continue;
+  const direct = profit([...c.interventionIds]);
+  if (direct !== c.objective) allEqual = false;
+  if (best === null || direct > best.objective || (direct === best.objective && c.costCents < best.costCents)) best = c;
+}
+check("A9 every feasible objective equals direct simulate; own scan agrees on winner", allEqual && best.index === o.selected.index, { allEqual, own: best.index, engine: o.selected.index });
+check("A10 frontier", true, o.frontier);
+
+// ── B. Monte Carlo on the shop ───────────────────────────────────────────────
+const mc1 = runMonteCarlo(model, { seed: 42, runs: 1000 });
+const mc2 = runMonteCarlo(model, { seed: 42, runs: 1000 });
+if (!mc1.ok) throw new Error(short(mc1));
+const base = mc1.value.scenarios[0];
+const pm = base.metrics.find((m: any) => m.metric.variable === "cum_profit");
+check("B1 same seed twice byte-identical", JSON.stringify(mc1.value) === JSON.stringify(mc2.value), "");
+check("B2 baseline profit summary, seed 42, 1000 runs", true, {
+  mean: Math.round(pm.mean), p05: Math.round(pm.quantiles.p05), p50: Math.round(pm.quantiles.p50), p95: Math.round(pm.quantiles.p95), valid: base.validRuns, failed: base.failedRuns.total,
+});
+check("B3 flaggedRuns.share = total / valid", base.flaggedRuns.share === base.flaggedRuns.total / base.validRuns, base.flaggedRuns.share + " (" + base.flaggedRuns.total + " flagged)");
+const mcS = runMonteCarlo(model, { seed: 42, runs: 1000, scenarios: [{ id: "peak_plus_temps", selection: ["iv_ads_peak", "iv_temps"] }, { id: "ads_always", selection: ["iv_ads_always"] }] });
+if (!mcS.ok) throw new Error(short(mcS));
+check("B4 paired differences vs baseline (profit), seed 42", true, mcS.value.scenarios.slice(1).map((s: any) => {
+  const m = s.metrics.find((x: any) => x.metric.variable === "cum_profit");
+  return { id: s.scenarioId, mean: Math.round(m.mean), p05: Math.round(m.quantiles.p05), p95: Math.round(m.quantiles.p95), diff: m.pairedDifference && Math.round(m.pairedDifference.mean), se: m.pairedDifference && Math.round(m.pairedDifference.se), paired: m.pairedDifference?.pairedRuns };
+}));
+
+// ── C. Final-checkpoint corrections ──────────────────────────────────────────
+const many = (n: number) => Array.from({ length: n }, () => PROFIT);
+const m32 = runMonteCarlo(model, { seed: 1, runs: 100, metrics: many(32) });
+const m33 = runMonteCarlo(model, { seed: 1, runs: 100, metrics: many(33) });
+check("C1 32 metrics accepted, 33 refused", m32.ok && !m33.ok && m33.error.code === "E_LIMIT_EXCEEDED" && m33.error.details.limit === "metrics", short(m33));
+const thr = (n: number) => Array.from({ length: n }, (_, i) => ({ id: "t" + i, ...PROFIT, op: "lt", value: 0 }));
+const t32 = runMonteCarlo(model, { seed: 1, runs: 100, thresholds: thr(32) });
+const t33 = runMonteCarlo(model, { seed: 1, runs: 100, thresholds: thr(33) });
+check("C2 32 thresholds accepted, 33 refused", t32.ok && !t33.ok && t33.error.code === "E_LIMIT_EXCEEDED" && t33.error.details.limit === "thresholds", short(t33));
+
+const raw = JSON.parse(text);
+const withLabel = (label: string) => { const c = structuredClone(raw); c.variables[0].label = label; return parseModel(JSON.stringify(c)); };
+const refused = (label: string, reason: string) => { const r = withLabel(label); return !r.ok && r.error.code === "E_SCHEMA" && r.error.details.reason === reason; };
+check("C3 U+202E in a label refused", refused("abc‮def", "directionalControl"), short(withLabel("abc‮def")));
+check("C4 U+202A, U+2066, U+2069 refused", ["‪", "⁦", "⁩"].every((ch) => refused("a" + ch + "b", "directionalControl")), "");
+check("C5 C1 control U+0085, U+009B refused", ["\u0085", "\u009B"].every((ch) => refused("a" + ch + "b", "controlCharacter")), short(withLabel("a\u0085b")));
+check("C6 Arabic label accepted", withLabel("الإنفاق الإعلاني اليومي").ok, short(withLabel("الإنفاق الإعلاني اليومي")));
+check("C7 U+200F and U+061C accepted", withLabel("a‏b").ok && withLabel("a؜b").ok, "");
+const badScenario = runMonteCarlo(model, { seed: 1, runs: 100, scenarios: [{ id: "x‮y", selection: ["iv_temps"] }] });
+check("C8 scenario id with U+202E refused", !badScenario.ok && badScenario.error.details.reason === "directionalControl", short(badScenario));
+
+// cancelled optimisation
+const sess = createOptimization(model, { objectiveId: "obj_profit", budgetCents: 300000 });
+const prog = sess.value.advance(10);
+sess.value.cancel();
+const cancelled = sess.value.result();
+const cd = cancelled.ok ? null : cancelled.error.details;
+const statuses: Record<string, number> = {};
+for (const c of cd?.candidates ?? []) statuses[c.status] = (statuses[c.status] ?? 0) + 1;
+check("C9 cancel after 10 candidates: E_CANCELLED with all 128 rows, no winner, no ranking", !cancelled.ok && cancelled.error.code === "E_CANCELLED" && cd.candidates?.length === 128 && statuses.not_evaluated > 0 && cd.selected === undefined && cd.ranking === undefined, { progress: prog, completedCandidates: cd?.completedCandidates, statuses, keys: Object.keys(cd ?? {}) });
+
+// no budget
+const noBudget = structuredClone(raw); noBudget.constraints = noBudget.constraints.filter((c: any) => c.kind !== "budget");
+const nbModel = parseModel(JSON.stringify(noBudget));
+const nb = nbModel.ok ? optimize(nbModel.value, { objectiveId: "obj_profit" }) : nbModel;
+check("C10 no budget anywhere: search runs, budgetCents is MAX_SAFE_INTEGER, nothing over budget", nb.ok && nb.value.budgetCents === Number.MAX_SAFE_INTEGER && nb.value.rejectedCounts.over_budget === undefined, nb.ok ? { selected: nb.value.selected.interventionIds, objective: nb.value.selected.objective, cost: nb.value.selected.costCents, rejected: nb.value.rejectedCounts } : short(nb));
+
+// uncertainty search and runner-up workload
+const u1 = optimize(model, { objectiveId: "obj_profit", budgetCents: 300000, uncertainty: { seed: 42, runs: 200 } });
+const u2 = optimize(model, { objectiveId: "obj_profit", budgetCents: 300000, uncertainty: { seed: 42, runs: 200 } });
+if (!u1.ok) throw new Error(short(u1));
+const u = u1.value;
+check("C11 search under uncertainty reproducible (seed 42, 200 runs)", JSON.stringify(u1.value) === JSON.stringify(u2.value), "");
+check("C12 first-ranked set under uncertainty and runner-up", true, { ids: u.selected.interventionIds, mean: Math.round(u.selected.objective), cost: u.selected.costCents, runnerUp: u.runnerUp && { ids: u.candidates[u.runnerUp.index].interventionIds, meanDifference: Math.round(u.runnerUp.meanDifference), se: u.runnerUp.standardError && Math.round(u.runnerUp.standardError), interval95: u.runnerUp.interval95 && [Math.round(u.runnerUp.interval95.lower), Math.round(u.runnerUp.interval95.upper)], distinguishable: u.runnerUp.distinguishable } });
+const nodes = model.totalAstNodes; const H = raw.horizon;
+check("C13 work units count evaluated + 2 runner-up candidates", u.caps.workUnits === (u.caps.evaluatedCount + 2) * 200 * H * nodes, { workUnits: u.caps.workUnits, evaluated: u.caps.evaluatedCount, nodes, H, expected: (u.caps.evaluatedCount + 2) * 200 * H * nodes, nominalWork: o.caps.workUnits });
+const nomRank = o.ranking.slice(0, 3).map((i: number) => o.candidates[i].interventionIds.join("+") + "=" + o.candidates[i].objective);
+const uncRank = u.ranking.slice(0, 3).map((i: number) => u.candidates[i].interventionIds.join("+") + "=" + Math.round(u.candidates[i].objective));
+check("C14 top three, nominal vs uncertainty", true, { nomRank, uncRank });
+check("C15 Object.prototype untouched", Object.keys(Object.prototype).length === 0, "");
+
+// MC session chunked + cancel
+const ms = createMonteCarloStudy(model, { seed: 42, runs: 1000 });
+while (!ms.value.advance(37).done) { /* chunks of 37 */ }
+check("C16 chunks of 37 runs equal one call", JSON.stringify(ms.value.result().value) === JSON.stringify(mc1.value), "");
+
+for (const r of rows) console.log(`${r.pass ? "PASS" : "FAIL"} | ${r.id} | ${r.note}`);
+console.log(`\n${rows.filter((r) => r.pass).length} of ${rows.length} pass`);

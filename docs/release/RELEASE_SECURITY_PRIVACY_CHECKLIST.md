@@ -5,7 +5,8 @@ findings from a review of the repository as it stands today.
 **Status:** DRAFT, 4 Dec 2026. Section 2 was written on `origin/main` at `38df34d`, before any
 code existed. Section 2a (added about 13:00 UTC) is a second review of the real code: the completed
 engine (`claude/core-completion` at `65e88af`) and the studio (`claude/c1-parallel-studio` at
-`966f9e1`), by reading only. The runtime checks in section 3 are still `not run`.
+`966f9e1`), by reading only. Section 2b (added about 12:50 UTC) reviews the engine's final
+checkpoint (`43f819a`). The runtime checks in section 3 are still `not run`.
 **Review by:** security reviewer role (Sonnet, AI-simulated, read-only). Written up by the lead,
 who also ran the `git` scans the reviewer could not run. This is not a professional penetration
 test.
@@ -82,6 +83,28 @@ No critical or high finding. **Not checked:** the dependency tree and its licenc
 still untested), files the reviewer did not open (`expr.ts`, `structure.ts`, parts of
 `montecarlo.ts` and `enumerate.ts`, `modelDocument.ts`, `studioState.ts`), and any behaviour at run
 time.
+
+## 2b. Third review: the engine's final checkpoint (`65e88af` to `43f819a`)
+
+Added 4 Dec 2026, about 12:50 UTC. Same reviewer role (Sonnet, AI-simulated, read-only), on the
+change set only (8 engine files). The reviewer cannot run code; the lead then **ran** the two new
+findings (script in `evidence/n6n7-checks.mts.txt`, Node 26, not a browser). The studio branch
+has not changed, so N4 to N8 stand as written above.
+
+| ID | Severity | Verdict | What was verified | Action | Before submission? |
+|---|---|---|---|---|---|
+| N1 | Medium | **Partly closed** | Explicit lists are now bounded and checked before use: 32 metrics, 32 thresholds, 1,024 scenarios (the lead's run: 33 of either is refused). With every limit filled and a tiny model, the study still reserves about 0.5 GB of number arrays before the first run (1,025 × 64 × 1,000 × 8 bytes) | Lower the scenario limit to what a screen can show (about 64), or count scenarios × tracked quantities in the work estimate | Can wait |
+| N2 | Low | **Closed** | The two runner-up candidates are inside the work estimate, and the refusal comes before any simulation. Lead's run: (76 + 2) × 200 × 14 × 142 = 31,012,800 as reported | None | — |
+| N3 | Medium | **Partly closed** | Refused in every text field: U+202A to U+202E, U+2066 to U+2069, the C1 range U+0080 to U+009F; ranges are inclusive and correct; the same rules reach scenario and threshold ids. Lead's run confirms, and confirms Arabic text, U+200F and U+061C are accepted. **Still accepted:** zero-width and other invisible characters (U+200B to U+200D, U+2060, U+FEFF, U+00AD, U+206A to U+206F, tag characters U+E0000 to U+E007F) and look-alike letters, so one label can imitate another | Acceptable for this release **only if** the interface shows labels as plain text (true on the studio branch at `966f9e1`, N6 above; re-check after integration). Later: refuse the Unicode "format" class except the three accepted marks and the emoji joiner | Can wait |
+| N9 | Medium | **New (the unfinished half of N1); confirmed by a run** | A model may declare any number of objectives (only the 1 MB file limit applies), and a study with no explicit metrics tracks all of them, after the 32 check. Run: 33 objectives accepted; 2,000 objectives accepted, 16 MB reserved for one scenario and 1,000 runs, growing in proportion to scenarios. `metricBound` constraints are likewise unlimited and computed on every run outside the work estimate. The reviewer expects a very large case to throw instead of returning an error; that was not run | Check the defaulted metric count against 32; limit objectives and constraints per model (for example 64). A few lines and a test in `src/core` | **Director's call:** needs authorisation to edit the core. Otherwise record as a known limit |
+| N10 | Low to medium | **New; confirmed by a run** | The work estimate multiplies by the number of expression nodes. A model made only of parameters has zero nodes, so its estimate is zero and the cap never applies. Run: 200 parameters, horizon 1,000, 1,000 runs was accepted and took **19.7 s** in Node on the development PC, in one uninterrupted call | Use the larger of nodes and variables in the estimate. Fix together with N9 | Same as N9. Until then the interface must run studies in steps with Cancel (it must anyway) |
+| N11 | Note | No problem | The cancelled-search payload is bounded (at most 4,096 rows, fixed keys, no caller-chosen key). A screen that asks for the result after every single candidate does repeated copying; minor | None | — |
+| N12 | Note | Pass | The change set and the handover contain no secret, token, personal detail or machine path; no `eval`, `Function` constructor, `Math.random`, `Date.now`, `fetch` or `innerHTML` in `src/core` | None | — |
+
+Who is exposed: a person who loads a hostile model file or saved study into their own browser
+tab. The worst outcome found is a frozen or crashed tab. There is no server, no account and no
+data to steal. **Not checked:** anything in a browser; the studio's integration work now in
+progress (it must be reviewed once pushed); dependencies and the built `dist`.
 
 ## 3. Release checklist
 
@@ -188,7 +211,11 @@ added (also untested).
 
 ## 6. Questions for the director
 
-1. Who takes N1 and N3 (core) and N4, N5 (studio), and before or after the submission? None
-   blocks a release of a no-login, synthetic-data app, in the reviewer's judgement.
+1. N9 and N10 (section 2b): may the core owner add the missing limits tonight? It is a small
+   change, but `src/core` is outside this branch. If not, they go in the limitations text.
+   N4 and N5 (studio) and the rest of N1 and N3 can wait until after the submission. None blocks
+   a release of a no-login, synthetic-data app, in the reviewer's judgement.
+1a. Are invisible characters in labels (zero-width, tag characters) meant to stay accepted, or
+   only the right-to-left marks the ruling named?
 2. Is the commit author information as intended (F7)?
 3. Will the submission make a privacy statement? If yes, section 4 must be run on the live URL.

@@ -2,13 +2,18 @@
 
 **What this is:** what the Kiroween 2026 submission needs, checked against the official rules,
 with the evidence required and today's status.
-**Status:** DRAFT, updated 4 Dec 2026 (deadline day). `main` is still `8a2dc24` (deterministic engine
-only). The full engine (including seeded Monte Carlo and the budget-constrained optimiser) is
-published on branch `claude/core-completion` (`65e88af`; 380 tests in 22 files, re-run independently
-by the release lead) but is **not merged to `main`**. The studio is on the unmerged branch
-`claude/c1-parallel-studio` and is bound to the deterministic path only; Monte Carlo and the optimiser
-are **not integrated in the studio**. Nothing below counts as "in the app" until it is merged, deployed
-and seen in a browser. Merges are the project director's decision only.
+**Status:** DRAFT, updated 4 Dec 2026 about 14:30 Cairo (deadline day). `main` is still `8a2dc24`
+(deterministic engine only). The full engine (including seeded Monte Carlo and the budget-constrained
+optimiser) is published on branch `claude/core-completion` (`43f819a`; 404 tests in 24 files,
+`npm run check` exit 0, re-run independently by the release lead on 4 Dec 2026 at 14:12 Cairo on
+Windows 11, Node 26; to be recorded in `CORE_CHECKPOINT_REVIEW_FINAL.md`; synthetic fixtures only) but is
+**not merged to `main`**. The studio is on the unmerged branch `claude/c1-parallel-studio` (still
+`966f9e1`) and is bound to the deterministic path only; Monte Carlo and the optimiser are **not
+integrated in the studio**. A local session is now authorised to integrate the complete engine into
+the studio and to prepare a "Living Observatory" interaction design; that work has no evidence yet.
+Pull requests: #5 engine (open), #3 studio (draft), #4 release drafts (draft). Nothing below counts as
+"in the app" until it is merged, deployed and seen in a browser. Merges are the project director's
+decision only.
 First written by the technical documentation specialist role
 (AI-simulated) without access to the rules; rewritten by the lead after the rules page was opened.
 This is a reading aid, **not legal advice**. The operator reads the rules before submitting.
@@ -53,7 +58,7 @@ Status: Done / Not done / Pending verification / Operator action.
 | 2 | Eligibility (§3): age of majority; not resident in an excluded place. The named exclusions are Quebec, Argentina, Brazil, Italy, Philippines, Russia, Cuba, Iran, North Korea, Syria, Belarus, Crimea, the DNR and LNR regions, the United Arab Emirates and countries under comprehensive US sanctions. **Egypt is not in the named list.** The clause also excludes anywhere "local law prohibits participating or receiving a prize" | Operator's own confirmation; prize and tax terms (§8 onward, not read) | Operator action | Operator |
 | 3 | Entrant type (§3): individual, team of at most 3, or organisation with one Representative | Chosen on the form | Operator action | Operator |
 | 4 | New project (§4): "newly created by the Entrant after the start of the Hackathon Submission Period" (30 Oct 2026); standard frameworks, libraries and starter templates allowed; "must disclose any other pre-existing code or work" | First commit `01e6a95` is dated 4 Dec 2026. Disclosure line in the Devpost text: Vite scaffold, npm packages, and the starter asset kit and handoff brief (state when and how those were made) | Pending verification (operator confirms the origin and date of the asset kit and `BUILD_HANDOFF.md`) | Operator |
-| 5 | Built with Kiro, enough to avoid disqualification (§4) | `KIRO_CONTRIBUTION_REGISTER.md`. On record: K1 specification and steering (`df40a98`); Kiro wrote deterministic engine tasks 1 to 7 (`8a2dc24`, on `main`, independently re-run) and unfinished work later recovered unchanged in `bf24b08` (branch `kiro/k2a-recovery-snapshot`, not merged alone). Kiro then reached its usage limit. Claude Code wrote tasks 8 to 11 (random streams, statistics, Monte Carlo, optimiser), the corrections to the recovered work, and the studio. Kiro wrote none of tasks 8 to 11. No hook | **Partly done.** Whether it is "sufficient" is the judges' decision. Text must not credit Kiro with tasks 8 to 11 or the studio | Operator |
+| 5 | Built with Kiro, enough to avoid disqualification (§4) | `KIRO_CONTRIBUTION_REGISTER.md`. On record: K1 specification and steering (`df40a98`); Kiro wrote deterministic engine tasks 1 to 7 (`8a2dc24`, on `main`, independently re-run) and unfinished work later recovered unchanged in `bf24b08` (branch `kiro/k2a-recovery-snapshot`, not merged alone). Kiro then reached its usage limit. Claude Code wrote tasks 8 to 11 (random streams, statistics, Monte Carlo, optimiser), the corrections to the recovered work, the final corrections at `43f819a`, and the studio. Kiro wrote none of tasks 8 to 11 or the final corrections. Kiro's credit figure stays "unverified" (director's ruling). No hook | **Partly done.** Whether it is "sufficient" is the judges' decision. Text must not credit Kiro with tasks 8 to 11 or the studio | Operator |
 | 6 | Write-up on how Kiro was used (§4). The rules list, as examples: IDE/CLI/Web/Crew, custom agents, agent hooks, spec-driven development (and how it compared with vibe coding), steering docs, MCP, property-based testing, Kiro powers | Draft text in `DEVPOST_DRAFT.md`, taken from the register. Only spec-driven development, steering and Kiro's engine tasks 1 to 7 plus recovered work (`bf24b08`) are claimed for Kiro; tasks 8 to 11 and the corrections are credited to Claude Code. Operator fills the credit figure and the Kiro surface used | Draft ready; operator slots open | Operator |
 | 7 | `/.kiro` at the repository root, not in `.gitignore` (§4: "this could disqualify your submission") | `git ls-files .kiro` lists 6 files today; `git check-ignore .kiro` returns nothing. Re-run on `main` at release | Done today; re-check at release | Claude Code |
 | 8 | Public GitHub repository (not GitLab or Bitbucket) with "all necessary source code, assets, and instructions" (§4: "must contain all necessary source code, assets, and instructions required for the project to be functional") | Repo opened while logged out; final work merged to `main` (today `main` lacks the full engine and the studio, see section 3a); README has install and run steps | Pending verification (README is a placeholder; engine and studio are on unmerged branches) | Operator, Claude Code |
@@ -64,7 +69,7 @@ Status: Done / Not done / Pending verification / Operator action.
 | 13 | Category and any bonus category identified (§4) | "Frankenstein" selected | Operator action | Operator |
 | 14 | Third-party integrations authorised; open-source licences complied with (§4) | Direct dependency licences read from their `package.json`: cytoscape MIT, echarts Apache-2.0, zod MIT, lucide-react ISC, react MIT. Indirect dependencies `not verified`. No third-party API or data is used | Pending verification | Claude Code (C3) |
 | 15 | Original work, solely owned by the entrant (§4) | Operator's confirmation, including for the asset kit | Operator action | Operator |
-| 16 | Acceptance gates G1 to G9 (project rule, `BUILD_HANDOFF.md` §5) | `ACCEPTANCE_TEST_PLAN.md` results (none recorded yet). Engine level, `claude/core-completion` `65e88af`: typecheck, lint, 380 tests in 22 files re-run by the release lead; independent audit roles passed the engine with notes. Studio, `claude/c1-parallel-studio`: its own report claims 486 unit and 115 Playwright tests, **not re-run by the release lead**. G4 (Monte Carlo) and G5 (optimiser) have no browser evidence because the studio does not expose them. G3, G6 and G7 deterministic path: branch evidence only. G8, G9: not started | Not done | Claude Code |
+| 16 | Acceptance gates G1 to G9 (project rule, `BUILD_HANDOFF.md` §5) | `ACCEPTANCE_TEST_PLAN.md` results (none recorded yet). Engine level, `claude/core-completion` `43f819a`: typecheck, lint, 404 tests in 24 files and build, exit 0, re-run by the release lead (4 Dec 2026, 14:12 Cairo, Node 26; synthetic fixtures); independent audit roles passed the engine with notes, and the final regression review found no critical or major finding. Studio, `claude/c1-parallel-studio`: its own report claims 486 unit and 115 Playwright tests, **not re-run by the release lead**. G4 (Monte Carlo) and G5 (optimiser) have no browser evidence because the studio does not expose them. G3, G6 and G7 deterministic path: branch evidence only. G8, G9: not started | Not done | Claude Code |
 | 17 | No secrets or personal data in the public repository (project rule) | `RELEASE_SECURITY_PRIVACY_CHECKLIST.md` section 3.1 on the release commit | Pending verification (clean today) | Claude Code |
 
 ### Optional bonus prizes (only if the core submission is complete)
@@ -84,9 +89,9 @@ CI (`npm run check`) must be green on the result.
 
 | Order | What must reach `main` | Blocker today |
 |---|---|---|
-| 1 | `claude/core-completion` (full engine, `65e88af`) | Director's review and merge. Open director decisions in `docs/ENGINE_HANDOVER.md`: keep or lower the 5x10^7 work cap (measured 6.4 to 10.5 s per 5x10^7 units in Node on one laptop, never in a browser); whether an optimisation with no budget runs unlimited |
-| 2 | `claude/c1-parallel-studio` (studio, deterministic path) | Should follow step 1 and be re-checked on top of it (not verified that the two merge cleanly). Its browser tests have not been re-run by the release lead. Its report lists 4 expected failures with defect ids (D-01, wrong variables named in a cycle error, is an engine fault that the handover says is fixed on `claude/core-completion`) |
-| 3 | Integration of Monte Carlo and the optimiser into the studio (inside the web worker) | Not started. Needs steps 1 and 2, a UI, and real-browser evidence (acceptance cases G4-6, G4-9, G5-6 to G5-8). Bit-identical results across browsers are expected, never tested |
+| 1 | `claude/core-completion` (full engine, `43f819a`, PR #5) | Director's merge, with CI green. The two earlier open decisions are now **decided** (final checkpoint in `docs/ENGINE_HANDOVER.md`): the 5x10^7 work cap is kept **provisionally**, subject to browser responsiveness and cancellation tests (measured 6.4 to 10.5 s per 5x10^7 units in Node on one laptop, never in a browser); an optimisation with no budget is allowed and the interface must show "No budget constraint", never the number 9007199254740991 |
+| 2 | `claude/c1-parallel-studio` (studio, `966f9e1`, PR #3 draft), after the local integration session has bound the complete engine into it | Should follow step 1 and be re-checked on top of it (not verified that the two merge cleanly). Its browser tests have not been re-run by the release lead. Its report lists 4 expected failures with defect ids (D-01, wrong variables named in a cycle error, is an engine fault that the handover says is fixed on `claude/core-completion`) |
+| 3 | Integration of Monte Carlo and the optimiser into the studio (inside the web worker) | Authorised locally, no evidence yet. Needs steps 1 and 2, a UI, and real-browser evidence (acceptance cases G4-6, G4-9, G5-4, G5-5, G5-10, G4-12 to G4-14, G5-11, G5-12). The interface must also show a notice whenever `failedRuns.total > 0`, an "unavailable" row for `pairedDifferenceUnavailable`, and "No budget constraint". Bit-identical results across browsers are expected, never tested |
 | 4 | `LICENSE` (checklist row 9) | Operator supplies the copyright holder |
 | 5 | README with install and run steps (row 8) | Must describe only what the merged app does |
 | 6 | Deploy workflow and public URL (row 10) | Needs steps 1 and 2 on `main`; deploy only on the operator's go-ahead |
@@ -102,7 +107,7 @@ expressed in the text description". So:
   deterministic path (load the example, simulate, graph, interventions, compare), and only once the
   studio is merged, deployed and re-observed.
 - Seeded Monte Carlo and the budget-constrained optimiser may be described only as **tested library
-  code in the repository** (engine level, 380 tests, synthetic fixtures), and the text must say they
+  code in the repository** (engine level, 404 tests in 24 files, synthetic fixtures), and the text must say they
   are **not in the app's interface**. The video must not show or imply them. Do not write that the app
   "runs Monte Carlo" or "finds the best plan" without browser evidence.
 - Claims stay conditional on the model's assumptions; the numbers come from synthetic fixtures; no
@@ -110,20 +115,25 @@ expressed in the text description". So:
 - The demo order the director set (guided experiment, actual intervention consequences, uncertainty
   exploration, constrained decision search) must be cut to the steps the deployed app really has.
 
-## 4. Final-hour run-sheet
+## 4. Final-hours run-sheet
 
-Start by 22:00 Cairo. Internal stop 23:00 Cairo. Official close 00:00 Cairo, with no late entries.
+Plan from 14:30 Cairo. Internal stop 23:00 Cairo. Official close 00:00 Cairo, with no late entries.
+**Every step below needs the project director's (operator's) explicit go-ahead before it starts**:
+merges, deployment, publishing the video and submitting are never done on this plan's authority.
+Times are estimates, not measurements. If a step overruns, apply the cut rule in the last column
+rather than shortening the later steps.
 
-1. `main` is final; `npm run check` green locally and in CI; `LICENSE` present.
-2. Deploy; note the public URL; run D1 to D10 in a private window.
-3. Record the video from the real app (`DEMO_VIDEO_SCRIPT.md`); upload to YouTube as **Public**;
-   open the link logged out; confirm it is under 3:00.
-4. Fill the Devpost form from `DEVPOST_DRAFT.md`. For each `[PENDING VERIFICATION]` sentence: if
-   its gate passed with a recorded command or screenshot, remove the tag; otherwise delete the
-   whole sentence. Replace every `[FILL]` from a recorded source, or delete it.
-5. **Save a Devpost draft early** (allowed by §5), then submit before 23:00 Cairo.
-6. Open the submission logged out: repo link, live URL, video, category, text.
-7. After the deadline: change nothing in the submission. Keep the URL live until 29 Jan 2027.
+| Step | Cairo time | What happens | Evidence to record | If it overruns |
+|---|---|---|---|---|
+| 1 | 14:30 to 15:15 | Director reviews and merges the engine (PR #5, `43f819a`) into `main`; CI green; pull `main` | CI run link; `npm run check` count on the merge commit | Nothing else can start. If not merged by 15:30, tell the director the schedule is at risk |
+| 2 | 15:15 to 18:45 | Studio integration of the complete engine (local session), then director merges the studio (PR #3) after `npm run check` and the studio's browser tests pass on top of `main`. `LICENSE` and the README (checklist rows 8 and 9) are prepared in parallel by other roles | Merge commit; real count of passing tests | If the merge is not done by 18:45, fall back to section 3b: deterministic path only |
+| 3 | 18:45 to 19:45 | Browser evidence for Monte Carlo and the optimiser: G4-6, G4-9, G4-8, G5-4, G5-5, G5-10, plus G4-12 to G4-14, G5-11, G5-12 (screenshots, console free of errors, cancel and responsiveness, time of the largest search) | One screenshot or recorded command per case in `ACCEPTANCE_RESULTS.md` | Hard decision at 19:45: any of these cases not passed means that feature is cut from the app, the video and the text (section 3b) |
+| 4 | 19:45 to 20:30 | Deployment to the public URL; D1 to D10 in a private window | URL; D1 to D10 results | The video is recorded from the production build if the URL is not live by 20:30 (as the video script allows) |
+| 5 | 20:30 to 21:30 | Record the video from the real app (`DEMO_VIDEO_SCRIPT.md`, full or cut version by what passed in step 3); upload to YouTube as **Public**; open the link logged out; confirm it is under 3:00. Save a Devpost draft early (allowed by §5) while the upload processes | Export length; logged-out screenshot of the video page | One take only after 21:15; use the shortest cut that is true |
+| 6 | 21:30 to 22:30 | Fill the Devpost form from `DEVPOST_DRAFT.md`. For each `[PENDING VERIFICATION]` sentence: if its gate passed with a recorded command or screenshot, remove the tag; otherwise delete the whole sentence. Replace every `[FILL]` from a recorded source, or delete it. Submit by 22:30 | Submission confirmation | Submit what is true by 22:30; extra polish is not worth a late entry |
+| 7 | 22:30 to 23:00 | Open the submission logged out: repo link, live URL, video, category, text. Buffer for a problem | Logged-out check | Internal stop at 23:00; the last hour to midnight is a reserve, not working time |
+
+After the deadline: change nothing in the submission (§5). Keep the URL live until 29 Jan 2027.
 
 ## 5. Do not
 

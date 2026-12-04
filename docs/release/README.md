@@ -1,15 +1,40 @@
 # Release preparation pack (drafts)
 
 **What this folder is:** release and scientific-assurance documents prepared in parallel with the
-engine (Kiro) and the studio UI (Claude Code, branch `claude/c1-parallel-studio`).
-**Status:** all DRAFT, 4 Dec 2026, branch `claude/release-preparation`. Updated about 13:30 UTC
-for the **full engine published on `claude/core-completion`** (`65e88af`). Three levels are kept
-apart in every file: tested in the engine; seen in the app in a browser; released. Today the
-deterministic path is at the second level by the studio branch's own report, Monte Carlo and the
-optimiser are at the first level only, and nothing is released. `main` is still `8a2dc24`.
-Test results reported here are only those re-run in the two `CORE_CHECKPOINT_REVIEW` files.
-Nothing was merged, deployed or submitted.
+engine and the studio UI (Claude Code, branch `claude/c1-parallel-studio`).
+**Status:** all DRAFT, 4 Dec 2026, branch `claude/release-preparation`. Updated about 13:15 UTC
+for the **final engine checkpoint on `claude/core-completion`** (`43f819a`, pull request 5).
+Nothing was merged, deployed or submitted. `main` is still `8a2dc24`.
 Roles named in these files are AI-simulated, not human credentials.
+
+## Evidence register: what is shown, and at which level
+
+Three levels are kept apart in every file. A row moves up only when the evidence named exists.
+
+| Capability | 1. Tested in the engine | 2. Seen in the app, in a browser | 3. Released |
+|---|---|---|---|
+| Load and validate a model; derived graph; fingerprint | Yes | Reported by the studio branch's own browser tests (`966f9e1`); not re-run here; not merged | No |
+| Deterministic simulation; interventions; compare | Yes | Same | No |
+| Seeded Monte Carlo (uncertainty) | Yes | **No evidence** | No |
+| Search within a budget (optimiser), nominal and under uncertainty | Yes | **No evidence** | No |
+| Sensitivity analysis | Not built (deferred by the director until after P0) | Not applicable | Not applicable |
+
+Level 1 evidence, all on synthetic fixtures (it shows the code computes what the equations say,
+nothing about any real system):
+
+- `npm run check` at `43f819a`: **404 tests in 24 files**, type check, lint and build clean.
+  Re-run by the release lead on 4 Dec 2026, 14:12 Cairo, Windows 11, Node 26.
+- 30 black-box checks by the release lead through the public interface, all pass
+  (`CORE_CHECKPOINT_REVIEW_FINAL.md`; script in `evidence/`). Earlier: 26 checks at `65e88af`
+  and 38 at `8a2dc24`.
+- The engine's own three audits (on its branch), by separate AI-simulated roles.
+
+Level 2 for Monte Carlo and the optimiser is the open gate. A local session was authorised on
+4 Dec to integrate the complete engine into the studio and to prepare the "Living Observatory"
+interaction design. Nothing from it is pushed yet, so **no text or video may claim these two in
+the app** until acceptance rows G4 and G5 marked "needs integration" are run in a browser.
+
+## Files
 
 | # | File | What it gives you | Written by |
 |---|---|---|---|
@@ -17,39 +42,66 @@ Roles named in these files are AI-simulated, not human credentials.
 | 2 | `METHODOLOGY_DRAFT.md` | The method in plain English, with limits and a per-gate status table. Becomes `docs/METHODOLOGY.md` in C2 | Documentation specialist (Sonnet) |
 | 3 | `SCIENTIFIC_CLAIMS_REGISTER.md` | Allowed claims, assumptions to disclose, forbidden claims with safe wording | Documentation specialist (Sonnet) |
 | 4 | `DEPLOYMENT_STRATEGY.md` | GitHub Pages plan, fallback, post-deploy checks | Lead |
-| 5 | `RELEASE_SECURITY_PRIVACY_CHECKLIST.md` | Findings today and the release checks | Security reviewer (Sonnet); written up by the lead |
-| 6 | `SUBMISSION_READINESS_CHECKLIST.md` | Official rules (read 4 Dec 2026) against today's status; final-hour run-sheet | Documentation specialist; rewritten by the lead from the rules |
+| 5 | `RELEASE_SECURITY_PRIVACY_CHECKLIST.md` | Findings (section 2b is the newest) and the release checks | Security reviewer (Sonnet); written up by the lead |
+| 6 | `SUBMISSION_READINESS_CHECKLIST.md` | Official rules (read 4 Dec 2026) against today's status; run-sheet from 14:30 to the 23:00 stop | Competition and release reviewer (Sonnet) on the lead's earlier text |
 | 7 | `DEVPOST_DRAFT.md` | Submission text with `[PENDING VERIFICATION]` and `[FILL]` slots | Documentation specialist (Sonnet) |
-| 8 | `DEMO_VIDEO_SCRIPT.md` | Final narrative as one guided experiment (question, consequences, uncertainty, search within a budget), with cuts if integration is not finished | Lead |
-| 9 | `ACCEPTANCE_TEST_PLAN.md` | Gate-by-gate independent test plan, G1 to G9 | Lead |
+| 8 | `DEMO_VIDEO_SCRIPT.md` | Final narrative as one guided experiment (question, consequences, uncertainty, search within a budget), under three minutes, with cuts if integration is not finished | Lead |
+| 9 | `ACCEPTANCE_TEST_PLAN.md` | Gate-by-gate independent test plan, G1 to G9 | Competition and release reviewer (Sonnet) on the lead's earlier text |
 | 10 | `KIRO_CONTRIBUTION_REGISTER.md` | What Kiro really contributed, in five categories, against the rules | Lead |
-| 11 | `CORE_CHECKPOINT_REVIEW_CP1.md` | Independent re-run and 38 black-box checks of the published engine; three faults | Lead |
-| 11a | `CORE_CHECKPOINT_REVIEW_CP3.md` | Independent re-run of the completed engine (380 tests), 26 own checks, and the shop example through the engine | Lead |
+| 11 | `CORE_CHECKPOINT_REVIEW_CP1.md`, `_CP3.md`, `_FINAL.md` | The lead's independent re-runs and black-box checks at `8a2dc24`, `65e88af` and `43f819a` | Lead |
 | 12 | `LICENSE_DRAFT.txt`, `LICENSE_NOTES.md` | MIT licence text with one blank, and how to install it | Lead |
 | 13 | `github-pages-deploy.workflow.draft.yml` | Manual GitHub Pages deployment, inactive until copied to `.github/workflows/` | Lead |
-| — | `RED_TEAM_REVIEW.md` | The red-team findings and what was done about each | Red-team reviewer (Opus); record by the lead |
+| 14 | `evidence/` | The scripts behind the lead's checks (kept as `.txt` so the project's lint and build ignore them) | Lead |
+| 15 | `RED_TEAM_REVIEW.md` | The red-team findings, both passes, and what was done about each | Red-team reviewer (Opus); record by the lead |
 
-## What blocks the submission today (from these files)
+## New since the last update (read these three)
 
-1. Nothing new is on `main`. Order needed (director's merges): engine branch, studio branch,
-   then connecting Monte Carlo and the optimiser to the interface
-   (`SUBMISSION_READINESS_CHECKLIST.md` section 3a). No deployment, no video yet.
+1. **The answer in the shop example moves under uncertainty**
+   (`CORE_CHECKPOINT_REVIEW_FINAL.md` section 3). The plan ranked first at nominal inputs
+   (peak-days advertising plus temporary pickers) has a lower mean profit than doing nothing when
+   the uncertain inputs are sampled (1,000 paired runs: about 34,000 to 36,000 cents lower, for seeds 42, 43 and 7), and the
+   search under uncertainty ranks a different plan first. Engine level, not audited. "Nominal" is
+   the most likely value of each input, not its average, so these are two different questions. The
+   video script is rebuilt around "same model, two questions, two first places".
+2. **Two engine limits are missing** (security review, confirmed by a run): the number of
+   objectives is not capped, and a model made only of parameters escapes the work cap (a 19.7 s
+   uninterrupted run was accepted). Worst case is a frozen tab for someone loading a hostile file.
+3. **Third-party and generated material must be disclosed.** The competition reviewer notes many
+   image files in `assets/` (not committed) whose origin this branch cannot state. The Devpost
+   disclosure slot needs the operator's account of how each group was made.
+
+## What blocks the submission today
+
+1. Nothing new is on `main`. Order needed, each step on the director's go-ahead: merge the engine
+   (pull request 5), finish and merge the studio integration, browser evidence for Monte Carlo
+   and the optimiser, deployment, video, Devpost entry
+   (`SUBMISSION_READINESS_CHECKLIST.md` section 4, with a keep-or-cut decision at 19:45 Cairo).
 2. Monte Carlo and the optimiser have no browser evidence. Until they do, the text and the video
    use the cut versions (`DEMO_VIDEO_SCRIPT.md` section 4).
 3. No `LICENSE` file at the root. Draft ready; the copyright holder's name is needed.
 4. Kiro usage is real but narrow: specification, steering, the deterministic engine (tasks 1 to
-   7) and unfinished work that was recovered. Tasks 8 to 11 and the studio are Claude Code's. The
-   rules leave "insufficient use of Kiro" to the judges.
-5. Operator items: Devpost registration, eligibility confirmation, disclosure of the starter kit,
-   Kiro credit figure and Kiro surface used.
-
-Earlier engine faults CR-1 to CR-3 are fixed on the engine branch (checked).
+   7) and unfinished work that was recovered. Tasks 8 to 11, the final corrections and the studio
+   are Claude Code's. The rules leave "insufficient use of Kiro" to the judges.
+5. Operator items: Devpost registration, eligibility confirmation, disclosure of the starter kit
+   and images, Kiro surface used. The Kiro credit figure stays unverified and is not published.
 
 ## Decisions waiting for the director
 
+- **New:** may the core owner add the two missing limits (objectives and constraints per model;
+  parameter-only models in the work estimate) before the engine is merged? Recommended: yes, it is
+  a few lines and a test. Otherwise they are listed as known limits (already in the Devpost draft).
+- **New:** who explains why the two rankings differ in the shop example (which uncertain input)?
+  Until someone does, the video states the fact and no reason.
+- **New:** should the three fees that sit outside profit (picker onboarding, faster restock,
+  larger restock) be charged inside the shop model before release? It would remove the easiest
+  objection a judge can raise, and it changes every profit figure, so it must happen before any
+  recording. It is the studio session's file.
 - Copyright holder for the licence.
 - Hosting: GitHub Pages as primary; approve copying the workflow draft into `.github/workflows/`.
-- From the engine handover: keep or lower the work cap; whether a search with no budget may run.
-- Security findings N1, N3 (engine) and N4, N5 (studio): before or after submission.
+- Security findings N4, N5 (studio): before or after submission.
 - The two earlier red-team questions (brand line; picker onboarding cost).
 - Apply the statuses to `docs/research/REFERENCE_LIBRARY.md` (not edited here).
+
+Decided on 4 Dec 2026 and no longer open: the work cap is kept provisionally (subject to browser
+responsiveness and cancellation tests); a search with no budget is allowed; unsafe direction and
+control characters are refused; sensitivity analysis waits until after P0.

@@ -3,8 +3,8 @@
 **What this is:** an account of what the Kiro agent actually contributed to Butterfly Effect, kept
 apart from what Claude Code contributed, with the evidence for each entry. It is the source for
 the "How Kiro was used" text in the submission.
-**Status:** 4 Dec 2026, about 12:45 UTC, from `origin/main` at `8a2dc24`, the snapshot branch at
-`bf24b08` and the completed engine on `claude/core-completion` at `65e88af`. Kept on the release
+**Status:** 4 Dec 2026, about 12:55 UTC, from `origin/main` at `8a2dc24`, the snapshot branch at
+`bf24b08` and the completed engine on `claude/core-completion` at `43f819a` (final checkpoint). Kept on the release
 branch so that it does not collide with agents editing `docs/KIRO_USAGE.md`; section 8 gives the
 rows proposed for that file.
 **Written by:** Claude Code (lead of the release branch).
@@ -96,10 +96,12 @@ and `docs/KIRO_USAGE.md` on `claude/core-completion`, checked against the commit
 | Deterministic corrections on the recovered work: input scan, strict schema, semantic checks, specific error codes, prototype-safe tables, `checkSelection`, `computeMetric`, hardening and metrics tests | `13c44ff` (checkpoint 1) | Published on `claude/core-completion`, **not on `main`**. 218 tests at that checkpoint by its own record |
 | Tasks 8, 9, 10: random streams, distributions, statistics, common random numbers, seeded Monte Carlo, chunking and cancellation | `da5d4c2` (checkpoint 2) | Same branch. 319 tests at that checkpoint by its own record |
 | Evaluator speed-up | `6af8f32` | Same branch |
-| Task 11: exhaustive budget-constrained optimiser, ranking, frontier, uncertainty mode; fixtures BM-A to BM-D; audit fixes | `65e88af` (checkpoint 3) | Same branch. **380 tests in 22 files, re-run independently by this review** (`CORE_CHECKPOINT_REVIEW_CP3.md`) |
+| Task 11: exhaustive budget-constrained optimiser, ranking, frontier, uncertainty mode; fixtures BM-A to BM-D; audit fixes | `65e88af` (checkpoint 3) | Same branch. 380 tests in 22 files at that checkpoint, re-run independently by this review (`CORE_CHECKPOINT_REVIEW_CP3.md`) |
+| Final checkpoint: limits on metrics and thresholds, unavailable paired difference, share of flagged runs, runner-up counted in the work cap, partial table on cancel, refusal of unsafe direction and control characters; 11 property tests (task 13) | `43f819a` | Same branch, pull request 5. **404 tests in 24 files, re-run independently by this review** (`CORE_CHECKPOINT_REVIEW_FINAL.md`). Claude Code's, not Kiro's |
 | Property-based tests (fast-check) in the optimiser suite | `65e88af` | Claude Code's, not Kiro's |
 | Studio application (C1), bound to the deterministic engine | branch `claude/c1-parallel-studio`, pull request 3 | Not on `main`. Monte Carlo and optimiser not yet connected to the interface |
-| Tasks 12 (sensitivity) and 13 (extra property suite) | — | Not done by anyone |
+| Task 12 (sensitivity analysis) | — | Not done by anyone; deferred by the director until after the P0 release |
+| Integration of Monte Carlo and the optimiser into the studio; "Living Observatory" interaction design | local Claude Code session, authorised 4 Dec 2026 | In progress, nothing pushed, no evidence yet. Not Kiro's |
 | Release documents and independent reviews | branch `claude/release-preparation`, pull request 4 | In progress |
 
 **Kiro wrote none of tasks 8 to 11.** The handover names the AI-simulated roles that did
@@ -136,4 +138,4 @@ New rows, when true:
 |---|---|---|
 | 4 Dec 2026 | Kiro usage limit | Kiro agent reached its monthly usage limit after K2A CP1 (operator's report). Tasks 8 onward were not done by Kiro |
 | 4 Dec 2026 | Recovered Kiro work | Already recorded on `claude/core-completion` (`docs/KIRO_USAGE.md`, section "Core completion after Kiro's usage limit"). This branch proposes no further row |
-| 4 Dec 2026 | Claude Code completion of the core | Already recorded there with files and commits. One gap to fill when it is merged: checkpoint 3 is written as "the commit that adds this line"; replace with `65e88af` |
+| 4 Dec 2026 | Claude Code completion of the core | Already recorded there with files and commits. One gap to fill when it is merged: checkpoint 3 is written as "the commit that adds this line"; replace with `65e88af` (the handover on `43f819a` may already have done so; check at merge) |

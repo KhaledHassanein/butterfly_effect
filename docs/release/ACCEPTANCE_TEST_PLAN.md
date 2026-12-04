@@ -3,12 +3,20 @@
 **What this is:** the plan for the QA milestone: a gate-by-gate check of the release candidate
 against `BUILD_HANDOFF.md` section 5 and the binding scientific contract
 (`docs/research/SCIENTIFIC_FOUNDATION.md`).
-**Status:** DRAFT, updated 4 Dec 2026. **No test in this plan has been run by its author; every
-result cell is empty on purpose.** Case details were updated from the as-built engine on
-`claude/core-completion` (`65e88af`, not yet on `main`; `docs/ENGINE_HANDOVER.md`). The studio is on the
-unmerged branch `claude/c1-parallel-studio` and covers the deterministic path only; Monte Carlo and the
-optimiser are not in its interface, so G4 and G5 browser cases (marked **[needs integration]**) cannot
-pass until they are integrated and deployed. All expected values are conditional on the model's stated
+**Status:** DRAFT, updated 4 Dec 2026 about 14:30 Cairo. **No test in this plan has been run by its
+author; every result cell is empty on purpose.** Case details were updated from the as-built engine on
+`claude/core-completion` (`43f819a`, not yet on `main`; `docs/ENGINE_HANDOVER.md`, section "Final
+checkpoint"). At that commit the engine reports `npm run check` exit 0 with **404 tests in 24 files**,
+re-run by the release lead on 4 Dec 2026 at 14:12 Cairo (Windows 11, Node 26; synthetic fixtures), to be
+recorded in `CORE_CHECKPOINT_REVIEW_FINAL.md`. Rows marked "engine level" are expected to pass on that
+evidence but are still re-run by the QA role. The studio is on the unmerged branch
+`claude/c1-parallel-studio` (`966f9e1`) and covers the deterministic path only. A local session is
+authorised to integrate the complete engine into the studio; it has produced no evidence yet, so every
+row marked **[needs integration]** is `not run` and cannot pass until the work is integrated, merged,
+deployed and seen in a real browser. Monte Carlo and the optimiser have engine-level tests only, with no
+browser evidence. Director's rulings (final checkpoint): the 5x10^7 work cap is kept provisionally,
+subject to the browser responsiveness and cancellation tests below; an optimisation with no budget is
+allowed; sensitivity analysis is deferred until after the P0 release, so no row tests it. All expected values are conditional on the model's stated
 assumptions and come from synthetic fixtures; nothing is a real-world prediction.
 **Written by:** Claude Code (lead). Roles named below are AI-simulated, not human credentials.
 
@@ -44,8 +52,9 @@ Priority: **P0** blocks release; **P1** is reported but does not block.
 | ID | Type | Pri | Step | Expected |
 |---|---|---|---|---|
 | G1-1 | A | P0 | Fresh clone, `npm ci` | Exit 0, lockfile unchanged (`git status` clean) |
-| G1-2 | A | P0 | `npm run check` | Typecheck, lint, tests and build all exit 0. Record the real test count |
+| G1-2 | A | P0 | `npm run check` | Typecheck, lint, tests and build all exit 0. Record the real test count (engine branch `43f819a` reports 404 tests in 24 files; the merged `main` count may differ, so record what you see) |
 | G1-3 | M | P0 | `npm run dev`, open the page | App renders, console free of errors |
+| G1-4 | A | P1 | Run `tests/core/properties/` alone | 11 fast-check properties pass (same input same output, declaration-order independence, intervention equal to base changes nothing, window causality, fingerprint invariance, queue conservation, Monte Carlo counts and quantile order, unrelated parameter). These are Claude Code's tests, not Kiro's |
 
 ### G2 Deterministic core (benchmarks A1 to D)
 
@@ -69,7 +78,10 @@ Priority: **P0** blocks release; **P1** is reported but does not block.
 | G3-5 | A | P0 | Same model with variables declared in reverse order | Identical results |
 | G3-6 | M | P0 | Not JSON; empty file; a 5 MB file (limit is 1,000,000 UTF-8 bytes); horizon above 1000; deeply nested input | Clear error (`E_LIMIT_EXCEEDED` for size, horizon, nesting), app stays usable, tab does not freeze |
 | G3-8 | A/M | P0 | A model file with an extra, undeclared key (also `__proto__`) at any level | Rejected: `E_SCHEMA`, `reason: unrecognized_keys` (the engine is now strict). Unknown parameter-override key is also an error |
-| G3-9 | A | P1 | Lone surrogate in a string; control character in a label; label over 200 characters | `E_SCHEMA` / length error. Known gap: U+202E and U+009B are accepted, so the UI must show labels as plain text (check it does) |
+| G3-9 | A | P1 | Lone surrogate in a string; ASCII control character in a label; label over 200 characters | `E_SCHEMA` / length error. (The earlier known gap, U+202E and U+009B accepted, is closed at `43f819a`: see G3-10 and G3-11.) The UI should still show labels as plain text (check it does) |
+| G3-10 | A | P0 | Model text (label, scenario id, threshold id) containing U+202A to U+202E or U+2066 to U+2069 | Refused: `E_SCHEMA`, `reason: "directionalControl"`. Arabic text, U+200E, U+200F and U+061C are accepted (engine level, per the handover) |
+| G3-11 | A | P1 | C1 controls U+0080 to U+009F anywhere in text; U+2028 or U+2029 in single-line text. Also joiners, emoji and multi-line separators where allowed | C1 and the line separators refused: `E_SCHEMA`, `reason: "controlCharacter"`. Joiners, emoji and permitted multi-line text still accepted |
+| G3-12 | M | P0 **[needs integration]** | Load a model file containing a right-to-left override character; then load a model with Arabic labels | First: a readable error, app stays usable, nothing partly loaded. Second: loads and the Arabic text displays correctly in the interface. Note that a model file that used the refused characters no longer loads (handover) |
 | G3-7 | A | P0 | Search source for `eval(`, `new Function`, `Math.random` | No match in `src/` |
 
 ### G4 Monte Carlo
@@ -82,7 +94,10 @@ Priority: **P0** blocks release; **P1** is reported but does not block.
 | G4-4 | A | P0 | Wilson interval S8, S9 | [0.0700, 0.1981]; exact 0 and 1 at the edges |
 | G4-5 | A | P0 | Study where every run fails | `E_NO_VALID_RUNS` with counts by code, no NaN |
 | G4-10 | A | P0 | Run counts 99, 100, 1000, 1001, 100.5; seed -1, 2^32, 1.5 | 100 and 1000 accepted; others `E_INVALID_RUNS` (limits 100 to 1000) or `E_INVALID_SEED` |
-| G4-11 | A | P1 | Partly failing model | Failures counted by code; statistics over valid runs only; a metric that overflows counts as a failed run |
+| G4-11 | A | P1 | Partly failing model | Failures counted by code; statistics over valid runs only; a metric that overflows counts as a failed run. `flaggedRuns.share` equals flagged runs divided by valid runs |
+| G4-12 | A | P0 | A study with 32 metrics and 32 thresholds, then with 33 metrics, then with 33 thresholds | 32 and 32 accepted; the others refused with `E_LIMIT_EXCEEDED` (`limit: "metrics"` or `"thresholds"`, with `value` and `max`), before any run starts |
+| G4-13 | A | P0 | Paired comparison where no run is valid for both the baseline and the scenario | The scenario metric carries `pairedDifferenceUnavailable: "noJointlyValidRuns"` and no `pairedDifference`; no NaN; the scenario is still present in the result |
+| G4-14 | M | P0 **[needs integration]** | Interface: (a) the G4-13 case; (b) any study with `failedRuns.total > 0`; (c) a study with flagged runs | (a) The paired table shows an "unavailable" row for that scenario, the scenario is not dropped. (b) A visible notice that some runs failed, with the count (handover R9.7). (c) The flagged share is shown or deliberately omitted, and nothing computed in the interface. Engine rows G4-11 to G4-13 prove the data exists; this row proves the screen uses it |
 | G4-6 | M | P0 **[needs integration]** | Start 1000 runs in the app, cancel midway; run again | UI stays responsive; cancel gives `E_CANCELLED` with the completed count (engine: `completedRuns`); no partial statistics; rerun equals the one-shot result |
 | G4-7 | M | P1 **[needs integration]** | Same study (same seed, run count, model) in two different browser engines | Identical figures (foundation open question 2, expected but never tested; record the outcome either way) |
 | G4-9 | M | P0 **[needs integration]** | Monte Carlo running **inside the web worker** in a real browser: run, reload, run again with the same seed | Results arrive from the worker, page stays responsive, results identical after reload. Worker behaviour is unverified today |
@@ -94,14 +109,18 @@ Priority: **P0** blocks release; **P1** is reported but does not block.
 |---|---|---|---|---|
 | G5-1 | A | P0 | BM-A, BM-B, BM-C, BM-D | Optimum, tie-break and frontier as in section 3 of the benchmarks file |
 | G5-2 | A | P0 | Property: result equals brute force on random small cases; never over budget | Holds |
-| G5-3 | A/M | P0 | 13 interventions (8192 candidates above the 4096 limit), or work above 5x10^7 | Refused with `E_LIMIT_EXCEEDED` (`limit: optimizerCandidates` or `optimizerWork`, factors stated), before any simulation; no silent sampling |
+| G5-3 | A/M | P0 | 13 interventions (8192 candidates above the 4096 limit), or work above 5x10^7 | Refused with `E_LIMIT_EXCEEDED` (`limit: optimizerCandidates` or `optimizerWork`, factors stated), before any simulation; no silent sampling. The work cap is the **provisional** one (director's ruling); the browser timing in G5-5 decides whether it stays |
 | G5-6 | A | P0 | Optimiser under uncertainty with one run failing for one candidate | That candidate is rejected (`simulation_error`), not ranked on the remaining runs. Same seed gives the same result; "do nothing" and single interventions match `runMonteCarlo` on the same seed bit for bit |
 | G5-7 | A | P0 | Runner-up with at least two feasible candidates under uncertainty | Field `runnerUp` present; `distinguishable` is true only when the score differs and the whole `interval95` lies on the winner's side. Absent without uncertainty or with fewer than two feasible candidates |
-| G5-8 | A | P0 | Cancel mid-optimisation; chunk sizes 1 and 7 | `E_CANCELLED` with `completedCandidates`; no partial table (design choice, audit OA-6); chunked result deep-equals one-shot |
-| G5-9 | A | P1 | No budget set anywhere | Engine returns `budgetCents = Number.MAX_SAFE_INTEGER` (audit OA-4) |
-| G5-4 | M | P0 **[needs integration]** | Optimiser screen | Empty set shown as a candidate; rejected candidates listed with a reason; wording "best among the enumerated candidates" (never "optimal"); with no budget the screen says "no budget", not 9007199254740991; runner-up wording says whether the winner is `distinguishable` for this seed and run count only |
+| G5-8 | A | P0 | Cancel mid-optimisation; chunk sizes 1 and 7 | `E_CANCELLED` with `completedCandidates`; **no winner and no ranking** (design choice, audit OA-6; R10.15); chunked uncancelled result deep-equals one-shot |
+| G5-11 | A | P0 | Cancel mid-optimisation, then read the error details | The details also carry `candidates`: every candidate row with its status so far, rows not yet evaluated marked `not_evaluated`, no winner, no ranking |
+| G5-12 | A | P0 | Optimiser under uncertainty with at least two candidates reaching simulation, and a search sized just under the work cap | `caps.workUnits` includes two extra candidates for the runner-up re-simulation; a search that fits only without them is refused with `E_LIMIT_EXCEEDED` (`limit: optimizerWork`). Expect a search very near the cap to be refused where it used to run |
+| G5-9 | A | P0 | No budget set anywhere (director's ruling: allowed) | The search runs without a budget constraint; the engine returns `budgetCents = Number.MAX_SAFE_INTEGER` (audit OA-4); nothing is rejected for cost. Upgraded to P0 because the interface row G5-13 depends on it |
+| G5-4 | M | P0 **[needs integration]** | Optimiser screen | Empty set shown as a candidate; rejected candidates listed with a reason; wording "best among the enumerated candidates" (never "optimal"); runner-up wording says whether the winner is `distinguishable` for this seed and run count only |
+| G5-13 | M | P0 **[needs integration]** | Run the search with no budget set, then with a budget | With no budget the screen shows "No budget constraint", and the number 9007199254740991 (or 9,007,199,254,740,991, or any huge figure) appears nowhere on screen, in a tooltip, in the export or in the console. With a budget the budget is shown in the unit the model uses |
+| G5-14 | M | P0 **[needs integration]** | Cancel an optimisation from the screen | The page stays responsive; the screen shows that the search was cancelled, the candidates evaluated so far with their status, `not evaluated` for the rest, and **no winner and no "best" label** |
 | G5-10 | M | P0 **[needs integration]** | Optimiser running inside the web worker in a real browser, with cancel | Page stays responsive; result equals the engine called directly; cancel returns `E_CANCELLED` |
-| G5-5 | M | P1 **[needs integration]** | Time the largest allowed search (work 5x10^7) in a browser | Record the real time. Reference only: one laptop in Node measured 6.4 to 10.5 s (spec guessed 1 to 3 s). Decides whether the cap stays (director) |
+| G5-5 | M | P0 **[needs integration]** | Time the largest allowed search (work 5x10^7) in a browser, with the page responsive and cancel working during it (this is the condition on which the director kept the cap provisionally) | Record the real time. Reference only: one laptop in Node measured 6.4 to 10.5 s (spec guessed 1 to 3 s). If the page freezes or cancel is slow, the cap is lowered or the search is cut, by the director's decision. Priority raised from P1 because the ruling depends on it |
 
 ### G6 Dependency graph
 
@@ -144,7 +163,7 @@ Priority: **P0** blocks release; **P1** is reported but does not block.
 | G9-3 | R | P0 | Security checklist | Every "blocks release" item passes |
 | G9-4 | R | P0 | Red team reads README, methodology, UI strings, Devpost text and video script against `SCIENTIFIC_CLAIMS_REGISTER.md` | No prohibited claim; no `[PENDING]` or `[FILL]` tag left in public text; no claim of Monte Carlo or optimiser in the app unless G4-9 and G5-10 passed (rules §4, Functionality) |
 | G9-5 | R | P0 | Every number in public text traced to a recorded command | Traced, or removed |
-| G9-6 | R | P0 | `docs/KIRO_USAGE.md` against commits and the Kiro write-up | Write-up claims nothing beyond the log: Kiro wrote tasks 1 to 7 and the work recovered in `bf24b08`; Claude Code wrote tasks 8 to 11, the corrections and the studio |
+| G9-6 | R | P0 | `docs/KIRO_USAGE.md` against commits and the Kiro write-up | Write-up claims nothing beyond the log: Kiro wrote tasks 1 to 7 and the work recovered in `bf24b08`; Claude Code wrote tasks 8 to 11, the corrections (including the final ones at `43f819a`) and the studio. Kiro's credit figure is `unverified` and is not quoted as a fact. Test counts quoted in public text match a recorded run (404 in 24 files at `43f819a`, or the count on the release commit) |
 | G9-7 | M | P0 | Video | Public, under 3 minutes, shows the real app |
 
 ## 4. Recording results
@@ -166,4 +185,4 @@ Create `docs/release/ACCEPTANCE_RESULTS.md` at QA time with one row per case:
 
 ## 6. Minimum run if time is very short (about 30 minutes)
 
-G1-1, G1-2, G2-6, G3-1, G3-2, G3-6, G3-8, G4-2, G5-1, G6-2, G7-1, G7-2, G7-5, G7-6, G8-5, G9-1, G9-2, G9-4. Add G4-9 and G5-10 only if Monte Carlo or the optimiser is in the deployed app.
+G1-1, G1-2, G2-6, G3-1, G3-2, G3-6, G3-8, G3-10, G4-2, G5-1, G6-2, G7-1, G7-2, G7-5, G7-6, G8-5, G9-1, G9-2, G9-4. Add G4-9, G4-14, G5-10, G5-13 and G5-14 only if Monte Carlo or the optimiser is in the deployed app.

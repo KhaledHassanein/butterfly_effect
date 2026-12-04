@@ -3,16 +3,27 @@
 **What this is:** the shot-by-shot script for the public demo video, built as one guided
 experiment in four moves: (1) ask a question, (2) see the actual consequences of an intervention,
 (3) explore the uncertainty, (4) search for a decision within a budget.
-**Status:** DRAFT, 4 Dec 2026, about 13:15 UTC. Nothing is recorded. Written by Claude Code
-(release lead); roles named in the project are AI-simulated.
+**Status:** DRAFT, 4 Dec 2026, about 12:50 UTC, for engine commit `43f819a`. Nothing is recorded.
+Written by Claude Code (release lead); roles named in the project are AI-simulated.
+
+**What changed in this version:** the release lead's check of the final engine
+(`CORE_CHECKPOINT_REVIEW_FINAL.md` section 3) found that, in the shop model, the plan ranked first
+at nominal inputs has a *lower* mean profit than doing nothing once the uncertain inputs are
+sampled (seed 42), and the search under uncertainty ranks a different plan first. Scene 5 and the
+cuts no longer present one plan as "the answer". The story is now: the same model gives two
+different first places, one for a single best guess of the inputs and one for the average over
+sampled inputs, and the tool shows both openly. This is the strongest honest point the demo has;
+do not hide it. A second red-team pass (`RED_TEAM_REVIEW.md`, S01 to S14) corrected the wording:
+never say "expected value" for the single run (it uses the most likely value of each range,
+which is not the average for a lopsided range), and never say "the answer".
 
 **What exists today, which decides what may be recorded:**
 
 | Part of the story | Engine (branch `claude/core-completion`) | In the app, seen in a browser |
 |---|---|---|
 | Load the example, graph, interventions, compare | Tested | Reported by the studio branch's own browser tests; branch not merged |
-| Uncertainty (seeded Monte Carlo) | Tested | **No.** The screen says "unavailable" today |
-| Search within a budget (optimiser) | Tested | **No.** The screen says "unavailable" today |
+| Uncertainty (seeded Monte Carlo) | Tested (404 tests in 24 files at `43f819a`) | **No.** On the published studio branch (`966f9e1`) the screen says "unavailable". Integration was authorised on 4 Dec and is in progress in another session; no evidence yet |
+| Search within a budget (optimiser) | Tested (same run) | **No.** Same position |
 
 **Rule for recording:** a scene is recorded only when the real, deployed app does it on screen.
 If scenes 4 or 5 are not connected by recording time, use the cut in section 4. Never show
@@ -26,14 +37,17 @@ depicted in the video".
 ## 1. Timing
 
 - Target 2:35 to 2:50. Hard cap 2:55.
-- Voice-over below: about 330 words including the figures read from the screen (count again with
-  `wc -w` after the figures are filled in). At 140 to 150 words a minute that is about 2:15 of
-  speech. Do not add words; if short, let the app work on screen in silence.
+- Voice-over below: about 375 words (red team's hand count; recount with `wc -w`) in the full version with scene 5 version A, including the
+  figures read from the screen. At 145 words a minute that is about 2:35 of speech, which leaves
+  little room under the 2:55 cap once the runs wait on screen: if a take runs long, cut scene 2's
+  last two sentences first, never the limits in scenes 4 and 7. Do not add words; if short, let the app work
+  on screen in silence.
 
 ## 2. Script
 
-Stage names are the app's own. "Check" is what the engine gave for this synthetic model in the
-release lead's Node run (`CORE_CHECKPOINT_REVIEW_CP3.md`); it is there so the narrator can tell
+Stage names are the app's own (they may change with the "Living Observatory" interaction design;
+use whatever the released app shows). "Check" is what the engine gave for this synthetic model in
+the release lead's Node run at `43f819a` (`CORE_CHECKPOINT_REVIEW_FINAL.md`); it is there so the narrator can tell
 at once if the screen disagrees. **Say the number on the screen, in the unit the screen shows.**
 If the screen disagrees with the check, stop and report it; do not record.
 
@@ -41,11 +55,12 @@ If the screen disagrees with the check, stop and report it; do not record.
 |---|---|---|---|---|
 | 1 | 0:00-0:18 | Landing page. Click "Open the example scenario" | "A small online shop is heading into its Halloween rush. The owner asks one question: should we spend more on advertising? Butterfly Effect lets you run that as an experiment on a model, before spending anything. The shop is fictional and every figure is synthetic." | Example loads, badge says valid |
 | 2 | 0:18-0:40 | Web of Fate: dependency graph; hover one node; show a previous-day edge | "The model is a set of equations: visits, orders, stock, pickers, backlog, profit. Nobody drew this graph. Each arrow means one equation refers to another quantity. It shows how the model is wired. It is not proof of cause and effect in the real world." | 49 variables; edges of two kinds |
-| 3 | 0:40-1:15 | Parallel Realities: switch on "double advertising, all 14 days"; baseline and intervention lines; point at backlog, then profit | "First experiment: double the advertising for the whole fortnight. More visitors arrive, orders rise, and the warehouse cannot keep up, so the backlog grows. In this model, profit at day fourteen goes from [READ FROM SCREEN] to [READ FROM SCREEN]. One change, and its consequences travel through the whole system. That is the butterfly effect we mean." | Baseline 626,964 cents; with the intervention 487,953.76. Peak backlog 31 orders at baseline, 86 with the intervention (rounded). **Confirm on screen that backlog rises before saying so** |
-| 4 | 1:15-1:50 | Thousand Futures: seed and run count visible; run; range chart appears | "But some inputs are guesses: how strong the peak is, how many visitors buy. So we run the model a thousand times from a fixed seed. Same model, same seed, same result, every time. The band is the simulated 5th to 95th percentile range under the model's assumptions. It describes the model, not the future." | Seed 42, 1,000 runs, baseline profit: range 365,884 to 773,802, all runs valid. Run it twice: identical |
-| 5 | 1:50-2:25 | Fate Weaver: budget shown; run; table of candidates with rejected ones; frontier chart | "Last move: a decision. Seven possible actions, one budget. The engine tries every combination, here [READ FROM SCREEN] of them, rejects the ones over budget, and reports the best among the enumerated candidates: advertising only on the peak days, plus temporary pickers. Not more advertising. Better-timed advertising, with the capacity to serve it." | Nominal inputs, budget 300,000: 128 combinations, 52 over budget, first: peak advertising + temporary pickers, 686,589.60. **If the screen runs the search under uncertainty, the first-ranked set may differ (it did for seed 42); then say what the screen shows and add: "under uncertainty the ranking changes"** |
-| 6 | 2:25-2:40 | Editor or repository page: `.kiro/specs/computational-core/`, `.kiro/steering/`, then the test run | "We built this with Kiro and Claude Code. Kiro drafted the specification and steering files and built the deterministic engine with its tests, until its monthly limit. The uncertainty layer, the search and this interface were written with Claude Code, against the same specification." | Matches `KIRO_CONTRIBUTION_REGISTER.md` |
-| 7 | 2:40-2:50 | The Ledger: assumptions and limits visible; then the logo | "Everything you saw was computed in the browser, from the model's equations. It is a scenario explorer, not a predictor, and it has not been checked against a real shop. Butterfly Effect: one decision, many modelled outcomes." | Limits text visible |
+| 3 | 0:40-1:15 | Parallel Realities: switch on "double advertising, all 14 days"; baseline and intervention lines; point at backlog, then profit | "First experiment: double the advertising for the whole fortnight. In this model, more visitors arrive, orders rise, and the warehouse cannot keep up, so the backlog grows. Profit at day fourteen goes from [READ FROM SCREEN] to [READ FROM SCREEN]. One change, and its consequences travel through the model. That is the butterfly effect we mean." | Baseline 626,964 cents; with the intervention 487,953.76. Peak backlog 31 orders at baseline, 86 with the intervention (rounded). **Confirm on screen that backlog rises before saying so** |
+| 4 | 1:15-1:45 | Thousand Futures: seed and run count visible; run; range chart appears | "But some inputs are guesses: how strong the peak is, how many visitors buy. So we run the model a thousand times from a fixed seed. Same model, same seed, same result when we run it again. The band is the simulated 5th to 95th percentile range under the model's assumptions. It describes the model, not the future." | Seed 42, 1,000 runs, baseline profit: range 365,884 to 773,802, all runs valid. Run it twice on camera or before: identical. The two guesses named are real uncertain inputs of the example (peak traffic multiplier, base conversion rate; two more exist: delay sensitivity, restock lead time). Allow for the run's waiting time on screen |
+| 5 | 1:45-2:20 | Fate Weaver: budget shown; run; table of candidates with rejected ones; frontier chart. **Version A** (the app can search both at nominal inputs and under uncertainty): run both, show the two first-ranked rows | **Version A:** "Last move: a decision. Seven possible actions, one budget. The engine tries every combination, here [READ FROM SCREEN] of them, rejects the ones over budget, and ranks the rest by modelled profit. With every uncertain input fixed at a single best guess, the first-ranked plan is [READ FROM SCREEN]. Averaged over [READ FROM SCREEN] sampled runs from this seed, a different plan ranks first: [READ FROM SCREEN]. Same model, two questions, two different first places. Each is the best among the enumerated candidates, under this model's assumptions." | Budget 300,000: 128 combinations, 52 over budget, 76 ranked. Nominal first: peak advertising + temporary pickers, 686,589.60, cost 100,000. Under uncertainty (seed 42, 200 runs per candidate) first: peak advertising + temporary pickers + faster restock + larger restock, mean 684,272, cost 145,000; the same set ranked first for seeds 42, 43 and 7 at 300 runs. **Say what the screen shows.** The work limit allows at most about 320 runs per candidate here, so this scene cannot use the 1,000 runs of scene 4: show the run count in both scenes. **Required caption on screen:** "Ranked by mean over [N] runs, seed [S]. Intervention costs are checked against the budget, not subtracted from profit." |
+| 5 | (same slot) | **Version B** (the app searches at nominal inputs only) | **Version B:** "Last move: a decision. Seven possible actions, one budget. The engine tries every combination, here [READ FROM SCREEN] of them, rejects the ones over budget, and reports the best among the enumerated candidates with every uncertain input fixed at a single best guess: [READ FROM SCREEN]. That ranking holds for those inputs only. When the uncertain inputs are sampled, it can change." | As above, nominal row. **Do not say** "better-timed advertising" or call this plan the answer: in the release lead's run its mean under uncertainty was below the baseline's (570,274 against 604,986, seed 42) |
+| 6 | 2:20-2:36 | Editor or repository page: `.kiro/specs/computational-core/`, `.kiro/steering/`, then the test run | "We built this with Kiro and Claude Code. Kiro drafted the first specification and steering files, then built the first deterministic engine and its tests, until it reached its monthly usage limit. Claude Code corrected that engine and wrote the uncertainty layer, the search and this interface, against the same specification." | Matches `KIRO_CONTRIBUTION_REGISTER.md`. If a test run is shown, caption it "tests by Kiro and Claude Code" (most of the 404 are Claude Code's), or show commit `8a2dc24` for Kiro's part |
+| 7 | 2:36-2:50 | The Ledger: assumptions and limits visible; then the logo | "All of it was computed in the browser, from the model's equations. A scenario explorer, not a predictor, and never checked against a real shop. Butterfly Effect: one decision, many modelled outcomes." | Limits text visible |
 
 Notes:
 
@@ -56,6 +71,15 @@ Notes:
   `efb1b603`).
 - Scene 5 closing lines describe the model's result. Keep "in this model" audible in scene 3 and
   visible on screen in scene 5; never say "the right decision" or "optimal".
+- Scene 5 gives no reason **why** the two rankings differ. Nobody has examined which uncertain
+  input is responsible, so no mechanism may be narrated. "Two questions, two different first
+  places" is all that is known.
+- Never show or say the first-ranked mean under uncertainty (684,272) beside the baseline mean
+  (604,986): different run counts, not paired, and 65,000 of that plan's costs sit outside profit.
+- If scene 4 can also show a chosen plan against the baseline (paired runs), it may be shown in
+  silence. Check for seed 42, 1,000 runs: peak advertising + temporary pickers, mean difference
+  from baseline −34,713 (standard error 2,188). Call the range "the sampling error of the
+  difference for this seed and run count", never a confidence interval for the outcome.
 - Scene 6: "against the same specification" is true by the engine handover's account. Do not
   show Claude Code running inside the Kiro window as Kiro. No hook is shown: none exists.
 - No scene says or implies that the model was validated, that percentages are real-world
@@ -66,16 +90,17 @@ Notes:
 The rules ask the video to show the project "working end-to-end" and to say "what problem is
 solved, who it's for, and why it matters". Scene 1 gives the person and the problem; scenes 3 to
 5 are one continuous experiment whose answer changes as the method deepens (a blunt change
-backfires, uncertainty widens the picture, a search finds a better-timed plan); scene 7 states
-the limits.
+backfires, uncertainty widens the picture, a search within the budget ranks the options, and the
+ranking itself moves once uncertainty is included); scene 7 states the limits.
 
 ## 4. Cuts if integration is not finished
 
 | Situation at recording time | Cut |
 |---|---|
-| Thousand Futures and Fate Weaver both connected | Full script |
-| Only one of them connected | Drop the other scene and its words entirely; lengthen scene 3 by showing a second intervention (temporary pickers alone: check 584,724) |
-| Neither connected | **About 1:45.** Scenes 1, 2, 3, then in Parallel Realities switch on "peak advertising + temporary pickers" by hand and read its profit from the screen (check 686,589.60) with the words: "Trying a second plan by hand: advertising on the peak days only, plus temporary pickers. In this model it ends higher than the baseline." Then scenes 6 and 7. In scene 6 say "the uncertainty and search libraries are in the repository with their tests; they are not yet in this interface." Say nothing else about them |
+| Thousand Futures and Fate Weaver both connected | Full script, scene 5 version A if the search can run under uncertainty, otherwise version B |
+| Only Fate Weaver connected | Drop scene 4 and its words; scene 5 version B; lengthen scene 3 by showing a second intervention, temporary pickers alone (check 584,724, below the baseline), with the words: "A second experiment: temporary pickers alone. In this model, profit ends [READ FROM SCREEN: lower or higher] than the baseline." |
+| Only Thousand Futures connected | Drop scene 5 and its words; lengthen scene 3 the same way |
+| Neither connected | **About 1:45.** Scenes 1, 2, 3, then in Parallel Realities switch on "peak advertising + temporary pickers" by hand and read its profit from the screen (check 686,589.60) with the words: "Trying a second plan by hand: advertising on the peak days only, plus temporary pickers. In this model, with every uncertain input fixed at a single best guess, it ends higher than the baseline. That is one setting of the guesses, not an average over them." Then scenes 6 and 7. In scene 6 say "the uncertainty and search libraries are in the repository with their tests; they are not yet in this interface." Say nothing else about them |
 
 In every cut the Devpost text must match what the video shows (`DEVPOST_DRAFT.md` tags).
 

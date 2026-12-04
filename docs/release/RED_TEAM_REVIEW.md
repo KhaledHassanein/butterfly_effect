@@ -74,3 +74,61 @@ The "it is not" table and mandatory percentile wording in the methodology; the "
 verification" status on every row; the ban on quoting private-generator Monte Carlo figures; the
 video notes "do not write the research numbers here" and "do not force the negative result"; the
 honest Kiro note and fill-in slots in the Devpost draft; "not run, never pass" in the test plan.
+
+---
+
+# Second pass (4 Dec 2026, about 13:20 UTC)
+
+**Reviewer:** the same role (Opus, AI-simulated, read-only, no shell), on the texts as updated
+for the complete engine (`43f819a`). **Scope:** video script, Devpost draft, methodology, claims
+register, the final checkpoint review, README, Kiro register. The lead applied the fixes and ran
+the checks the reviewer could not. The reviewer has **not** re-read the fixed text.
+
+## Verdict
+
+**Fail as written** (1 critical, 7 major, 5 minor), reaching "pass with required fixes" once S01
+to S08 are applied and the model check in S02 has been run. Both are done (below). First-pass
+fixes found not to have landed in the Devpost draft: R05 ("requirements-first"), R09 (cost
+outside profit), R14 (rule for removing a tagged sentence). All three are now applied.
+
+| ID | Severity | Problem | Action |
+|---|---|---|---|
+| S01 | Critical | The video script and the Devpost draft said "with every input at its expected value". False: a single run uses the most likely value of each range, which is not the average for the two lopsided ranges | Replaced everywhere by "with every uncertain input fixed at a single best guess"; the Devpost limitation explains the difference |
+| S02 | Major | The "answer moved" result could have been produced by a restock that never arrives when the lead time is sampled (an earlier audit defect) | **Run by the lead:** the model uses "on or after" tests; a restock arrived in every run. Recorded in `CORE_CHECKPOINT_REVIEW_FINAL.md` section 3a. The ban on narrating a mechanism stays |
+| S03 | Major | Scene 5 version A said "the answer moved when uncertainty was included": implies a right answer, and mixes spread with the shift from most likely values to averages | Voice-over replaced with the reviewer's text ("Same model, two questions, two different first places"); on-screen caption with seed, run count and the cost rule made a requirement |
+| S04 | Major | The shortest cut endorsed, without a qualifier, the plan known to do worse on average | Qualifier added: "one setting of the guesses, not an average over them" |
+| S05 | Major | Devpost limitations did not say that intervention fees sit outside profit; this now bears on the new finding | Limitation added. Lead's check of the model: advertising and picker wages are inside profit; onboarding, faster-restock and larger-restock fees (65,000 for the plan ranked first under uncertainty) are not. Script note: never show 684,272 beside 604,986 |
+| S06 | Major | Nothing stopped a tagged Devpost bullet from being submitted | Header rule added: at submission no tag remains; library-only wording supplied |
+| S07 | Major | Video scene 6 credited Kiro alone for the deterministic engine, which Claude Code later corrected | Voice-over replaced; caption rule for any test run shown |
+| S08 | Major | Devpost Kiro text: "requirements-first" (not in the log); "interventions" listed as Kiro's | Both corrected; the corrections Claude Code made to Kiro's engine are now stated |
+| S09 | Minor | "6.4 to 10.5 s for the largest allowed job" contradicted by the 19.7 s run; "size limit" was the wrong name | Reworded |
+| S10 | Minor | "travel through the whole system" | "travel through the model" |
+| S11 | Minor | No register row for the new observation | Row C26 added, with its conditions. The contradiction between section 0 and P18 is **not fixed** (documentation specialist's file; noted for the next pass) |
+| S12 | Minor | Voice-over is about 375 words, not 340; scene 5 cannot use 1,000 runs (the work limit allows about 320 per candidate); the search runs on the main thread and may freeze the tab while recording | Count corrected (lead's count: 374); run-count note and a trimming order added. Freezing: not verified in a browser |
+| S13 | Minor | Devpost cited an internal file that may not be public | Citation removed |
+| S14 | Minor | Limits missing from the Devpost list (ranking by mean on one seed, independence, invented ranges, invisible characters) | Bullet added |
+
+## The reviewer's reading of the new finding
+
+- "Lower mean than doing nothing" is fair inside the model: about 16 standard errors.
+- The paired, sampled comparison is like-for-like. Setting the nominal ranking against the
+  sampled ranking is not: they answer different questions.
+- No public text may quote `distinguishable: true`; none does.
+- Whether the plan ranked first under uncertainty beats doing nothing **net of its outside fees**
+  was "not established" on the figures the reviewer had. The lead's paired runs (three seeds,
+  section 3a) put the gain at about 17,000 to 25,000 after the fees: positive in this model,
+  small, and not to be quoted publicly.
+
+## Open questions for the director (second pass)
+
+1. Should the three fees outside profit be charged inside the shop model before release? This
+   would also settle open question 2 of the first pass.
+2. The brand line "A thousand possible futures" (first pass, question 1): still not checked on
+   the studio branch.
+
+## What the reviewer said should not be weakened (second pass)
+
+Scene 4 "It describes the model, not the future"; the no-mechanism rule in scene 5; scene 7
+"never checked against a real shop"; "say what the screen shows; if the screen disagrees with the
+check, stop"; the three-level evidence table; the Devpost lines on Kiro hooks and on Claude Code
+inside the Kiro IDE; methodology limitations 8 to 16.

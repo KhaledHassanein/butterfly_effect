@@ -2,13 +2,13 @@
 
 **What this file is:** a plain-English description of the methods Butterfly Effect is specified to use,
 written for a technical judge who is not a mathematician.
-**Status:** DRAFT, 4 Dec 2026 (updated after the engine was completed). To become
+**Status:** DRAFT, 4 Dec 2026, updated about 12:30 UTC, for engine commit `43f819a`. To become
 `docs/METHODOLOGY.md` in milestone C2, after each section is checked against the implemented engine.
 **Read this first:** the method text follows the design in `docs/research/SCIENTIFIC_FOUNDATION.md`
 (the binding contract), aligned with the as-built engine where `docs/ENGINE_HANDOVER.md` differs.
 Engine status: every method below is **implemented and tested at engine level (branch
-`claude/core-completion` at `65e88af`, 380 tests in 22 files, re-run independently by the release
-lead); not yet on `main`** (`main` is still `8a2dc24`, deterministic engine only). Studio status:
+`claude/core-completion` at `43f819a`, 404 tests in 24 files, re-run independently by the release
+lead on 4 Dec 2026 at 12:12 UTC; the earlier 380-test run is kept for the record); not yet on `main`** (`main` is still `8a2dc24`, deterministic engine only). Studio status:
 only the deterministic path is integrated, on an unmerged studio branch, by that branch's own
 browser-test report (not re-run by the release lead). Monte Carlo and the optimiser are not
 integrated in the studio and have no browser evidence. All numbers come from synthetic fixtures.
@@ -21,7 +21,7 @@ Nothing here is a real-world prediction.
 
 It is a deterministic (same input, same output), discrete-time (time moves in whole steps called
 ticks), equation-based simulator. On top of it sit three analyses: seeded Monte Carlo over uncertain
-parameters (repeat the run many times with sampled inputs), one-at-a-time sensitivity (P1, not P0)
+parameters (repeat the run many times with sampled inputs), one-at-a-time sensitivity (deferred by the director until after the P0 release, so not built)
 and an exhaustive search over a small set of interventions.
 
 | It is not | Meaning |
@@ -167,7 +167,8 @@ raising both does), which rules out additive shortcuts such as greedy or knapsac
   uncertainty with at least two feasible candidates. A deterministic call uses nominal values and
   one run.
 - **Budget:** a budget given in the call overrides the model's; with several model budget
-  constraints the smallest applies. With no budget anywhere, the search is unlimited and the result reports `budgetCents` as `Number.MAX_SAFE_INTEGER`; an interface must
+  constraints the smallest applies. An optimisation with no budget is allowed (director's ruling,
+  4 Dec 2026): with no budget anywhere, the search is unlimited and the result reports `budgetCents` as `Number.MAX_SAFE_INTEGER`; an interface must
   show "no budget", not that number.
 - **Feasibility:** over-budget and conflicting candidates are rejected before simulation. A
   candidate is also rejected on any `E_*` error, on `W_BOUND_VIOLATION`, or on a violated metric
@@ -178,8 +179,14 @@ raising both does), which rules out additive shortcuts such as greedy or knapsac
   least as good on cost and objective, strictly better on one). Candidates with identical cost and
   objective are shown as one point.
 - **Caps:** at most 4096 candidates, and candidates x runs x horizon x AST nodes <= 5x10^7. Above a
-  cap it refuses with a diagnostic; it never samples or falls back silently. The 5x10^7 cap is an
-  unmeasured assumption, to be timed on the real engine.
+  cap it refuses with a diagnostic; it never samples or falls back silently. Under uncertainty, when at
+  least two candidates reach simulation, the work count includes the two extra runner-up candidates, so
+  the cap covers the real work (a search very near the cap may now be refused). The 5x10^7 cap is kept
+  provisionally (director's ruling, 4 Dec 2026), subject to browser responsiveness and cancellation
+  tests; it is still not measured in a browser.
+- **Cancelling:** a cancelled optimisation returns every candidate row with its status so far;
+  rows not yet evaluated are marked `not_evaluated`; there is no winner and no ranking. This is tested
+  at engine level only.
 - **Wording:** "Best result among N enumerated candidates for this seed and run count. Global
   optimality is not guaranteed beyond this set." (In deterministic mode, drop the seed clause.)
 
@@ -221,13 +228,15 @@ Open at the time of writing (foundation section 7):
 
 1. The 5x10^7 work cap is a guess; it has not been measured in a browser. One laptop measurement
    in Node gave 6.4 to 10.5 s per 5x10^7 work units (the specification guessed 1 to 3 s); the cap
-   was not changed (director decision open).
+   was not changed. Director's ruling, 4 Dec 2026: the cap is kept provisionally, subject to browser
+   responsiveness and cancellation tests, which have not been run.
 2. Cross-browser bit-identity is expected but never tested, and behaviour inside the web worker is
    not verified.
 3. Whether a fixed fingerprint test vector is pinned in the tests: `not verified`.
 4. The failed-run share above which a study is flagged unreliable is not decided (proposal: warn
    at any, flag above 5%).
-5. Sensitivity on a random parameter (constant override or distribution shift) is a P1 decision.
+5. Sensitivity analysis, including on a random parameter (constant override or distribution shift), is
+   deferred by the director until after the P0 release.
 6. No paper or book was read in full; for most references only the bibliographic record was
    opened (section 12).
 7. The primary scenario (ecommerce rather than software dependency resilience) awaits the project
@@ -257,13 +266,24 @@ Limits of the method itself (they hold even when the engine is correct):
 
 Recorded in the engine handover (as built):
 
-17. Sensitivity analysis (task 12) and the extra property-test suite (task 13) are not done.
-18. Optimiser: the runner-up re-simulation (2 x runs) sits outside the work cap; cancelling returns
-    no partial table; maximising J and minimising -J can differ at exact half-resolution ties
-    (audit item OA-2).
-19. "Share of runs better" between two scenarios is not implemented. The number of metrics and
-    thresholds is not capped. Labels may contain bidirectional control characters, so an interface
-    must show them as plain text.
+17. Sensitivity analysis (task 12) is not built: deferred by the director until after the P0 release.
+    The extra property-test suite (task 13) is **closed** by the final checkpoint: 11 fast-check
+    properties now exist (same input same output, declaration-order independence, no-op intervention
+    changes nothing, window causality, fingerprint invariance, queue conservation, Monte Carlo counts
+    and quantile order, unrelated parameter), on synthetic fixtures, engine level only.
+18. Optimiser: the part about the runner-up re-simulation (2 x runs) sitting outside the work cap is
+    **closed**: it is now counted inside the cap. The part about cancelling returning no partial table
+    is **closed**: a cancelled run returns every candidate row with its status so far (see section 6).
+    Still open: maximising J and minimising -J can differ at exact half-resolution ties (audit item
+    OA-2).
+19. "Share of runs better" between two scenarios is not implemented. The cap on metrics and
+    thresholds is **closed**: at most 32 of each per Monte Carlo study. The bidirectional-character
+    part is **closed**: model text containing directional override characters or C1 control characters
+    is refused (Arabic and other right-to-left text is accepted); an interface should still show labels
+    as plain text. Text length limits count UTF-16 units, not visible characters. Related additions: when no
+    run is valid in both scenarios the result says `pairedDifferenceUnavailable` (`noJointlyValidRuns`)
+    instead of a paired difference, and the flagged-run share (flagged / valid) is reported; an
+    interface should show an "unavailable" row.
 20. Audits of the engine were done by separate AI-simulated auditor roles that did not write the
     code, not by human auditors.
 
@@ -272,19 +292,22 @@ not quoted anywhere. They must be regenerated with the engine first.
 
 ## 11. Verification status
 
-Update of 4 Dec 2026, about 12:30 UTC. Engine level: branch `claude/core-completion` at `65e88af`
-holds the full engine. `npm run check` there gives 380 tests in 22 files; the release lead re-ran
-typecheck, lint and the tests independently, plus 26 black-box checks through the public API
-(earlier faults CR-1 to CR-3 are fixed). Two AI-simulated auditor roles reviewed it
-(`ENGINE_COMPLETION_AUDIT.md`, `ENGINE_OPTIMISER_AUDIT.md`): no critical finding; remaining notes
-are in the limitations above. The engine is **not yet on `main`**; the deterministic part alone
+Update of 4 Dec 2026, about 12:30 UTC. Engine level: branch `claude/core-completion` at `43f819a`
+holds the full engine. `npm run check` there (typecheck, lint, tests, production build) gives 404
+tests in 24 files, exit code 0; the release lead re-ran it independently on 4 Dec 2026 at 14:12 Cairo
+(12:12 UTC), Windows 11, Node 26 (record: `CORE_CHECKPOINT_REVIEW_FINAL.md`). The earlier re-run of
+380 tests at `65e88af`, plus 26 black-box checks through the public API (earlier faults CR-1 to CR-3
+fixed), stays recorded in `CORE_CHECKPOINT_REVIEW_CP3.md`. AI-simulated auditor roles reviewed the engine
+(`ENGINE_COMPLETION_AUDIT.md`, `ENGINE_OPTIMISER_AUDIT.md`, and a final read-only regression review): no critical finding;
+remaining notes are in the limitations above. All fixtures are synthetic: the numbers show the code
+computes what the equations say, nothing more. The engine is **not yet on `main`**; the deterministic part alone
 (tasks 1 to 7, 109 core tests) is on `main` at `8a2dc24`. Studio level: the deterministic path
 (load example, simulate, graph, interventions, compare) is integrated on the unmerged branch
 `claude/c1-parallel-studio` at `966f9e1`, with browser tests reported by that branch (not re-run by
 the release lead). Monte Carlo and the optimiser are not integrated in the studio; no browser
 evidence exists for them. Numbers in this section come from synthetic fixtures.
 
-| Method | Engine level (`65e88af`, not on `main`) | In the studio (browser evidence) |
+| Method | Engine level (`43f819a`, not on `main`) | In the studio (browser evidence) |
 |---|---|---|
 | Expression evaluation, tick semantics, `if`, errors | Implemented and tested | Deterministic path: on unmerged studio branch, by its own report |
 | Backlog fixture (4, 8, 12 and 0, 0, 0) | Implemented and tested | Same as above |
@@ -300,7 +323,7 @@ evidence exists for them. Numbers in this section come from synthetic fixtures.
 | Breach share and Wilson interval | Implemented and tested | Not integrated; no browser evidence |
 | Common random numbers | Implemented and tested | Not integrated; no browser evidence |
 | Optimiser: enumeration, feasibility, tie-break, frontier, caps | Implemented and tested (exhaustive, budget-constrained) | Not integrated; no browser evidence |
-| One-at-a-time sensitivity | Not done (task 12, P1) | Not applicable |
+| One-at-a-time sensitivity | Not built (task 12, deferred until after the P0 release) | Not applicable |
 
 ## 12. References
 

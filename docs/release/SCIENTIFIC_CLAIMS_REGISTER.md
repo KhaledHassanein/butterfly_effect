@@ -3,10 +3,10 @@
 **What this file is:** the list of scientific claims the public text may make, the assumptions that
 must be disclosed, and the claims that are forbidden. It is the checklist the red team uses before
 release.
-**Status:** DRAFT, 4 Dec 2026. To be finalised in milestone C2 together with
+**Status:** DRAFT, 4 Dec 2026, updated about 12:30 UTC, for engine commit `43f819a`. To be finalised in milestone C2 together with
 `docs/METHODOLOGY.md`, after each row is checked against the implemented engine.
-**Update, 4 Dec 2026, about 13:00 UTC: see section 0.** The full engine is published on branch
-`claude/core-completion` (`65e88af`, not on `main`). Section 0 overrides the "Evidence today" and
+**Update, 4 Dec 2026: see section 0.** The full engine is published on branch
+`claude/core-completion` (`43f819a`, not on `main`). Section 0 overrides the "Evidence today" and
 "Status" columns of section 1, which describe the day before any code existed.
 **Read this first:** this register was written before any engine code existed. "Evidence today"
 means documents and scratch scripts only. Nothing here has been produced by the shipped engine.
@@ -15,8 +15,11 @@ Results are conditional on the model's stated assumptions and are not real-world
 ## 0. Evidence status today (three levels, never to be merged in public text)
 
 - **E = engine level:** implemented and tested in `src/core` on `claude/core-completion`
-  (380 tests in 22 files, re-run by the release lead; own black-box checks in
-  `CORE_CHECKPOINT_REVIEW_CP3.md`). Run in Node, synthetic models.
+  (404 tests in 24 files, `npm run check` exit code 0, re-run by the release lead on 4 Dec 2026 at
+  14:12 Cairo (12:12 UTC), Windows 11, Node 26: `CORE_CHECKPOINT_REVIEW_FINAL.md`; the earlier
+  380-test re-run and black-box checks stay in `CORE_CHECKPOINT_REVIEW_CP3.md`). Run in Node,
+  synthetic models. The final checkpoint added 11 property tests (fast-check), a cap of 32 metrics and
+  32 thresholds, and refusal of directional override and C1 control characters in model text.
 - **S = in the studio with browser evidence:** reported by the studio branch's own browser tests
   (`claude/c1-parallel-studio`, 115 Chromium tests by its report; **not re-run by the release
   lead**), for the deterministic path only.
@@ -32,6 +35,10 @@ Results are conditional on the model's stated assumptions and are not real-world
 
 Still forbidden at every level: any wording of section 3 (prediction, forecast, validated,
 optimal, causes). Cross-browser identity of results remains untested, so C06 keeps its caveat.
+Monte Carlo and the optimiser are tested at engine level only; no browser evidence exists, and
+nothing is merged to `main`, deployed or submitted. Sensitivity analysis is deferred by the director
+until after the P0 release, so no claim about it may be made. The work cap is kept provisionally and
+is still not measured in a browser.
 The runner-up output `interval95` is described only as "approximate 95% range for the Monte
 Carlo sampling error of the difference, for this seed and run count".
 
@@ -74,6 +81,7 @@ the engine before quoting".
 | C23 | "A single deterministic run uses the nominal value of each uncertain input: the fixed value, the uniform midpoint or the triangular mode. It is not the Monte Carlo average." | Definition (SF 3.3 item 18) | None needed | Definition | G4 |
 | C24 | "Under uncertainty a candidate is scored by the mean over its runs; one failed run rejects it; the winner is reported with its paired difference from the runner-up and the Monte Carlo standard error." | Definition (SF 3.4 items 27, 30) | None until code exists | Pending engine verification | G5 |
 | C25 | "Intervention cost counts against the budget only and is not subtracted from the objective." Must accompany C19 and C20: in the shop, the extra advertising spend is already charged inside the model's profit equation; the 20,000-cent picker onboarding cost is not, so +59,626 is not net of it. | Definition (SF 3.2 item 12) | None needed | Definition | G5, UI string review |
+| C26 | "In this model, the plan ranked first with every uncertain input fixed at a single best guess is not the plan ranked first by the mean over sampled runs, for this seed and run count." Never "expected value" for the single run, never "the answer", no reason given for the difference, and never the two modes' profit figures side by side. Must accompany C23 and C25 | Observation by the release lead (`CORE_CHECKPOINT_REVIEW_FINAL.md` section 3): seeds 42, 43 and 7; one model; not audited by anyone else | Engine level only (Node). None in the app | Not to be said publicly until seen in the deployed app | G5 rows marked "needs integration" |
 | C21 | "Dependency graph edges are derived from expression references; current-tick and previous-tick edges are shown differently." | Definition (SF 1, BUILD_HANDOFF 3) | None until code exists | Pending engine verification | G6 |
 | C22 | "The model fingerprint is the SHA-256 of canonical JSON (RFC 8785); key order does not change it." | Definition (SF 3.1 item 10) | None; no test vector exists | Pending engine verification | First implementation must publish a vector (SF 7.3) |
 
@@ -88,7 +96,7 @@ the engine before quoting".
 | A5 | Uniform and triangular shapes are chosen, not fitted | Uncertainty views | "Input ranges are assumed, not measured." |
 | A6 | An intervention changes one parameter only | Optimiser, scenario compare | "An intervention changes only the parameter it names." |
 | A7 | All numbers are illustrative | Every model | "All values are invented for illustration." |
-| A8 | One-at-a-time sensitivity is local (P1) | Sensitivity view, if shipped | "Local one-at-a-time ranking; interactions are ignored." |
+| A8 | One-at-a-time sensitivity is local (deferred until after P0; not built) | Sensitivity view, only if built later | "Local one-at-a-time ranking; interactions are ignored." |
 | S01 | Shop is fictional ("Pumpkin & Co.", 14 days, flash sale days 5 to 7) | Primary example | "Fictional shop with invented numbers." |
 | S02 | Shop fixed parameters: ad_spend 20000 cents/day, organic_visits 300/day, ad_cpc 50 cents, ad_knee 30000, ad_eff_after_knee 0.4, peak_start 5, peak_end 7, discount_rate 0, price_elast 2.5, list_price 4500 cents, order_cap 100000, restock_qty 300, pick_cap_base 40 orders/day, temp_pickers 0, picks_per_temp 15, unit_cost 2000, labour_base 15000, temp_wage 6000, holding_cost 5, refund_per_wait 200; initial stock 250 | Shop model (ECOMMERCE_MODEL 2.1, 2.2) | "Every shop value is an invented assumption, not data." |
 | S03 | Shop uncertain parameters: season_peak triangular(1.4, 1.8, 2.6); base_conv triangular(0.025, 0.04, 0.055); delay_sens uniform(0.05, 0.25); restock_lead triangular(4, 5, 8) (nominal 5; needs an integer-safe test, SF 4) | Shop Monte Carlo | "Ranges are assumed shapes, not fitted distributions." |
@@ -97,7 +105,7 @@ the engine before quoting".
 | S06 | Clinic fixed parameters: peak_start 4, peak_end 7, close_tick 12, triage_staff 2, triage_rate 7, clinicians 3, rooms 4, room_rate 2.5, renege_tolerance 8, clinician_wage 9000, nurse_wage 4500 cents/h; initial queues 2 and 3 | Clinic model (HEALTHCARE_MODEL 2) | "Every clinic value is invented. No real wage, rate or staffing data." |
 | S07 | Clinic uncertain parameters: base_arrival_rate triangular(6.5, 8, 10.5); peak_multiplier uniform(1.3, 1.9); consult_rate triangular(2.8, 3.2, 3.6); renege_rate uniform(0.15, 0.45) | Clinic Monte Carlo | "Assumed ranges only." |
 | S08 | Clinic interventions and costs (cents): clinician 36000, triage nurse 18000, extra room 6000, turnover protocol 12000, wait display 8000; budget 60,000 | Clinic optimiser | "Costs and budget are invented." |
-| S09 | Work caps: 4096 candidates; 5x10^7 work units | Optimiser limits | "The work cap is an unmeasured assumption; it has not been timed." The 4096 candidate cap is a design limit (12 on/off interventions), also not a performance claim. |
+| S09 | Work caps: 4096 candidates; 5x10^7 work units | Optimiser limits | "The work cap is a provisional limit (director's ruling, 4 Dec 2026); it has not been measured in a browser." (One laptop measurement in Node exists, 6.4 to 10.5 s per 5x10^7 units.) The 4096 candidate cap is a design limit (12 on/off interventions), also not a performance claim. |
 | S10 | RNG sanity checks (duplicate count, Kolmogorov-Smirnov, cross-stream correlation) were light checks by a research agent's script | Random-stream description | "Light sanity checks, not a standard test battery (TestU01 and PractRand were not run)." |
 | S11 | Monte Carlo tables for both models came from a private generator | Research documents only | Not to be quoted. Regenerate with the engine first. |
 | S13 | Intervention costs sit outside the objective | Optimiser results, scenario comparison | "Gains shown are not net of the intervention's own cost unless the model charges it." |
@@ -116,7 +124,7 @@ the engine before quoting".
 | P06 | "probability of failure", "real-world risk", "chance of" for breach share | The share is a frequency in simulated runs of an assumed model | "Share of simulated runs in which [metric] reached [threshold]: k of n, under the model's assumptions" |
 | P07 | "global optimum", "optimal decision", "the best strategy" | Search covers only enumerated candidates; result depends on seed and run count | "Best result among N enumerated candidates for this seed and run count" |
 | P08 | "M/M/c", "Erlang", steady-state queueing results | Queues are fluid approximations; no such results are computed | "Fluid approximation of a queue" |
-| P09 | "global sensitivity analysis", "Sobol" | One-at-a-time sensitivity is local and ignores interactions (and is P1) | "Local one-at-a-time ranking" |
+| P09 | "global sensitivity analysis", "Sobol" | One-at-a-time sensitivity is local and ignores interactions (and is deferred, not built) | "Local one-at-a-time ranking" |
 | P10 | "clinical decision support", "medical advice", "patient outcomes", "patient safety" | The clinic model is operational and fictional; no clinical content | "Fictional clinic operations example; not clinical advice" |
 | P11 | "secure", "cryptographic" randomness | `fmix32-chain-v1` is not cryptographic | "Seeded, reproducible pseudo-random numbers (not for security)" |
 | P12 | "AI-powered", "AI analysis", "AI-generated insights" | The product contains no AI; results come from equations. (Kiro and Claude were used to build it, which is a different statement and must be sourced from `docs/KIRO_USAGE.md`.) | "Computed by a deterministic simulation engine" |
