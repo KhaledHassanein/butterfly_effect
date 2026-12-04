@@ -25,7 +25,7 @@ architectural decision.** This file holds the permanent working rules. `AGENTS.m
 ## Ownership — never edit another agent's paths without the operator's say-so
 | Paths | Owner |
 |---|---|
-| `src/core/**`, `tests/core/**`, `.kiro/**` | **Kiro** (milestones K1, K2, K3) |
+| `src/core/**`, `tests/core/**`, `.kiro/**` | **Kiro** (milestones K1, K2, K3). Claude Code may edit these only with the director's explicit authorisation, recorded in `docs/KIRO_USAGE.md` (done once so far: `.kiro/` specs and steering in S1) |
 | `src/app/**`, `src/components/**`, `src/styles/**`, `src/workers/**`, `src/examples/**`, `tests/*.test.ts`, `tests/smoke/**`, `docs/**`, config files | **Claude Code** |
 
 - Claude Code and Kiro never run at the same time on overlapping files. Commit a checkpoint before
@@ -41,7 +41,7 @@ single source of truth; every workspace (this PC, Kiro, Claude Code cloud) syncs
 |---|---|---|
 | `main` | Operator's local sessions (Kiro, Claude Code on this PC), one at a time | Always passes `npm run check` |
 | `kiro/<milestone>` | Kiro | Optional, when Kiro work must be isolated before merge |
-| `claude/<topic>` | Claude Code cloud sessions | Cloud work; merged to `main` by pull request |
+| `claude/<topic>` | Claude Code (cloud sessions, and any local milestone the director wants reviewed first) | Merged to `main` by pull request after review |
 
 1. **Start of every session:** `git status` must be clean, then `git pull --ff-only origin main`.
 2. **End of every milestone or handover:** run `npm run check`, commit, `git push`. Unpushed work
@@ -53,6 +53,39 @@ single source of truth; every workspace (this PC, Kiro, Claude Code cloud) syncs
 5. Path ownership (table above) applies on every branch. Two agents never have the same paths in
    flight at once, even on different branches.
 6. The repository is public: nothing private goes in a commit, a branch name or a PR description.
+7. **Open feature branches.** While a pull request is open, nobody else builds on that branch. After
+   it is merged, every workspace runs `git checkout main && git pull --ff-only origin main` before
+   new work, and the merged branch is deleted. If `main` moved while a branch was open, update the
+   branch with `git merge origin/main` (no rebase of pushed commits, no force push).
+8. **Handover check before any agent starts (Kiro included).** Pull `main`, then confirm the inputs
+   the milestone depends on are actually present in the working tree (for core work:
+   `docs/research/SCIENTIFIC_FOUNDATION.md` and `.kiro/specs/computational-core/`). If they are
+   missing, stop. A milestone whose inputs sit in an unmerged pull request has not been handed over.
+   (Lesson from 4 Dec 2026: K1 ran before the R1 pull request was merged and produced a competing
+   specification, reconciled in S1.)
+9. Pull requests are merged only by the project director, or on the director's explicit
+   instruction, and only when the CI check (`.github/workflows/ci.yml`, `npm run check`) is green.
+
+## Milestone sequence and specialist protocol
+Sequence: C0 → G0 → R1 → K1 → S1 → K2 → C1 → C2 → K3 → C3 → QA → RELEASE. Each milestone ends at a review
+checkpoint; the project director authorises the next one.
+
+- Specialist definitions live in `.claude/agents/` (23 roles). They are AI-simulated professional
+  roles, not human credentials; never present their output as a licensed opinion.
+- For each milestone appoint only the specialists it needs: research or domain (when a new method
+  or model is introduced), implementation, and an **independent** QA or audit role that did not do
+  the work. Do not activate every specialist at once.
+- Research before implementing a new scientific or domain method. The binding scientific contract
+  is `docs/research/SCIENTIFIC_FOUNDATION.md`; where it differs from another research document, the
+  foundation wins.
+- Model choice: Opus where reasoning quality decides correctness (architecture, mathematics,
+  optimisation, audit, red team); Sonnet for most implementation, documentation and verification;
+  a script or a lighter model for mechanical work.
+- One deliverable file per specialist. Specialists never edit each other's files; the lead
+  consolidates. The auditor reports and does not fix what it audits.
+- Shared records: `docs/BUILD_STATUS.md` (status and TODO), `docs/DECISIONS.md` (decisions),
+  `docs/research/SCIENTIFIC_FOUNDATION.md` (scientific assumptions and open questions),
+  `docs/research/REFERENCE_LIBRARY.md` (sources and whether they were actually opened).
 
 ## Hard rules
 1. **Computed, never canned.** Every number, graph edge and chart on screen comes from the engine in
