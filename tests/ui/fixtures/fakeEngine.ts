@@ -38,6 +38,7 @@ function simulation(selection: string[], scale: number): SimulationResult {
     },
     diagnostics: [],
     boundsViolated: false,
+  totalBoundViolations: 0,
   }
 }
 

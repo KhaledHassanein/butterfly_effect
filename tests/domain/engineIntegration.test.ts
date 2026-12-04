@@ -56,12 +56,12 @@ describe('engine binding', () => {
     expect(port.capabilities.graph).toBe(true)
   })
 
-  it('keeps Monte Carlo and optimisation unavailable until the core publishes them', () => {
-    expect(port.capabilities.monteCarlo).toBe(false)
-    expect(port.capabilities.optimize).toBe(false)
-    expect(port.api.createMonteCarloStudy).toBeUndefined()
-    expect(port.api.createOptimization).toBeUndefined()
-    expect(port.status).toBe('partial')
+  it('binds Monte Carlo and optimisation now that the core publishes them', () => {
+    expect(port.capabilities.monteCarlo).toBe(true)
+    expect(port.capabilities.optimize).toBe(true)
+    expect(typeof port.api.createMonteCarloStudy).toBe('function')
+    expect(typeof port.api.createOptimization).toBe('function')
+    expect(port.status).toBe('available')
   })
 })
 

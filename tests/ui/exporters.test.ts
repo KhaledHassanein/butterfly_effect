@@ -34,6 +34,7 @@ function sim(values: number[], selection: string[]): SimulationResult {
     series: { profit: values },
     diagnostics: [],
     boundsViolated: false,
+  totalBoundViolations: 0,
   }
 }
 
