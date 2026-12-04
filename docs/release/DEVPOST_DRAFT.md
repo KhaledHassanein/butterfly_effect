@@ -5,7 +5,7 @@ Status: DRAFT, 4 Dec 2026, updated about 12:30 UTC, for engine commit `43f819a`.
 The official rules (https://kiroween.devpost.com/rules, sections 1 to 6) were read by the lead
 later the same day; the requirements are listed in `SUBMISSION_READINESS_CHECKLIST.md`. The rules
 say the project "must function as depicted in the video and/or expressed in the text description",
-so nothing below may be submitted until it is true of the deployed app. State on 4 Dec 2026, about 12:30 UTC: `main` holds only the
+so nothing below may be submitted until it is true of the deployed app. State on 4 Dec 2026, about 12:15 UTC: `main` holds only the
 deterministic engine (commit `8a2dc24`). The full engine (deterministic, Monte Carlo, statistics,
 optimiser) is implemented and tested at engine level on branch `claude/core-completion` at
 `43f819a` (404 tests in 24 files, re-run independently by the release lead on 4 Dec 2026 at 12:12 UTC),
@@ -95,7 +95,7 @@ features we did not use are left out, not dressed up.
 **Draft text for the form (about 300 words):**
 
 > We used Kiro for the part of the project where a wrong step would spoil everything after it:
-> the calculation engine.
+> the first, deterministic half of the calculation engine.
 >
 > **Spec-driven development.** A Kiro session wrote a specification, a task
 > list and three steering files (commit `df40a98`). Kiro ran before our research documents were
@@ -103,7 +103,7 @@ features we did not use are left out, not dressed up.
 > Claude Code and kept every difference on record (`docs/research/SPEC_RECONCILIATION.md`), so the
 > files in `.kiro/` today are joint work and Kiro's original is in the history.
 >
-> **Implementation from the spec.** Kiro then implemented tasks 1 to 7 of that specification, the
+> **Implementation from the spec.** Kiro then worked through tasks 1 to 7 of that specification, the
 > deterministic engine: model checking, a safe expression evaluator, evaluation order with cycle
 > detection, the simulation loop, the dependency graph and the model fingerprint,
 > with its tests (commit `8a2dc24`; 109 core tests, 117 in the whole suite at that commit). Each

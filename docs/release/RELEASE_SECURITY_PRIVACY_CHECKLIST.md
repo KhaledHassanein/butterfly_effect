@@ -3,9 +3,9 @@
 **What this is:** the security and privacy checks to pass before the public release, plus the
 findings from a review of the repository as it stands today.
 **Status:** DRAFT, 4 Dec 2026. Section 2 was written on `origin/main` at `38df34d`, before any
-code existed. Section 2a (added about 13:00 UTC) is a second review of the real code: the completed
+code existed. Section 2a (added about 12:15 UTC) is a second review of the real code: the completed
 engine (`claude/core-completion` at `65e88af`) and the studio (`claude/c1-parallel-studio` at
-`966f9e1`), by reading only. Section 2b (added about 12:50 UTC) reviews the engine's final
+`966f9e1`), by reading only. Section 2b (added about 12:30 UTC) reviews the engine's final
 checkpoint (`43f819a`). The runtime checks in section 3 are still `not run`.
 **Review by:** security reviewer role (Sonnet, AI-simulated, read-only). Written up by the lead,
 who also ran the `git` scans the reviewer could not run. This is not a professional penetration
@@ -86,7 +86,7 @@ time.
 
 ## 2b. Third review: the engine's final checkpoint (`65e88af` to `43f819a`)
 
-Added 4 Dec 2026, about 12:50 UTC. Same reviewer role (Sonnet, AI-simulated, read-only), on the
+Added 4 Dec 2026, about 12:30 UTC. Same reviewer role (Sonnet, AI-simulated, read-only), on the
 change set only (8 engine files). The reviewer cannot run code; the lead then **ran** the two new
 findings (script in `evidence/n6n7-checks.mts.txt`, Node 26, not a browser). The studio branch
 has not changed, so N4 to N8 stand as written above.

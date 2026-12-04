@@ -3,7 +3,7 @@
 **What this is:** the release lead's own check of the engine on branch `claude/core-completion` at
 commit `43f819a` (the final checkpoint, with the director's rulings of 4 Dec 2026). It follows
 `CORE_CHECKPOINT_REVIEW_CP3.md`, which covered `65e88af`.
-**Status:** 4 Dec 2026, 14:12 to 14:40 Cairo (12:12 to 12:40 UTC). Done by Claude Code (release
+**Status:** 4 Dec 2026, 14:12 to 14:30 Cairo (12:12 to 12:30 UTC). Done by Claude Code (release
 lead, Claude Fable 5.2), which did not write the engine. It is a black-box check through the
 public interface plus a re-run of the gates, not a line-by-line audit.
 **Limits:** run in Node 26 on the development PC (Windows 11), **not in a browser and not inside

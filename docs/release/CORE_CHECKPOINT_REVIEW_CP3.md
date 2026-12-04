@@ -2,7 +2,7 @@
 
 **What this is:** the release lead's own check of the full mathematical engine published on
 branch `claude/core-completion` at commit `65e88af`. It follows `CORE_CHECKPOINT_REVIEW_CP1.md`.
-**Status:** 4 Dec 2026, about 12:45 UTC. Done by Claude Code (release lead), which did not write
+**Status:** 4 Dec 2026, about 12:15 UTC. Done by Claude Code (release lead), which did not write
 the engine. It is a black-box check through the public interface plus a re-run of the suite, not
 a line-by-line audit. Roles named in the engine's own audit reports are AI-simulated.
 **Limits:** run in Node 22 on a Linux container, **not in a browser and not inside the studio**.
@@ -46,6 +46,7 @@ are **engine outputs for a synthetic model, obtained in Node, not seen in the ap
 |---|---|---|
 | Baseline, nominal inputs | 626,964 | 626,964 |
 | Doubled advertising for all 14 days (`iv_ads_always`) | 487,953.76 | 487,954 |
+| Peak backlog (orders, rounded): baseline / doubled advertising for 14 days | 31 / 86 | 31.2 baseline in the studio report |
 | Peak-days advertising alone (`iv_ads_peak`) | 630,734.76 (+3,770.76) | +3,771 |
 | Temporary pickers alone (`iv_temps`) | 584,724 (−42,240) | −42,240 |
 | Exhaustive search, budget 300,000: candidates / within budget / over budget | 128 / 76 / 52 | 76 feasible |

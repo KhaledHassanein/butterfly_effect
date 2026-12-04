@@ -2,7 +2,7 @@
 
 **What this folder is:** release and scientific-assurance documents prepared in parallel with the
 engine and the studio UI (Claude Code, branch `claude/c1-parallel-studio`).
-**Status:** all DRAFT, 4 Dec 2026, branch `claude/release-preparation`. Updated about 13:15 UTC
+**Status:** all DRAFT, 4 Dec 2026, branch `claude/release-preparation`. Updated about 12:30 UTC
 for the **final engine checkpoint on `claude/core-completion`** (`43f819a`, pull request 5).
 Nothing was merged, deployed or submitted. `main` is still `8a2dc24`.
 Roles named in these files are AI-simulated, not human credentials.
