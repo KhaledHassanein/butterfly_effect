@@ -1,0 +1,83 @@
+{
+  "schemaVersion": "1.0",
+  "id": "retry_storm",
+  "name": "Retry storm (reinforcing loop)",
+  "timeStep": { "value": 1, "unit": "tick" },
+  "horizon": 4,
+  "variables": [
+    {
+      "id": "demand",
+      "type": "parameter",
+      "label": "Base demand",
+      "unit": "requests/tick",
+      "source": { "kind": "assumption", "note": "Synthetic" },
+      "distribution": { "kind": "fixed", "value": 10 }
+    },
+    {
+      "id": "capacity",
+      "type": "parameter",
+      "label": "Service capacity",
+      "unit": "requests/tick",
+      "source": { "kind": "assumption", "note": "Synthetic" },
+      "distribution": { "kind": "fixed", "value": 8 }
+    },
+    {
+      "id": "retry_factor",
+      "type": "parameter",
+      "label": "Retry multiplier",
+      "unit": "retries/fail",
+      "source": { "kind": "assumption", "note": "Synthetic" },
+      "distribution": { "kind": "fixed", "value": 2 }
+    },
+    {
+      "id": "offered",
+      "type": "derived",
+      "label": "Total offered load",
+      "unit": "requests/tick",
+      "source": { "kind": "assumption", "note": "" },
+      "expr": {
+        "op": "add",
+        "args": [
+          { "op": "ref", "id": "demand" },
+          {
+            "op": "mul",
+            "args": [{ "op": "ref", "id": "retry_factor" }, { "op": "prev", "id": "failed" }]
+          }
+        ]
+      }
+    },
+    {
+      "id": "served",
+      "type": "derived",
+      "label": "Served requests",
+      "unit": "requests/tick",
+      "source": { "kind": "assumption", "note": "" },
+      "expr": {
+        "op": "min",
+        "args": [{ "op": "ref", "id": "offered" }, { "op": "ref", "id": "capacity" }]
+      }
+    },
+    {
+      "id": "failed",
+      "type": "state",
+      "label": "Failed requests waiting to retry",
+      "unit": "requests",
+      "initial": 0,
+      "source": { "kind": "assumption", "note": "" },
+      "expr": {
+        "op": "sub",
+        "args": [{ "op": "ref", "id": "offered" }, { "op": "ref", "id": "served" }]
+      }
+    }
+  ],
+  "interventions": [],
+  "objectives": [
+    {
+      "id": "min_failed",
+      "variable": "failed",
+      "aggregate": "final",
+      "direction": "minimize"
+    }
+  ],
+  "constraints": []
+}
